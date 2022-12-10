@@ -5,6 +5,7 @@ import Game.Model.Table.Table;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Scanner;
 
 public class Game {
     private Table table;
@@ -13,7 +14,9 @@ public class Game {
     private boolean direction; // true for clockwise, false for counter-clockwise. LEFT to the dealer means iterate forwards in an ArrayList<> - [ - , 0 , -]
     private ArrayList<Player> activePlayers;
 
-
+    public static final String NORMAL = "n";
+    public static final String SEVEN_0_UNO = "7";
+    public static final String PROGRESSIVE = "p";
     /**
      * Creates an instance of <>Game</>, and instantiates the table upon which the game is played.
      */
@@ -118,5 +121,78 @@ public class Game {
      */
     public String getRules() {
         return "";
+    }
+    /**
+     * The masterStart method is the first method that is called to initialize a new game.
+     * It asks the User for a simple input to determine which game mode he wants to play.
+     * After choosing a Game Mode and entering the expected input, this method will call the corresponding
+     * start() method that sets up the game in the desired Game Mode.
+     */
+
+    public void masterStart() {
+
+        //chooseGameMode();
+
+        boolean waitingForInput = true;
+
+        while(waitingForInput){
+            Scanner chosenGameMode = new Scanner(System.in);
+            String gameMode = chosenGameMode.nextLine();
+            switch(gameMode){
+                case "n":
+                    System.out.println("You chose a normal game of Uno.");
+                    start();
+                    waitingForInput = false;
+                    break;
+
+                case "7":
+                    System.out.println("You chose Seven-0 Game Mode");
+                    startSevenTo0();
+                    waitingForInput = false;
+                    break;
+
+                case "h":
+                    System.out.println("Below are the rules");
+                    System.out.println("INSERT HELP MENU HERE OR CALL HELP MENU METHOD");
+                    break;
+            }
+        }
+    }
+    /**
+     * The start method will instantiate all the initial processes of the game,
+     * such as creating the deck (with all the cards), shuffling the deck, creating
+     * the players, distributing the cards to all the players, setting the playing/picking
+     * stacks, and give the first player the turn.
+     * All of the functionality above will be called through the respective methods belonging
+     * to objects of the classes.
+     */
+    public void start(){
+
+    }
+
+    /**
+     * This mehtod will start the Game mode Seven to 0 which is the same a normal Uno, with the only twist being,
+     * that
+     */
+    public void startSevenTo0(){
+
+    }
+
+    /**
+     * While waiting, players can check the rule-book. (Website link...)
+     * @return
+     */
+
+
+//    @Override
+//    public ArrayList<Player> createListOfPlayers() {
+//        return super.createListOfPlayers();
+//    }
+
+    public static void main(String[] args) {
+
+        ArrayList<Player> playerNames = new ArrayList<> ();
+        Game firstGame = new Game (playerNames);
+        firstGame.masterStart ();
     }
 }
