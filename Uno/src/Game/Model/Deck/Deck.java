@@ -11,7 +11,6 @@ import java.util.Random;
 public class Deck {
     private ArrayList<Card> pickingStack;
     private ArrayList<Card> playingStack;
-    private Color currentColor;
 
     /**
      * Creates an instance of deck by initializing the parameters:
@@ -20,7 +19,6 @@ public class Deck {
     public Deck() {
         pickingStack = new ArrayList<Card>();
         playingStack = new ArrayList<Card>();
-        currentColor = null;
     }
     /**
      * A getter for this deck's pickingStack.
@@ -119,16 +117,6 @@ public class Deck {
     }
 
     /**
-     * Sets the currentColor (getting the topCard from the playingStack) parameter.
-     * The need for this parameter is for the Wild change color.
-     * @param color The current Color of the topCard in the pile.
-     * @ensure The field variable currentColor is changed to the parameter passed.
-     */
-    public void setCurrentColor(Color color) {
-        this.currentColor = color;
-    }
-
-    /**
      * The method will return the ArrayList<Card> which should be merged to the
      * player's existing hand by the Table. It requires an int to know how many cards
      * to draw from the pickingStack.
@@ -162,6 +150,7 @@ public class Deck {
             for(Card card: cards) {
                 if (card.getValue().equals(Value.WILD_FOUR)) { // invalid starting card, ask about starting with SKIP, REVERSE, DRAW_TWO
                     getPickingStack().add(0, card); // add at the bottom
+                    getPlayingStack().remove(card);
                 } else {
                     validCard = true;
                 }

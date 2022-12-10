@@ -11,7 +11,6 @@ import java.util.ArrayList;
 public class Table {
     private ArrayList<Player> players; // do we need a setter? Dealer will always be the first player in the list.
     private Deck deck;
-
     private int currentIndex;
 
     private Color currentColor; // property must be updated after each turn, cannot be SPECIAL!
@@ -24,6 +23,7 @@ public class Table {
         this.players = players;
         this.deck = new Deck();
         this.currentIndex = 0;
+        this.currentColor = null;
     }
 
     /**
@@ -72,6 +72,24 @@ public class Table {
         return getPlayers().get(0);
     }
 
+    /**
+     * Returns the current Color.
+     * @return of type <>Color<>, which represents the current color of the game.
+     */
+    public Color getCurrentColor() {
+        return this.currentColor;
+    }
+
+    /**
+     * Sets the currentColor (getting the topCard from the playingStack) parameter.
+     * The need for this parameter is for the Wild change color.
+     * @param color The current Color of the topCard in the pile.
+     * @ensure The field variable currentColor is changed to the parameter passed.
+     */
+    public void setCurrentColor(Color color) {
+        this.currentColor = color;
+    }
+
 
     /**
      * Sets up the initial hands for all of the players, by calling the method distribute() in the player class on each player.
@@ -93,7 +111,6 @@ public class Table {
      */
     public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
         Card topCard = deck.getTopCardPlayingStack();
-
         if (!card.getColor().equals(Color.SPECIAL)) { // not special, means we go into normal colored.
             if (card.getColor().equals(topCard.getColor())) {
                 return true;
@@ -122,7 +139,6 @@ public class Table {
                 return i;
             }
         }
-
         return -1;
     }
 

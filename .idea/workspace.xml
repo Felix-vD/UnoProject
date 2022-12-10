@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/project.iml" beforeDir="false" />
+    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="GameLogic first version">
+      <change beforePath="$PROJECT_DIR$/.idea/project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/project.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/GameLogic.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/GameLogic.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/PlayerController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/PlayerController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/TableController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/TableController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Deck/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Deck/Deck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Game/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/ComputerPlayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/ComputerPlayer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Factory/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Factory/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Human.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Human.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Table/Table.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Table/Table.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Game/View/GameTUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/View/GameTUI.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,14 +28,14 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "WebServerToolWindowFactoryState": "false",
-    "last_opened_file_path": "C:/Users/felix/OneDrive/Desktop/project/Uno"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/felix/OneDrive/Desktop/project/Uno&quot;
   }
-}]]></component>
+}</component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -46,7 +53,19 @@
       <map>
         <entry key="MAIN">
           <value>
-            <State />
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="main" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
           </value>
         </entry>
       </map>

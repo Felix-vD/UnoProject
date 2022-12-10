@@ -1,3 +1,4 @@
+
 package Game.Model.Player.Factory;
 
 import Game.Model.Card.Card;
@@ -41,12 +42,22 @@ public abstract class Player {
         public ArrayList<Card> getCards() {
             return this.playerCards;
         }
+
+        /**
+         * This method is required so that upon the first distribution, we can immediately set the player's hand to this ArrayList<Card>.
+         * @param distributedCards is the ArrayList<Card> that is returned by the distribute() method in the Table class.
+         */
+        public void setCards(ArrayList<Card> distributedCards) {
+            this.playerCards = distributedCards;
+        }
     }
 
     private Hand hand;
     private int number;
 
     private int score;
+
+    private String name;
 
     /**
      * Creates an instance of Player, requiring the parameter of type <>int</>
@@ -64,6 +75,10 @@ public abstract class Player {
      */
     public Hand getPlayerHand() {
         return this.hand;
+    }
+
+    public String getName() {
+        return this.name;
     }
 
 
