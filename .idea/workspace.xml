@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="GameLogic first version">
-      <change beforePath="$PROJECT_DIR$/.idea/project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/project.iml" afterDir="false" />
+    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="TUI and GameLogic merged to Master.">
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/GameLogic.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/GameLogic.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/PlayerController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/PlayerController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/TableController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Controller/ModelControllers/TableController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Deck/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Deck/Deck.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Game/Game.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/ComputerPlayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/ComputerPlayer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Factory/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Factory/Player.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Human.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Player/Human.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Game/Model/Table/Table.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/Model/Table/Table.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Game/View/GameTUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Game/View/GameTUI.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,6 +17,11 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="Umair's_FB" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectId" id="2Iab0vpaxYUVqYLTtUy6RbnoJwk" />
@@ -46,6 +47,21 @@
       <updated>1670422424898</updated>
       <workItem from="1670422426909" duration="13000" />
     </task>
+    <task id="LOCAL-00001" summary="TUI and GameLogic merged to Main.">
+      <created>1670757147868</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1670757147868</updated>
+    </task>
+    <task id="LOCAL-00002" summary="TUI and GameLogic merged to Master.">
+      <created>1670757376268</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1670757376268</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -70,5 +86,10 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="TUI and GameLogic merged to Main." />
+    <MESSAGE value="TUI and GameLogic merged to Master." />
+    <option name="LAST_COMMIT_MESSAGE" value="TUI and GameLogic merged to Master." />
   </component>
 </project>
