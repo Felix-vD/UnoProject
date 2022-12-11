@@ -189,6 +189,7 @@ public class Game {
 //        return super.createListOfPlayers();
 //    }
 
+    // for preliminary testing purposes
     public static void main(String[] args) {
 
         ArrayList<Player> playerNames = new ArrayList<> ();

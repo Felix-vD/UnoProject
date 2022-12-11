@@ -40,25 +40,25 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * Gets currentPlayer (the player whose turn it is), and invokes the method playTurn on this player.
-     * It addresses the output of the method (either null, or a Card), and acts accordingly.
-     * It will process the output and change the deck, and also change the currentPlayer to the nextPlayer after the turn.
-     * However, this is subject to the conditions of the card that is placed.
-     *
-     * @require field variable currentPlayer should be instantiated and an instance of Player. The same applies for the deck.
+     * Requests user input (this piece should be moved to the GameTUI part of the game) and then executes the desired functionality.
+     * 'p' for picking up a card, meaning no card played.
+     * The input from the user should be within the range of the list of cards that the user has. More clarification on this below:
+     * The user will see all the cards that they possess like --> 1. BLUE EIGHT \n 2. GREEN DRAW_TWO \n 3. BLUE NINE, etc.
+     * Because the indexing is offset in Java, the method playTurn in the Human class (for Computer Player, it is yet to be developed)
+     * will subtract one from the input.
+     * @require field variable currentPlayer should be instantiated and an instance of Player. The same applies for the deck, table, and other elements. (Rewrite this)
      * @ensure //ADD
      */
 
+    // Execution steps for each card type:
     // Draw-Four: put it back
     // Wild: guy next to dealer chooses it (left)
     // Draw_Two: player next to dealer(dealer is a player) (left draws two), and their turn is skipped
     // Skip: player left of dealer skips
     // Reverse: dealer goes first
     // Game normally starts from the left of the dealer.
+    // Left of dealer is chosen as iterating forwards (same as clockwise). Anti-clockwise is iterating backwards.
 
-    // THIS METHOD WILL BE VISUAL!
-    // Will basically need to present the player's cards, needs to account for textual interface regarding a player's decision, needs the scanner for assessing their output and choice. When they pick a card, give them the card and call
-    // cyclePlayers().
-    // this method should be preceded by the TUI requesting if they want to pick or play.
     public void giveTurn() { // could be in Controller, should invoke two different methods, and the scanner for which should be in the
         // cards must be shown before this method is called by the TUI, will have a while loop to check if the move is valid.
         // type p for pick, else type a valid number
@@ -160,6 +160,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player
      * whose index position is passed to the method.
      * @param playerIndex The playerIndex represents the index of the player that will make the decision for the color.
+     * @ensure (Write method)
      */
     public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
         // and also apply the skip.
@@ -205,6 +206,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * For example, we have Player 1 who plays the Draw Two, the index that is passed to this method will be of Player 1.
      * The giveTurn method will need to account for iterating through the list to the next player (the player who this card applies to is skipped).
      * This also means that once a player selects to play a drawTwo, all that needs to be done is that this method is called, as it determines the cycling.
+     * @requires
+     * @ensures
      */
     public void applyDrawTwo() {
         cyclePlayers();
@@ -218,6 +221,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * This method will need to ensure that the next player (who needs to be skipped) is indeed skipped.
+     * @requires
+     * @ensures
      */
     public void applySkip() {
         cyclePlayers(); // now gets to the player that needs to be skipped.
@@ -226,6 +231,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * This method will invert the direction of play and will then cycle through the players as needed.
+     * @requires
+     * @ensures
      */
     public void applyReverse() { // what happens if two players: same applies for other methods.
         getGame().flipDirection();
@@ -235,6 +242,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     /**
      * This method invokes the method applyWild and ensures that the player who needs to pick up the cards does so.
      * Appropriate messages can be displayed later.
+     * @requires
+     * @ensures
      */
     public void applyDrawFour() {
         applyWild(getGame().getTable().getCurrentIndex());
@@ -251,6 +260,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * As a result, it can be guaranteed that after this method, the next player (whose turn it should be) is called.
      * This means that the implementation of the apply methods will take the index of the current player (the player who should be affected by these changes).
      * The currentIndex of the game is updated to the player who now has to make a turn.
+     * @requires
+     * @ensures
      */
     public void cyclePlayers() {
         boolean gameDirection = getGame().getDirection();
