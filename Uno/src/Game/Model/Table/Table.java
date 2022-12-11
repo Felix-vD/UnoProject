@@ -13,7 +13,7 @@ public class Table {
     private Deck deck;
     private int currentIndex;
 
-    private Color currentColor; // property must be updated after each turn, cannot be SPECIAL!
+    private Color currentColor; // property must be updated after each turn, cannot be SPECIAL!!
 
 
     /**
