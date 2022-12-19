@@ -10,8 +10,8 @@ public class Human extends Player {
      * Creates an instance of Human (meaning user-controlled player).
      * @param number Represents the player number ID of the human (player) who interacts with the game.
      */
-    public Human(int number) {
-        super(number);
+    public Human(int number, String name) {
+        super(number, name);
     }
 
     // Concerns:

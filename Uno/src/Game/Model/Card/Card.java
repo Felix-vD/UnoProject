@@ -39,6 +39,51 @@ public class Card {
         return "" + this.getColor() + " " + this.getValue();
     }
 
+    /**
+     * Returns the scoring points for this card.
+     * Calculating the scores is done as follows:
+     * If it is a numbered card, add the value as points.
+     * If it is a draw-two, skip, reverse: 20 points per card added to winner
+     * If it is wild/wild_four: 50 points per card added to winner.
+     * If it is wild swap hands, wild customizable: 40 points per card added to winner.
+     * todo: UPDATE THIS METHOD WITH BLANK
+     * @return of type int, representing the score of this card.
+     */
+    public int getFaceValue() {
+        switch(this.getValue()) {
+            case ONE:
+                return 1;
+            case TWO:
+                return 2;
+            case THREE:
+                return 3;
+            case FOUR:
+                return 4;
+            case FIVE:
+                return 5;
+            case SIX:
+                return 6;
+            case SEVEN:
+                return 7;
+            case EIGHT:
+                return 8;
+            case NINE:
+                return 9;
+            case SKIP:
+                return 20;
+            case DRAW_TWO:
+                return 20;
+            case REVERSE:
+                return 20;
+            case WILD:
+                return 50;
+            case WILD_FOUR:
+                return 50;
+            default:
+                return 0;
+        }
+    }
+
     public static void main(String[] args) {
         Card card = new Card(Color.BLUE, Value.EIGHT);
         System.out.println(card.toString());

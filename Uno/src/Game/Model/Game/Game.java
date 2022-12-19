@@ -9,7 +9,8 @@ import java.util.Scanner;
 
 public class Game {
     private Table table;
-    private Player winner;
+    private Player roundWinner;
+//    private Player globalWinner;
 
     private boolean direction; // true for clockwise, false for counter-clockwise. LEFT to the dealer means iterate forwards in an ArrayList<> - [ - , 0 , -]
     private ArrayList<Player> activePlayers;
@@ -23,7 +24,8 @@ public class Game {
     public Game(ArrayList<Player> activePlayers) {
         Collections.shuffle(activePlayers);
         this.activePlayers = activePlayers;
-        this.winner = null;
+        this.roundWinner = null;
+//        this.globalWinner = null;
         this.table = new Table(activePlayers);
         this.direction = true;
     }
@@ -86,7 +88,7 @@ public class Game {
      * @return of type <>Player<>, returns the winner of the game, if there is one.
      */
     public Player getWinner() {
-        return this.winner;
+        return this.roundWinner;
     }
 
     /**
@@ -95,8 +97,20 @@ public class Game {
      * @param winner
      */
     public void setWinner(Player winner) {
-        this.winner = winner;
+        this.roundWinner = winner;
     }
+//
+//    /**
+//     * The globalWinner is the one who wins the entire game, once they have accumulated 500 or more points.
+//     * @return
+//     */
+//    public Player getGlobalWinner() {
+//        return this.globalWinner;
+//    }
+//    /** Enables us to set the GlobalWinner and then end the execution of the game.
+//    public void setGlobalWinner(Player globalWinner) {
+//        this.globalWinner = globalWinner;
+//    }
 
     /**
      * This method will iterate through the players and their hands in the game to see if there is a player who has no cards.
@@ -105,7 +119,6 @@ public class Game {
      */
     public Player findWinnerInGame() {
         boolean winnerFound = false;
-
         for(Player player: getActivePlayers()) {
             int playerHandSize = player.getPlayerHand().getCards().size();
             if (playerHandSize == 0) {

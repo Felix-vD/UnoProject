@@ -4,6 +4,7 @@ import Game.Model.Card.Card;
 import Game.Model.Card.Color;
 import Game.Model.Card.Value;
 import Game.Model.Game.Game;
+import Game.Model.Player.ComputerPlayer;
 import Game.Model.Player.Factory.Player;
 import Game.View.GameTUI;
 
@@ -64,11 +65,19 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         // type p for pick, else type a valid number
         int currentIndex = getGame().getTable().getCurrentIndex();
         Player currentPlayer = getGame().getActivePlayers().get(currentIndex);
+        Card cardChoice = null;
+
+        if (currentPlayer instanceof ComputerPlayer) {
+            int index = game.getTable().canPlayMove((ComputerPlayer) currentPlayer);
+            if (index != -1) {
+                cardChoice = currentPlayer.playCard(index);
+            }
+        }
+
         System.out.println("Please type the number of the card that you would like to play: \n");
         Scanner scanner = new Scanner(System.in);
         int input = 0;
         boolean validInput = false;
-        Card cardChoice = null;
         boolean playingTurn = false;
         int choice = 0;
 
@@ -103,10 +112,24 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
             getGame().getTable().getDeck().getPlayingStack().add(cardChoice);
             switch (cardChoice.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
-                    applyWild(currentIndex);
+                    if (currentPlayer instanceof ComputerPlayer) {
+                        computerPlayerApplyWild(currentPlayer);
+                    } else {
+                        applyWild(currentIndex);
+                    }
                     break;
                 case WILD_FOUR:
-                    applyDrawFour();
+                    if (currentPlayer instanceof ComputerPlayer) {
+                        computerPlayerApplyWild(currentPlayer);
+                        int indexOfApplication = getGame().getTable().getCurrentIndex();
+                        ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
+                        for(Card card: fourCards) {
+                            getGame().getActivePlayers().get(indexOfApplication).getPlayerHand().getCards().add(card);
+                        }
+                        cyclePlayers();
+                    } else {
+                        applyDrawFour();
+                    }
                     break;
                 case SKIP:
                     applySkip();
@@ -279,6 +302,37 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 getGame().getTable().setCurrentIndex(currentPlayerIndex - 1);
             }
         }
+    }
+
+    /**
+     * This method will calculate the score of the player who has won the round of the game.
+     * Hence, it requires that there is already a winner.
+     * Therefore, the method accepts no parameter, and instead checks if there is indeed a winner through the
+     * invocation of the findWinnerInGame method.
+     * todo: UPDATE METHOD WITH GLOBAL WINNER PORTION
+     * @requires winner != null, and that the round has ended.
+     */
+    public void applyWinnerScore() {
+        Player possibleWinner = getGame().findWinnerInGame();
+        int totalScore = 0;
+        if (possibleWinner != null) {
+            for (Player player: game.getActivePlayers()) {
+                for (Card card: player.getPlayerHand().getCards()) {
+                    totalScore += card.getFaceValue();
+                }
+            }
+            possibleWinner.updateScore(totalScore);
+//            if (possibleWinner.getScore() >= 500) {
+//                game.setGlobalWinner(possibleWinner);
+//            }
+        }
+    }
+
+    public void computerPlayerApplyWild(Player currentPlayer) {
+        Color chosenColor = ((ComputerPlayer) currentPlayer).wildChoice();
+        getGame().getTable().setCurrentColor(chosenColor);
+        gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
+        cyclePlayers();
     }
 
 

@@ -63,10 +63,13 @@ public abstract class Player {
      * Creates an instance of Player, requiring the parameter of type <>int</>
      * representing the player number ID.
      * @param number of type <>int</\>, refers to the player number ID.
+     * @param name of type String, representing the name of the player.
      */
-    public Player(int number) {
+    public Player(int number, String name) {
         this.number = number;
         this.hand = new Hand(this);
+        this.score = 0;
+        this.name = name;
     }
 
     /**
@@ -104,5 +107,21 @@ public abstract class Player {
      */
     public int getNumber() {
         return this.number;
+    }
+
+    /**
+     * Getter for the player's score.
+     * @return of type int.
+     */
+    public int getScore() {
+        return this.score;
+    }
+
+    /**
+     * Setter in effect, but does not replace value, instead adds more score to the value.
+     * @param score of type int, representing the score of the player after winning the round.
+     */
+    public void updateScore(int score) {
+        this.score = this.score + score;
     }
 }
