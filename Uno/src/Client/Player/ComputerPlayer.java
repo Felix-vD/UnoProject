@@ -12,10 +12,10 @@ public class ComputerPlayer extends Player {
 
     /**
      * Creates an instance of ComputerPlayer (plays the best possible move).
-     * @param number Represents the player number ID of the computer (player) who interacts with the game.
+     * @param name Represents the player name of the computer (player) who interacts with the game.
      */
-    public ComputerPlayer(int number, String name) {
-        super(number, name);
+    public ComputerPlayer(String name) {
+        super(name);
     }
 
 

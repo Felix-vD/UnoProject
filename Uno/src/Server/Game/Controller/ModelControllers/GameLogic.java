@@ -76,6 +76,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         int choice = -1;
 
         while (!validInput) {
+            gameTUI.displayCards(player);
             gameTUI.yourTurn();
             String userChoice = scanner.nextLine();
             if (userChoice.equals("p")) {
@@ -142,7 +143,6 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 cardChoice = ((Human) currentPlayer).playCard(choice);
             }
         }
-
         if (choice != -1) {
             applyChoice(currentPlayer, choice, cardChoice, currentIndex);
         } else {
@@ -206,6 +206,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
             case DRAW_TWO:
                 applyDrawTwo();
                 break;
+            default:
+                cyclePlayers();
         }
     }
 
@@ -219,6 +221,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * Reverse: The dealer plays the first turn, and the direction of the game is changed to false.
      * Upon initialization, it is important to note that the currentIndex of the game is 0 (this is also the dealer). Moving left means adding 1 to the index (clockwise).
      * Consequently, moving right would mean subtracting 1 (counter-clockwise).
+     * TODO: MAKE LATEST VERSION - ACTUAL RULES
      */
     public void firstTurn() {
         game.setup(); // we have the dealer as the currentPlayer.
@@ -241,18 +244,17 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     /**
      * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player
      * whose index position is passed to the method.
+     * todo: WILD COLOR PROPERTY SHOULD BE COMPARISON BASIS, NOT TOPCARD
      * @param playerIndex The playerIndex represents the index of the player that will make the decision for the color.
      * @ensure (Write method)
      */
     public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
         // and also apply the skip.
-        gameTUI.message("A wild has been played. What color would you like to set?\nType:\nB for BLUE\nG for GREEN\n Y for YELLOW\nR for RED\n");
-
+        gameTUI.message("A wild has been played. What color would you like to set?\nType:\nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
         Scanner scanner = new Scanner(System.in);
         String input = scanner.nextLine();
-
         while (!this.wildPossibilities.contains(input)) {
-            gameTUI.message("Please type: \nB for BLUE\nG for GREEN\n Y for YELLOW\nR for RED\n");
+            gameTUI.message("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
             scanner.nextLine();
         }
         String output = "The color is now: ";
@@ -313,6 +315,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * This method will invert the direction of play and will then cycle through the players as needed.
+     * todo: CHECK IMPLEMENTATION/FUNCTIONALTY (2 PLAYERS)
      * @requires
      * @ensures
      */
@@ -389,6 +392,10 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         }
     }
 
+    /**
+     * todo: ADD
+     * @param currentPlayer
+     */
     public void computerPlayerApplyWild(Player currentPlayer) {
         Color chosenColor = ((ComputerPlayer) currentPlayer).wildChoice();
         getGame().getTable().setCurrentColor(chosenColor);

@@ -35,9 +35,8 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
         System.out.println("========================================================================");
         boolean enteringNames = true;
         ArrayList<Player> playerNames = new ArrayList<> ();
-        int playerNumber = 1;
+//        int playerNumber = 1;
         while(enteringNames) {
-
             Scanner newPlayerNames = new Scanner(System.in);
             String playerName = newPlayerNames.nextLine();
 
@@ -50,7 +49,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
                 enteringNames = false;
             } else {
                 Player newPlayer = new Human (playerName);
-                playerNumber ++;
+//                playerNumber ++;
                 playerNames.add(newPlayer);
             }
         }
@@ -135,10 +134,8 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
      */
     public void yourTurn(){
         message("Its your turn! Select a valid card by typing (CARD_NUMBER) and pressing enter\n" +
-                "or (p) and enter to pick up a card.");
+                "or (p) and enter to pick up a card. \n>");
     }
-
-
 
     /**
      * This method displays a players card collection in a formatted manner.
@@ -150,6 +147,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
         int counter = 1;
         for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
             output += counter + ") " + player.getPlayerHand().getCards().get(i).toString() + "     ";
+            counter++;
         }
         message(output);
         message("----------------------------------------------------");
@@ -157,6 +155,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
     /**
      * Displays the state of table as it stands.
+     * todo: show current color
      */
     public void currentTableDisplay(Table table){
         message(" -------------");
