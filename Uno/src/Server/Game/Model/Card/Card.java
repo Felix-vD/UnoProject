@@ -1,4 +1,4 @@
-package Game.Model.Card;
+package Server.Game.Model.Card;
 
 public class Card {
     private Value value;

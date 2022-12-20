@@ -1,10 +1,10 @@
-package Game.Model.Table;
+package Server.Game.Model.Table;
 
-import Game.Model.Card.Card;
-import Game.Model.Card.Color;
-import Game.Model.Deck.Deck;
-import Game.Model.Player.ComputerPlayer;
-import Game.Model.Player.Factory.Player;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Server.Game.Model.Deck.Deck;
+import Client.Player.ComputerPlayer;
+import Client.Player.Factory.Player;
 
 import java.util.ArrayList;
 
@@ -12,7 +12,6 @@ public class Table {
     private ArrayList<Player> players; // do we need a setter? Dealer will always be the first player in the list.
     private Deck deck;
     private int currentIndex;
-
     private Color currentColor; // property must be updated after each turn, cannot be SPECIAL!!
 
 
@@ -105,50 +104,16 @@ public class Table {
     }
 
     /**
-     * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
-     * @param card The card that is being attempted to be played, by a HUMAN player.
-     * @return of type boolean, true if the card can be played, false if it is invalid.
-     */
-    public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
-        Card topCard = deck.getTopCardPlayingStack();
-        if (!card.getColor().equals(Color.SPECIAL)) { // not special, means we go into normal colored.
-            if (card.getColor().equals(topCard.getColor())) {
-                return true;
-            }
-            if (card.getValue().equals(topCard.getValue())) {
-                return true;
-            }
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
-     * This method will return an int representing the index position of the card that it deems to be a valid play.
-     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
-     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
-     * by the game or the table controller to tell the player to pick up a card.
-     */
-    public int canPlayMove(ComputerPlayer player) {
-        Card topCard = deck.getTopCardPlayingStack();
-
-        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
-            Card currentCard = player.getPlayerHand().getCards().get(i);
-            if (validMove(currentCard)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /**
      * Provides a picture of the table (as visually appealing as possible through text).
      * @return A String that represents the table, will include information about the deck, players, and more.
      */
     @Override
     public String toString() {
-        return "";
+        String output = "TABLE STATUS: The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
+        if (this.getDeck().getTopCardPlayingStack().getColor().equals(Color.SPECIAL)) {
+            output += "\nThe current color is: " + this.getCurrentColor();
+        }
+        return output;
     }
 
 }

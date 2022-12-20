@@ -1,7 +1,8 @@
-package Game.View;
+package Server.Game.View;
 
-import Game.Model.Player.Factory.Player;
-import Game.Model.Player.Human;
+import Client.Player.Factory.Player;
+import Client.Player.Human;
+import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -72,7 +73,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
                 "......in the console and pressing enter \n"+
                 "......If you wish to learn more about the rules of\n"+
-                "......the Game Modes, please type: \n"+
+                "......the Server.Game Modes, please type: \n"+
 
                 "---->       h      <---- for help menu \n"+
 
@@ -101,21 +102,26 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
     }
 
     /**
-     * This method displays a players card.
+     * This method displays a players card collection in a formatted manner.
      */
-    public void displayCards(){
+    public void displayCards(Player player){
         message("----------------------------------------------------");
-        message("Here are your cards: ");
-        message("Get Players cards from Arraylist<Cards> playerHand"); //are the getters for the cards in here(loop through the arraylist)?
+        String output = "";
+        output += "Hey, " + player.getName() + ", your cards are:\n";
+        int counter = 1;
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            output += counter + ") " + player.getPlayerHand().getCards().get(i).toString() + "     ";
+        }
+        message(output);
         message("----------------------------------------------------");
     }
 
     /**
-     * Displays the current top card of the playing stack.
+     * Displays the state of table as it stands.
      */
-    public void currentTable(){
+    public void currentTableDisplay(Table table){
         message(" -------------");
-        message("|"+"GET CURRENT CARD"+"|");//are getters for the current card in here?
+        message(table.toString());//are getters for the current card in here?
         message(" -------------");
     }
 
@@ -128,5 +134,9 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
     public void showScore(){
         message("Your score after this round is: ");
+    }
+
+    public void globalWinnerScreen(Player globalWinner) {
+        message("The global winner is: " + globalWinner.getName());
     }
 }

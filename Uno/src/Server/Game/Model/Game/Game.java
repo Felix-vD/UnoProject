@@ -1,7 +1,7 @@
-package Game.Model.Game;
+package Server.Game.Model.Game;
 
-import Game.Model.Player.Factory.Player;
-import Game.Model.Table.Table;
+import Client.Player.Factory.Player;
+import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,7 +10,7 @@ import java.util.Scanner;
 public class Game {
     private Table table;
     private Player roundWinner;
-//    private Player globalWinner;
+    private Player globalWinner;
 
     private boolean direction; // true for clockwise, false for counter-clockwise. LEFT to the dealer means iterate forwards in an ArrayList<> - [ - , 0 , -]
     private ArrayList<Player> activePlayers;
@@ -19,13 +19,13 @@ public class Game {
     public static final String SEVEN_0_UNO = "7";
     public static final String PROGRESSIVE = "p";
     /**
-     * Creates an instance of <>Game</>, and instantiates the table upon which the game is played.
+     * Creates an instance of <>Server.Game</>, and instantiates the table upon which the game is played.
      */
     public Game(ArrayList<Player> activePlayers) {
         Collections.shuffle(activePlayers);
         this.activePlayers = activePlayers;
         this.roundWinner = null;
-//        this.globalWinner = null;
+        this.globalWinner = null;
         this.table = new Table(activePlayers);
         this.direction = true;
     }
@@ -87,30 +87,34 @@ public class Game {
      * Returns the current winner of the game, if there is one.
      * @return of type <>Player<>, returns the winner of the game, if there is one.
      */
-    public Player getWinner() {
+    public Player getRoundWinner() {
         return this.roundWinner;
     }
 
     /**
      * The only time this method is invoked is when it is time to set a winner.
      * This means that it requires findWinnerInGame() to have been called, to first assure that there is a winner.
-     * @param winner
+     * @param roundWinner
      */
-    public void setWinner(Player winner) {
-        this.roundWinner = winner;
+    public void setRoundWinner(Player roundWinner) {
+        this.roundWinner = roundWinner;
     }
-//
-//    /**
-//     * The globalWinner is the one who wins the entire game, once they have accumulated 500 or more points.
-//     * @return
-//     */
-//    public Player getGlobalWinner() {
-//        return this.globalWinner;
-//    }
-//    /** Enables us to set the GlobalWinner and then end the execution of the game.
-//    public void setGlobalWinner(Player globalWinner) {
-//        this.globalWinner = globalWinner;
-//    }
+
+    /**
+     * The globalWinner is the one who wins the entire game, once they have accumulated 500 or more points.
+     * @return of type <>Player<> representing the globalWinner.
+     */
+    public Player getGlobalWinner() {
+        return this.globalWinner;
+    }
+
+    /** Enables us to set the GlobalWinner and then end the execution of the game.
+     *
+     * @param globalWinner
+     */
+     public void setGlobalWinner(Player globalWinner) {
+        this.globalWinner = globalWinner;
+    }
 
     /**
      * This method will iterate through the players and their hands in the game to see if there is a player who has no cards.
@@ -138,14 +142,12 @@ public class Game {
     /**
      * The masterStart method is the first method that is called to initialize a new game.
      * It asks the User for a simple input to determine which game mode he wants to play.
-     * After choosing a Game Mode and entering the expected input, this method will call the corresponding
-     * start() method that sets up the game in the desired Game Mode.
+     * After choosing a Server.Game Mode and entering the expected input, this method will call the corresponding
+     * start() method that sets up the game in the desired Server.Game Mode.
      */
 
     public void masterStart() {
-
         //chooseGameMode();
-
         boolean waitingForInput = true;
 
         while(waitingForInput){
@@ -159,7 +161,7 @@ public class Game {
                     break;
 
                 case "7":
-                    System.out.println("You chose Seven-0 Game Mode");
+                    System.out.println("You chose Seven-0 Server.Game Mode");
                     startSevenTo0();
                     waitingForInput = false;
                     break;
@@ -184,7 +186,7 @@ public class Game {
     }
 
     /**
-     * This mehtod will start the Game mode Seven to 0 which is the same a normal Uno, with the only twist being,
+     * This mehtod will start the Server.Game mode Seven to 0 which is the same a normal Uno, with the only twist being,
      * that
      */
     public void startSevenTo0(){

@@ -1,8 +1,8 @@
-package Game.Model.Player;
+package Client.Player;
 
-import Game.Model.Card.Card;
-import Game.Model.Card.Color;
-import Game.Model.Player.Factory.Player;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Client.Player.Factory.Player;
 
 import java.util.HashMap;
 import java.util.Map;

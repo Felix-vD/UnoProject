@@ -1,15 +1,14 @@
-package Game.Controller.ModelControllers;
+package Server.Game.Controller.ModelControllers;
 
-import Game.Model.Card.Card;
-import Game.Model.Card.Color;
-import Game.Model.Card.Value;
-import Game.Model.Game.Game;
-import Game.Model.Player.ComputerPlayer;
-import Game.Model.Player.Factory.Player;
-import Game.View.GameTUI;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Server.Game.Model.Card.Value;
+import Server.Game.Model.Game.Game;
+import Client.Player.ComputerPlayer;
+import Client.Player.Factory.Player;
+import Server.Game.View.GameTUI;
 
 import java.util.ArrayList;
-import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class GameLogic { // update the file to incorporate GameTUI methods.
@@ -25,7 +24,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * Return the game that the GameLogic is managing.
-     * @return of type <>Game<>, returns the game that the GameLogic is managing.
+     * @return of type <>Server.Game<>, returns the game that the GameLogic is managing.
      */
     public Game getGame() {
         return this.game;
@@ -57,7 +56,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     // Draw_Two: player next to dealer(dealer is a player) (left draws two), and their turn is skipped
     // Skip: player left of dealer skips
     // Reverse: dealer goes first
-    // Game normally starts from the left of the dealer.
+    // Server.Game normally starts from the left of the dealer.
     // Left of dealer is chosen as iterating forwards (same as clockwise). Anti-clockwise is iterating backwards.
 
     public void giveTurn() { // could be in Controller, should invoke two different methods, and the scanner for which should be in the
@@ -68,7 +67,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         Card cardChoice = null;
 
         if (currentPlayer instanceof ComputerPlayer) {
-            int index = game.getTable().canPlayMove((ComputerPlayer) currentPlayer);
+            int index = canPlayMove((ComputerPlayer) currentPlayer);
             if (index != -1) {
                 cardChoice = currentPlayer.playCard(index);
             }
@@ -96,7 +95,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 }
                 if ((1 <= choice) && (choice <= currentPlayer.getPlayerHand().getCards().size())) {
                     cardChoice = currentPlayer.playCard(choice);
-                    if (getGame().getTable().validMove(cardChoice)) {
+                    if (validMove(cardChoice)) {
                         validInput = true;
                         playingTurn = true;
                     } else {
@@ -309,7 +308,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * Hence, it requires that there is already a winner.
      * Therefore, the method accepts no parameter, and instead checks if there is indeed a winner through the
      * invocation of the findWinnerInGame method.
-     * todo: UPDATE METHOD WITH GLOBAL WINNER PORTION
+     * todo: UPDATE GAME WITH GLOBAL WINNER PORTION: SHOULD END
      * @requires winner != null, and that the round has ended.
      */
     public void applyWinnerScore() {
@@ -322,9 +321,9 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 }
             }
             possibleWinner.updateScore(totalScore);
-//            if (possibleWinner.getScore() >= 500) {
-//                game.setGlobalWinner(possibleWinner);
-//            }
+            if (possibleWinner.getScore() >= 500) {
+                game.setGlobalWinner(possibleWinner);
+            }
         }
     }
 
@@ -333,6 +332,43 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         getGame().getTable().setCurrentColor(chosenColor);
         gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
         cyclePlayers();
+    }
+
+    /**
+     * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
+     * @param card The card that is being attempted to be played, by a HUMAN player.
+     * @return of type boolean, true if the card can be played, false if it is invalid.
+     */
+    public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
+        Card topCard = getGame().getTable().getDeck().getTopCardPlayingStack();
+        if (!card.getColor().equals(Color.SPECIAL)) { // not special, means we go into normal colored.
+            if (card.getColor().equals(topCard.getColor())) {
+                return true;
+            }
+            if (card.getValue().equals(topCard.getValue())) {
+                return true;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
+     * This method will return an int representing the index position of the card that it deems to be a valid play.
+     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
+     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
+     * by the game or the table controller to tell the player to pick up a card.
+     */
+    public int canPlayMove(ComputerPlayer player) {
+        Card topCard = getGame().getTable().getDeck().getTopCardPlayingStack();
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            Card currentCard = player.getPlayerHand().getCards().get(i);
+            if (validMove(currentCard)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
 

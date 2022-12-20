@@ -1,8 +1,7 @@
-package Game.Model.Player;
+package Client.Player;
 
-import Game.Model.Card.Card;
-import Game.Model.Player.Factory.Player;
-import Game.Model.Table.Table;
+import Server.Game.Model.Card.Card;
+import Client.Player.Factory.Player;
 
 public class Human extends Player {
 

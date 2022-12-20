@@ -1,8 +1,8 @@
-package Game.Model.Deck;
+package Server.Game.Model.Deck;
 
-import Game.Model.Card.Card;
-import Game.Model.Card.Color;
-import Game.Model.Card.Value;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Server.Game.Model.Card.Value;
 
 import java.util.ArrayList;
 import java.util.Collections;
