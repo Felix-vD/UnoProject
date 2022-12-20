@@ -7,10 +7,10 @@ public class Human extends Player {
 
     /**
      * Creates an instance of Human (meaning user-controlled player).
-     * @param number Represents the player number ID of the human (player) who interacts with the game.
+     * @param name Represents the player name of the human (player) who interacts with the game.
      */
-    public Human(int number, String name) {
-        super(number, name);
+    public Human(String name) {
+        super(name);
     }
 
     // Concerns:
@@ -48,8 +48,7 @@ public class Human extends Player {
      */
     @Override
     public Card playCard(int cardNumber) {
-        int newIndex = cardNumber - 1;
-        return this.getPlayerHand().getCards().get(newIndex);
+        return this.getPlayerHand().getCards().get(cardNumber);
     }
 
     /**

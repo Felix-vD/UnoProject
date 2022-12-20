@@ -2,6 +2,7 @@ package Server.Game.View;
 
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import Server.Game.Model.Card.Card;
 import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
             if (playerName.equals("x")) {
                 enteringNames = false;
             } else {
-                Player newPlayer = new Human (playerNumber, playerName);
+                Player newPlayer = new Human (playerName);
                 playerNumber ++;
                 playerNames.add(newPlayer);
             }
@@ -93,13 +94,51 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
     }
 
     /**
+     * This output is generated when a player's input is invalid.
+     */
+    public void invalidInput(){
+        messageWarning("===========================================================================\n "
+                + "Please make sure that you have a valid input\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player's selected number is out of bounds.
+     */
+    public void inputOutOfBounds(){
+        messageWarning("===========================================================================\n "
+                + "Please make sure that you are typing a valid number in your list of cards.\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player picks up cards.
+     */
+    public void pickedCards(int number, Player player){
+        messageWarning("===========================================================================\n "
+                + player.getName() + " picked up " + number + " cards.\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player is skipped.
+     */
+    public void playerSkipped(Player player){
+        messageWarning("===========================================================================\n "
+                + player.getName() + " was skipped.\n"+
+                "===========================================================================");
+    }
+
+    /**
      * This method asks the player to either play a valid card or pick up a card from the pickup stack.
      * Displayed everytime it is someone's turn.
      */
     public void yourTurn(){
-        message("Its your turn! Select a valid card by typing ((CARDNAMES))and pressing enter\n" +
-                " or p and enter to pick up a card.");
+        message("Its your turn! Select a valid card by typing (CARD_NUMBER) and pressing enter\n" +
+                "or (p) and enter to pick up a card.");
     }
+
+
 
     /**
      * This method displays a players card collection in a formatted manner.
