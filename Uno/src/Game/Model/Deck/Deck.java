@@ -145,16 +145,21 @@ public class Deck {
 
     public void setUpPlayingStack() {
         boolean validCard = false;
+        ArrayList<Card> cards = new ArrayList<>();
         while (!validCard) {
-            ArrayList<Card> cards = draw(1);
+            cards = draw(1);
             for(Card card: cards) {
                 if (card.getValue().equals(Value.WILD_FOUR)) { // invalid starting card, ask about starting with SKIP, REVERSE, DRAW_TWO
                     getPickingStack().add(0, card); // add at the bottom
                     getPlayingStack().remove(card);
+                    shuffle();
                 } else {
                     validCard = true;
                 }
             }
+        }
+        for (Card card: cards) {
+            getPlayingStack().add(card);
         }
     }
 

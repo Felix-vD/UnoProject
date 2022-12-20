@@ -47,7 +47,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
             if (playerName.equals("x")) {
                 enteringNames = false;
             } else {
-                Player newPlayer = new Human (playerNumber);
+                Player newPlayer = new Human (playerNumber, playerName);
                 playerNumber ++;
                 playerNames.add(newPlayer);
             }
