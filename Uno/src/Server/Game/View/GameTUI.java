@@ -39,12 +39,10 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
         while(enteringNames) {
             Scanner newPlayerNames = new Scanner(System.in);
             String playerName = newPlayerNames.nextLine();
-
             if (playerName == null || playerName.isEmpty()) {
                 System.out.println("Enter a Player name");
                 throw new IllegalArgumentException("Please enter a player name!");
             }
-
             if (playerName.equals("x")) {
                 enteringNames = false;
             } else {
