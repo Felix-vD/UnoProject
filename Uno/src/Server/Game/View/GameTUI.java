@@ -1,7 +1,9 @@
-package Game.View;
+package Server.Game.View;
 
-import Game.Model.Player.Factory.Player;
-import Game.Model.Player.Human;
+import Client.Player.Factory.Player;
+import Client.Player.Human;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -33,22 +35,19 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
         System.out.println("========================================================================");
         boolean enteringNames = true;
         ArrayList<Player> playerNames = new ArrayList<> ();
-        int playerNumber = 1;
+//        int playerNumber = 1;
         while(enteringNames) {
-
             Scanner newPlayerNames = new Scanner(System.in);
             String playerName = newPlayerNames.nextLine();
-
             if (playerName == null || playerName.isEmpty()) {
                 System.out.println("Enter a Player name");
                 throw new IllegalArgumentException("Please enter a player name!");
             }
-
             if (playerName.equals("x")) {
                 enteringNames = false;
             } else {
-                Player newPlayer = new Human (playerNumber);
-                playerNumber ++;
+                Player newPlayer = new Human (playerName);
+//                playerNumber ++;
                 playerNames.add(newPlayer);
             }
         }
@@ -72,7 +71,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
                 "......in the console and pressing enter \n"+
                 "......If you wish to learn more about the rules of\n"+
-                "......the Game Modes, please type: \n"+
+                "......the Server.Game Modes, please type: \n"+
 
                 "---->       h      <---- for help menu \n"+
 
@@ -92,30 +91,73 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
     }
 
     /**
+     * This output is generated when a player's input is invalid.
+     */
+    public void invalidInput(){
+        messageWarning("===========================================================================\n "
+                + "Please make sure that you have a valid input\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player's selected number is out of bounds.
+     */
+    public void inputOutOfBounds(){
+        messageWarning("===========================================================================\n "
+                + "Please make sure that you are typing a valid number in your list of cards.\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player picks up cards.
+     */
+    public void pickedCards(int number, Player player){
+        messageWarning("===========================================================================\n "
+                + player.getName() + " picked up " + number + " cards.\n"+
+                "===========================================================================");
+    }
+
+    /**
+     * This output is generated when a player is skipped.
+     */
+    public void playerSkipped(Player player){
+        messageWarning("===========================================================================\n "
+                + player.getName() + " was skipped.\n"+
+                "===========================================================================");
+    }
+
+    /**
      * This method asks the player to either play a valid card or pick up a card from the pickup stack.
      * Displayed everytime it is someone's turn.
      */
     public void yourTurn(){
-        message("Its your turn! Select a valid card by typing ((CARDNAMES))and pressing enter\n" +
-                " or p and enter to pick up a card.");
+        message("Its your turn! Select a valid card by typing (CARD_NUMBER) and pressing enter\n" +
+                "or (p) and enter to pick up a card. \n>");
     }
 
     /**
-     * This method displays a players card.
+     * This method displays a players card collection in a formatted manner.
      */
-    public void displayCards(){
+    public void displayCards(Player player){
         message("----------------------------------------------------");
-        message("Here are your cards: ");
-        message("Get Players cards from Arraylist<Cards> playerHand"); //are the getters for the cards in here(loop through the arraylist)?
+        String output = "";
+        output += "Hey, " + player.getName() + ", your cards are:\n";
+        int counter = 1;
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            output += counter + ") " + player.getPlayerHand().getCards().get(i).toString() + "     ";
+            counter++;
+        }
+        message(output);
         message("----------------------------------------------------");
     }
 
     /**
-     * Displays the current top card of the playing stack.
+     * Displays the state of table as it stands.
+     * todo: show current color
      */
-    public void currentTable(){
+    public void currentTableDisplay(Table table){
         message(" -------------");
-        message("|"+"GET CURRENT CARD"+"|");//are getters for the current card in here?
+        message(table.toString());//are getters for the current card in here?
         message(" -------------");
     }
 
@@ -128,5 +170,9 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
     public void showScore(){
         message("Your score after this round is: ");
+    }
+
+    public void globalWinnerScreen(Player globalWinner) {
+        message("The global winner is: " + globalWinner.getName());
     }
 }

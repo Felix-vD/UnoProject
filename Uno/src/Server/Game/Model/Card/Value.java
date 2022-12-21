@@ -1,4 +1,4 @@
-package Game.Model.Card;
+package Server.Game.Model.Card;
 
 public enum Value {
     ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP,

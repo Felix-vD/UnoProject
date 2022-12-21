@@ -1,56 +1,12 @@
 
-package Game.Model.Player.Factory;
+package Client.Player.Factory;
 
-import Game.Model.Card.Card;
+import Client.Player.Hand;
+import Server.Game.Model.Card.Card;
 
 import java.util.ArrayList;
 
 public abstract class Player {
-
-    public class Hand {
-        private ArrayList<Card> playerCards;
-        private Player player;
-
-        /**
-         * Creates an instance of Hand, requiring the parameter of a player.
-         * @param player The player who is related to this hand.
-         */
-        public Hand(Player player) {
-            this.player = player;
-            this.playerCards = new ArrayList<>();
-        }
-
-        /**
-         * Returns the player associated with this hand.
-         */
-        public Player getPlayer() {
-            return this.player;
-        }
-
-        /**
-         * Changes the player of this hand to a player passed as a parameter.
-         * @param player of type <>Player<>, representing the new owner (player) that has this hand.
-         */
-        public void setPlayer(Player player) {
-            this.player = player;
-        }
-
-        /**
-         * Returns the cards inside this hands.
-         * @return of type ArrayList<Card>, representing the cards that the player (associated to this hand) currently possesses.
-         */
-        public ArrayList<Card> getCards() {
-            return this.playerCards;
-        }
-
-        /**
-         * This method is required so that upon the first distribution, we can immediately set the player's hand to this ArrayList<Card>.
-         * @param distributedCards is the ArrayList<Card> that is returned by the distribute() method in the Table class.
-         */
-        public void setCards(ArrayList<Card> distributedCards) {
-            this.playerCards = distributedCards;
-        }
-    }
 
     private Hand hand;
     private int number;
@@ -60,13 +16,14 @@ public abstract class Player {
     private String name;
 
     /**
-     * Creates an instance of Player, requiring the parameter of type <>int</>
-     * representing the player number ID.
-     * @param number of type <>int</\>, refers to the player number ID.
+     * Creates an instance of Player, requiring the parameter of type <>String</>
+     * representing the player username.
+     * @param name of type String, representing the name of the player.
      */
-    public Player(int number) {
-        this.number = number;
+    public Player(String name) {
         this.hand = new Hand(this);
+        this.score = 0;
+        this.name = name;
     }
 
     /**
@@ -77,10 +34,13 @@ public abstract class Player {
         return this.hand;
     }
 
+    /**
+     * This method will return the name of the player.
+     * @return of type String, representing the player's name.
+     */
     public String getName() {
         return this.name;
     }
-
 
     /**
      * This method should request a parameter of type int, representing the number for the card. This number will need to be reduced by 1 to match with the index.
@@ -99,10 +59,18 @@ public abstract class Player {
     public abstract Card playCard(int cardNumber);
 
     /**
-     * Returns the number of this player (player has a name but for storage purposes, a number is also provided).
-     * @return of type int, representing the number corresponding to this player.
+     * Getter for the player's score.
+     * @return of type int.
      */
-    public int getNumber() {
-        return this.number;
+    public int getScore() {
+        return this.score;
+    }
+
+    /**
+     * Setter in effect, but does not replace value, instead adds more score to the value.
+     * @param score of type int, representing the score of the player after winning the round.
+     */
+    public void updateScore(int score) {
+        this.score = this.score + score;
     }
 }

@@ -1,8 +1,8 @@
-package Game.Model.Deck;
+package Server.Game.Model.Deck;
 
-import Game.Model.Card.Card;
-import Game.Model.Card.Color;
-import Game.Model.Card.Value;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Server.Game.Model.Card.Value;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -145,16 +145,21 @@ public class Deck {
 
     public void setUpPlayingStack() {
         boolean validCard = false;
+        ArrayList<Card> cards = new ArrayList<>();
         while (!validCard) {
-            ArrayList<Card> cards = draw(1);
+            cards = draw(1);
             for(Card card: cards) {
                 if (card.getValue().equals(Value.WILD_FOUR)) { // invalid starting card, ask about starting with SKIP, REVERSE, DRAW_TWO
                     getPickingStack().add(0, card); // add at the bottom
                     getPlayingStack().remove(card);
+                    shuffle();
                 } else {
                     validCard = true;
                 }
             }
+        }
+        for (Card card: cards) {
+            getPlayingStack().add(card);
         }
     }
 

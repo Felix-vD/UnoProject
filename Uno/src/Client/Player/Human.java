@@ -1,17 +1,16 @@
-package Game.Model.Player;
+package Client.Player;
 
-import Game.Model.Card.Card;
-import Game.Model.Player.Factory.Player;
-import Game.Model.Table.Table;
+import Server.Game.Model.Card.Card;
+import Client.Player.Factory.Player;
 
 public class Human extends Player {
 
     /**
      * Creates an instance of Human (meaning user-controlled player).
-     * @param number Represents the player number ID of the human (player) who interacts with the game.
+     * @param name Represents the player name of the human (player) who interacts with the game.
      */
-    public Human(int number) {
-        super(number);
+    public Human(String name) {
+        super(name);
     }
 
     // Concerns:
@@ -49,8 +48,7 @@ public class Human extends Player {
      */
     @Override
     public Card playCard(int cardNumber) {
-        int newIndex = cardNumber - 1;
-        return this.getPlayerHand().getCards().get(newIndex);
+        return this.getPlayerHand().getCards().get(cardNumber);
     }
 
     /**

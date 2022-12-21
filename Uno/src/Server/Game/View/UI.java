@@ -1,4 +1,4 @@
-package Game.View;
+package Server.Game.View;
 
 public interface UI {
 
