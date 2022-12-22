@@ -1,5 +1,7 @@
 package Server.Game.Model.Card;
 
+import Server.Game.Model.ColorSequences;
+
 public class Card {
     private Value value;
     private Color color;
@@ -31,12 +33,12 @@ public class Card {
     }
 
     /**
-     * Returns a brief description of the card. (Should it include instructions of where to place?)
+     * Returns a brief description of the card.
      * @return
      */
     @Override
     public String toString() {
-        return "" + this.getColor() + " " + this.getValue();
+        return this.getColor() + " " + this.getValue();
     }
 
     /**

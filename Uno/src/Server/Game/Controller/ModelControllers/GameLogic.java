@@ -8,6 +8,7 @@ import Server.Game.Model.Game.Game;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Server.Game.View.GameTUI;
+import Server.Game.View.PlayerTUI;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -15,19 +16,21 @@ import java.util.Scanner;
 public class GameLogic { // update the file to incorporate GameTUI methods.
 
     private Game game;
-
     private GameTUI gameTUI;
+    private PlayerTUI playerTUI;
+    private TableController tableController;
 
-    private ArrayList<String> wildPossibilities;
 
-    public GameLogic(Game game, GameTUI gameTUI) {
+    /**
+     * Creates an instance of GameLogic.
+     * @param game of type <>Game<>, which represents the class game.
+     * @param gameTUI of type <>GameTUI<>, representing the gameTUI.
+     */
+    public GameLogic(Game game, GameTUI gameTUI, PlayerTUI playerTUI, TableController tableController) {
         this.game = game;
         this.gameTUI = gameTUI;
-        this.wildPossibilities = new ArrayList<>();
-        this.wildPossibilities.add("B");
-        this.wildPossibilities.add("G");
-        this.wildPossibilities.add("Y");
-        this.wildPossibilities.add("R");
+        this.playerTUI = playerTUI;
+        this.tableController = tableController;
     }
 
     /**
@@ -46,6 +49,14 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         return this.gameTUI;
     }
 
+    public TableController getTableController() {
+        return this.tableController;
+    }
+
+    public PlayerTUI getPlayerTUI() {
+        return playerTUI;
+    }
+
     /**
      * This method acts as a type of buffer: if the player is a computerPlayer, it initializes the card.
      * Otherwise, it keeps the cardChoice, as seen in the giveTurn method, as null.
@@ -56,51 +67,11 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         // if the currentPlayer is an instance of ComputerPlayer, it plays the card:
         // todo: IMPLEMENT DRAWING OVER HERE AS WELL, IN A DIFFERENT METHOD!
         Card cardChoice = null;
-        int index = canPlayMove((ComputerPlayer) player);
+        int index = getTableController().canPlayMove((ComputerPlayer) player);
         if (index != -1) {
             cardChoice = ((ComputerPlayer) player).playCard(index);
         }
         return cardChoice;
-    }
-
-    /**
-     * This method takes the decision of the human player. If -1, it represents picking, else it is a valid index of a card in the player's Hand.
-     * @param player The player making the selection.
-     * @return of type int, representing either picking or valid index of card that can be played.
-     */
-    public int humanPlayerSelection(Player player) {
-        Card cardChoice = null;
-        Scanner scanner = new Scanner(System.in);
-        int input = 0;
-        boolean validInput = false;
-        int choice = -1;
-
-        while (!validInput) {
-            gameTUI.displayCards(player);
-            gameTUI.yourTurn();
-            String userChoice = scanner.nextLine();
-            if (userChoice.equals("p")) {
-                validInput = true;
-            } else {
-                try {
-                    choice = Integer.parseInt(userChoice) - 1;
-                } catch(NumberFormatException e) {
-                    gameTUI.invalidInput();
-                }
-                if ((0 <= choice) && (choice < player.getPlayerHand().getCards().size())) {
-                    cardChoice = ((Human) player).playCard(choice); ////
-                    if (validMove(cardChoice)) { // because the validMove method exists in gameLogic, we cannot move this
-                        // entirely to TUI
-                        validInput = true;
-                    } else {
-                        gameTUI.invalidCard();
-                    }
-                } else {
-                    gameTUI.inputOutOfBounds();
-                }
-            }
-        }
-        return choice;
     }
 
     /**
@@ -134,11 +105,10 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         Card cardChoice = null;
         int choice = -1;
         if (currentPlayer instanceof ComputerPlayer) {
-            choice = canPlayMove((ComputerPlayer) currentPlayer); // -1 or index
+            choice = getTableController().canPlayMove((ComputerPlayer) currentPlayer); // -1 or index
             cardChoice = computerPlayerSelection((ComputerPlayer) currentPlayer); // null or possible value if compPlayer.
         } else {
-            gameTUI.yourTurn();
-            choice = humanPlayerSelection(currentPlayer); // -1 or index
+            choice = getTableController().humanPlayerSelection(currentPlayer); // -1 or index
             if (choice != -1) {
                 cardChoice = ((Human) currentPlayer).playCard(choice);
             }
@@ -153,6 +123,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
 
     /**
      * The logic for a player picking up a card instead of playing one.
+     * todo: You have picked a card, if it is playable, display card is playable menu!
      * @param player The player who decided to pick up a card.
      */
     public void pickNotPlay(Player player) {
@@ -160,7 +131,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
         }
-        gameTUI.pickedCards(1, player);
+        getGameTUI().pickedCards(1, player);
         cyclePlayers();
     }
 
@@ -179,7 +150,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 if (currentPlayer instanceof ComputerPlayer) {
                     computerPlayerApplyWild(currentPlayer);
                 } else {
-                    applyWild(currentIndex);
+                    getTableController().applyWild(currentIndex);
+                    cyclePlayers();
                 }
                 break;
             case WILD_FOUR:
@@ -191,22 +163,26 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                     for (Card card : fourCards) {
                         player.getPlayerHand().getCards().add(card);
                     }
-                    gameTUI.pickedCards(4, player);
+                    getGameTUI().pickedCards(4, player);
                     cyclePlayers();
                 } else {
                     applyDrawFour();
                 }
                 break;
             case SKIP:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
                 applySkip();
                 break;
             case REVERSE:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
                 applyReverse();
                 break;
             case DRAW_TWO:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
                 applyDrawTwo();
                 break;
             default:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
                 cyclePlayers();
         }
     }
@@ -230,55 +206,22 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
             int newIndex = getGame().getTable().getCurrentIndex() + 1; // left of dealer
             getGame().getTable().setCurrentIndex(newIndex);
             int turnOfPlayer = getGame().getTable().getCurrentIndex();
-            applyWild(getGame().getTable().getCurrentIndex());
+            getTableController().applyWild(getGame().getTable().getCurrentIndex());
             getGame().getTable().setCurrentIndex(turnOfPlayer);
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
+            getGame().getTable().setCurrentColor(topCard.getColor());
             applyDrawTwo();
         } else if (topCard.getValue().equals(Value.SKIP)) {
+            getGame().getTable().setCurrentColor(topCard.getColor());
             applySkip();
         } else if (topCard.getValue().equals(Value.REVERSE)) {
+            getGame().getTable().setCurrentColor(topCard.getColor());
             applyReverse();
+        } else {
+            getGame().getTable().setCurrentColor(topCard.getColor());
         }
     }
 
-    /**
-     * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player
-     * whose index position is passed to the method.
-     * todo: WILD COLOR PROPERTY SHOULD BE COMPARISON BASIS, NOT TOPCARD
-     * @param playerIndex The playerIndex represents the index of the player that will make the decision for the color.
-     * @ensure (Write method)
-     */
-    public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
-        // and also apply the skip.
-        gameTUI.message("A wild has been played. What color would you like to set?\nType:\nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
-        Scanner scanner = new Scanner(System.in);
-        String input = scanner.nextLine();
-        while (!this.wildPossibilities.contains(input)) {
-            gameTUI.message("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
-            scanner.nextLine();
-        }
-        String output = "The color is now: ";
-        switch (input) {
-            case "B":
-                getGame().getTable().setCurrentColor(Color.BLUE);
-                output += "BLUE";
-                break;
-            case "G":
-                getGame().getTable().setCurrentColor(Color.GREEN);
-                output += "GREEN";
-                break;
-            case "Y":
-                getGame().getTable().setCurrentColor(Color.YELLOW);
-                output += "YELLOW";
-                break;
-            case "R":
-                getGame().getTable().setCurrentColor(Color.RED);
-                output += "RED";
-                break;
-        }
-        cyclePlayers();
-        gameTUI.message(output);
-    }
 
     /**
      * The assumption for the implementation of the method is that it is called upon the index position of the player who played the card.
@@ -321,7 +264,12 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      */
     public void applyReverse() { // what happens if two players: same applies for other methods.
         getGame().flipDirection();
-        cyclePlayers();
+        if (getGame().getTable().getPlayers().size() == 2) {
+            applySkip();
+        } else {
+            cyclePlayers();
+        }
+
     }
 
     /**
@@ -331,7 +279,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * @ensures
      */
     public void applyDrawFour() {
-        applyWild(getGame().getTable().getCurrentIndex());
+        getTableController().applyWild(getGame().getTable().getCurrentIndex());
+        cyclePlayers();
         int indexOfApplication = getGame().getTable().getCurrentIndex();
         ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
         Player player = getGame().getActivePlayers().get(indexOfApplication);
@@ -402,44 +351,4 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
         cyclePlayers();
     }
-
-    /**
-     * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
-     * @param card The card that is being attempted to be played, by a HUMAN player.
-     * @return of type boolean, true if the card can be played, false if it is invalid.
-     */
-    public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
-        Card topCard = getGame().getTable().getDeck().getTopCardPlayingStack();
-        if (!card.getColor().equals(Color.SPECIAL)) { // not special, means we go into normal colored.
-            if (card.getColor().equals(topCard.getColor())) {
-                return true;
-            }
-            if (card.getValue().equals(topCard.getValue())) {
-                return true;
-            }
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
-     * This method will return an int representing the index position of the card that it deems to be a valid play.
-     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
-     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
-     * by the game or the table controller to tell the player to pick up a card.
-     */
-    public int canPlayMove(ComputerPlayer player) {
-        Card topCard = getGame().getTable().getDeck().getTopCardPlayingStack();
-        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
-            Card currentCard = player.getPlayerHand().getCards().get(i);
-            if (validMove(currentCard)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-
-
 }

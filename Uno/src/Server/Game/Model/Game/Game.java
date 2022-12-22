@@ -58,11 +58,7 @@ public class Game {
      * To prepare for the functionality of the reverse card, this method simply inverts the current direction of the game.
      */
     public void flipDirection() {
-        if (getDirection()) {
-            this.direction = false;
-        } else {
-            this.direction = true;
-        }
+        this.direction = !getDirection();
     }
 
     /**
