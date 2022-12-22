@@ -2,8 +2,8 @@ package Server.Game.View;
 
 import Client.Player.Factory.Player;
 import Client.Player.Human;
-import Server.Game.Model.Card.Card;
 import Server.Game.Model.Table.Table;
+import Server.Game.View.Contract.UI;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -37,19 +37,23 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
         ArrayList<Player> playerNames = new ArrayList<> ();
 //        int playerNumber = 1;
         while(enteringNames) {
-            Scanner newPlayerNames = new Scanner(System.in);
-            String playerName = newPlayerNames.nextLine();
-            if (playerName == null || playerName.isEmpty()) {
-                System.out.println("Enter a Player name");
-                throw new IllegalArgumentException("Please enter a player name!");
-            }
-            if (playerName.equals("x")) {
-                enteringNames = false;
-            } else {
-                Player newPlayer = new Human (playerName);
+            try {
+                Scanner newPlayerNames = new Scanner(System.in);
+                String playerName = newPlayerNames.nextLine();
+                if (playerName == null || playerName.isEmpty()) {
+                    System.out.println("Enter a player name or type x to stop entering players and begin!");
+                    throw new IllegalArgumentException("Please enter a player name!");
+                }
+                if (playerName.equals("x")) {
+                    enteringNames = false;
+                } else {
+                    Player newPlayer = new Human (playerName);
 //                playerNumber ++;
-                playerNames.add(newPlayer);
+                    playerNames.add(newPlayer);
+                }
+            } catch (IllegalArgumentException e){
             }
+
         }
 
         return playerNames;
@@ -80,34 +84,6 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
 
     }
 
-
-    /**
-     * This output is generated when a player attempts to play an invalid card.
-     */
-    public void invalidCard(){
-        messageWarning("===========================================================================\n "
-                + "Please choose a valid card to place on the pile, else pick up another card\n"+
-                "===========================================================================");
-    }
-
-    /**
-     * This output is generated when a player's input is invalid.
-     */
-    public void invalidInput(){
-        messageWarning("===========================================================================\n "
-                + "Please make sure that you have a valid input\n"+
-                "===========================================================================");
-    }
-
-    /**
-     * This output is generated when a player's selected number is out of bounds.
-     */
-    public void inputOutOfBounds(){
-        messageWarning("===========================================================================\n "
-                + "Please make sure that you are typing a valid number in your list of cards.\n"+
-                "===========================================================================");
-    }
-
     /**
      * This output is generated when a player picks up cards.
      */
@@ -126,30 +102,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
                 "===========================================================================");
     }
 
-    /**
-     * This method asks the player to either play a valid card or pick up a card from the pickup stack.
-     * Displayed everytime it is someone's turn.
-     */
-    public void yourTurn(){
-        message("Its your turn! Select a valid card by typing (CARD_NUMBER) and pressing enter\n" +
-                "or (p) and enter to pick up a card. \n>");
-    }
 
-    /**
-     * This method displays a players card collection in a formatted manner.
-     */
-    public void displayCards(Player player){
-        message("----------------------------------------------------");
-        String output = "";
-        output += "Hey, " + player.getName() + ", your cards are:\n";
-        int counter = 1;
-        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
-            output += counter + ") " + player.getPlayerHand().getCards().get(i).toString() + "     ";
-            counter++;
-        }
-        message(output);
-        message("----------------------------------------------------");
-    }
 
     /**
      * Displays the state of table as it stands.

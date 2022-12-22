@@ -1,4 +1,151 @@
 package Server.Game.Controller.ModelControllers;
 
+import Client.Player.ComputerPlayer;
+import Client.Player.Factory.Player;
+import Client.Player.Human;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
+import Server.Game.Model.Table.Table;
+import Server.Game.View.PlayerTUI;
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
 public class TableController {
+    private Table table;
+
+    private PlayerTUI playerTUI;
+    private ArrayList<String> wildPossibilities;
+
+
+    public TableController(Table table, PlayerTUI playerTUI) {
+        this.table = table;
+        this.playerTUI = playerTUI;
+        this.wildPossibilities = new ArrayList<>();
+        this.wildPossibilities.add("B");
+        this.wildPossibilities.add("G");
+        this.wildPossibilities.add("Y");
+        this.wildPossibilities.add("R");
+    }
+
+    public Table getTable() {
+        return this.table;
+    }
+
+    public PlayerTUI getPlayerTUI() {
+        return this.playerTUI;
+    }
+
+    /**
+     * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
+     * @param card The card that is being attempted to be played, by a HUMAN player.
+     * @return of type boolean, true if the card can be played, false if it is invalid.
+     */
+    public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
+        Card topCard = getTable().getDeck().getTopCardPlayingStack();
+        if (!card.getColor().equals(Color.SPECIAL)) { // not special, means we go into normal colored.
+            if (card.getColor().equals(getTable().getCurrentColor())) {
+                return true;
+            } else return card.getValue().equals(topCard.getValue());
+        }
+        return true;
+    }
+
+    /**
+     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
+     * This method will return an int representing the index position of the card that it deems to be a valid play.
+     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
+     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
+     * by the game or the table controller to tell the player to pick up a card.
+     */
+    public int canPlayMove(ComputerPlayer player) {
+        Card topCard = getTable().getDeck().getTopCardPlayingStack();
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            Card currentCard = player.getPlayerHand().getCards().get(i);
+            if (validMove(currentCard)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+
+    /**
+     * This method takes the decision of the human player. If -1, it represents picking, else it is a valid index of a card in the player's Hand.
+     * @param player The player making the selection.
+     * @return of type int, representing either picking or valid index of card that can be played.
+     */
+    public int humanPlayerSelection(Player player) {
+        Card cardChoice = null;
+        Scanner scanner = new Scanner(System.in);
+        int input = 0;
+        boolean validInput = false;
+        int choice = -1;
+
+        while (!validInput) {
+            getPlayerTUI().displayCards(player);
+            getPlayerTUI().yourTurn();
+            String userChoice = scanner.nextLine();
+            if (userChoice.equals("p")) {
+                validInput = true;
+            } else {
+                try {
+                    choice = Integer.parseInt(userChoice) - 1;
+                } catch(NumberFormatException e) {
+                    getPlayerTUI().invalidInput();
+                }
+                if ((0 <= choice) && (choice < player.getPlayerHand().getCards().size())) {
+                    cardChoice = ((Human) player).playCard(choice); ////
+                    if (validMove(cardChoice)) { // because the validMove method exists in gameLogic, we cannot move this
+                        // entirely to TUI
+                        validInput = true;
+                    } else {
+                        getPlayerTUI().invalidCard();
+                    }
+                } else {
+                    getPlayerTUI().inputOutOfBounds();
+                }
+            }
+        }
+        return choice;
+    }
+
+    /**
+     * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player
+     * whose index position is passed to the method.
+     * todo: WILD COLOR PROPERTY SHOULD BE COMPARISON BASIS, NOT TOPCARD
+     * @param playerIndex The playerIndex represents the index of the player that will make the decision for the color.
+     * @ensure (Write method)
+     */
+    public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
+        // and also apply the skip.
+        getPlayerTUI().message("A wild has been played. What color would you like to set?\nType:\nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
+        Scanner scanner = new Scanner(System.in);
+        String input = scanner.nextLine();
+        while (!this.wildPossibilities.contains(input)) {
+            getPlayerTUI().message("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
+            scanner.nextLine();
+        }
+        String output = "The color is now: ";
+        switch (input) {
+            case "B":
+                getTable().setCurrentColor(Color.BLUE);
+                output += "BLUE";
+                break;
+            case "G":
+                getTable().setCurrentColor(Color.GREEN);
+                output += "GREEN";
+                break;
+            case "Y":
+                getTable().setCurrentColor(Color.YELLOW);
+                output += "YELLOW";
+                break;
+            case "R":
+                getTable().setCurrentColor(Color.RED);
+                output += "RED";
+                break;
+        }
+        getPlayerTUI().message(output);
+    }
+
 }

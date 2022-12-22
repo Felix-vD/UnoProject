@@ -109,10 +109,18 @@ public class Table {
      */
     @Override
     public String toString() {
-        String output = "TABLE STATUS: The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
-        if (this.getDeck().getTopCardPlayingStack().getColor().equals(Color.SPECIAL)) {
-            output += "\nThe current color is: " + this.getCurrentColor();
+        String output = "The player order is: ";
+        for (int i = 0; i < players.size(); i++) {
+            output += (i+1) + ") ";
+            if (i == 0) {
+                output += "(DEALER) ";
+            }
+            output += players.get(i).getName() + "     ";
         }
+        output += "\nTABLE STATUS: The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
+//        if (this.getDeck().getTopCardPlayingStack().getColor().equals(Color.SPECIAL)) {
+            output += "\nThe current color is: " + this.getCurrentColor();
+//        }
         return output;
     }
 
