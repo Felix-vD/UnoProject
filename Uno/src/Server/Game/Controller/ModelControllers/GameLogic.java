@@ -264,7 +264,12 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      */
     public void applyReverse() { // what happens if two players: same applies for other methods.
         getGame().flipDirection();
-        cyclePlayers();
+        if (getGame().getTable().getPlayers().size() == 2) {
+            applySkip();
+        } else {
+            cyclePlayers();
+        }
+
     }
 
     /**

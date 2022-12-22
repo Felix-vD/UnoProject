@@ -88,18 +88,18 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
      * This output is generated when a player picks up cards.
      */
     public void pickedCards(int number, Player player){
-        messageWarning("===========================================================================\n "
+        messageWarning("\n===========================================================================\n "
                 + player.getName() + " picked up " + number + " cards.\n"+
-                "===========================================================================");
+                "===========================================================================\n");
     }
 
     /**
      * This output is generated when a player is skipped.
      */
     public void playerSkipped(Player player){
-        messageWarning("===========================================================================\n "
+        messageWarning("\n===========================================================================\n "
                 + player.getName() + " was skipped.\n"+
-                "===========================================================================");
+                "\n===========================================================================");
     }
 
 

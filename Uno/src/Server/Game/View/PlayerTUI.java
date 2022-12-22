@@ -1,6 +1,7 @@
 package Server.Game.View;
 
 import Client.Player.Factory.Player;
+import Server.Game.Model.Card.Card;
 import Server.Game.View.Contract.UI;
 
 public class PlayerTUI implements UI {
@@ -44,12 +45,26 @@ public class PlayerTUI implements UI {
     }
 
     /**
+     * The message for a playable card picked from the deck, requesting yes or no if they would like to play it.
+     */
+    public void pickedPlayableCard(Card card) {
+        message("The card you picked (" + card.toString() + ") is playable. Would you like to play it? Type (y) for yes, (n) for no.");
+    }
+
+    /**
      * This method asks the player to either play a valid card or pick up a card from the pickup stack.
      * Displayed everytime it is someone's turn.
      */
     public void yourTurn(){
         System.out.print("Its your turn! Select a valid card by typing (CARD_NUMBER) and pressing enter\n" +
                 "or (p) and enter to pick up a card. \n> ");
+    }
+
+    /**
+     * The message that a wild has been played.
+     */
+    public void wildSelection() {
+        System.out.print("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n> ");
     }
 
     /**

@@ -5,6 +5,7 @@ import Client.Player.Factory.Player;
 import Client.Player.Human;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
+import Server.Game.Model.Card.Value;
 import Server.Game.Model.Table.Table;
 import Server.Game.View.PlayerTUI;
 
@@ -119,11 +120,12 @@ public class TableController {
      */
     public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
         // and also apply the skip.
-        getPlayerTUI().message("A wild has been played. What color would you like to set?\nType:\nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
+        getPlayerTUI().message("A wild has been played. What color would you like to set?\n");
+        getPlayerTUI().wildSelection();
         Scanner scanner = new Scanner(System.in);
         String input = scanner.nextLine();
         while (!this.wildPossibilities.contains(input)) {
-            getPlayerTUI().message("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n");
+            getPlayerTUI().wildSelection();
             scanner.nextLine();
         }
         String output = "The color is now: ";
