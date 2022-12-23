@@ -118,12 +118,11 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         } else {
             pickNotPlay(currentPlayer);
         }
-
     }
 
     /**
      * The logic for a player picking up a card instead of playing one.
-     * todo: You have picked a card, if it is playable, display card is playable menu!
+     * TODO: You have picked a card, if it is playable, display card is playable menu!
      * @param player The player who decided to pick up a card.
      */
     public void pickNotPlay(Player player) {
@@ -197,31 +196,33 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * Reverse: The dealer plays the first turn, and the direction of the game is changed to false.
      * Upon initialization, it is important to note that the currentIndex of the game is 0 (this is also the dealer). Moving left means adding 1 to the index (clockwise).
      * Consequently, moving right would mean subtracting 1 (counter-clockwise).
-     * TODO: MAKE LATEST VERSION - ACTUAL RULES
+     * TODO: MAKE LATEST VERSION
      */
     public void firstTurn() {
-        game.setup(); // we have the dealer as the currentPlayer.
+        // we have the dealer as the currentPlayer (0).
         Card topCard = getGame().getTable().getDeck().getTopCardPlayingStack();
         if (topCard.getValue().equals(Value.WILD)) {
-            int newIndex = getGame().getTable().getCurrentIndex() + 1; // left of dealer
+            int newIndex = getGame().getTable().getCurrentIndex() + 1; // left of dealer (had +1 before)
             getGame().getTable().setCurrentIndex(newIndex);
-            int turnOfPlayer = getGame().getTable().getCurrentIndex();
             getTableController().applyWild(getGame().getTable().getCurrentIndex());
-            getGame().getTable().setCurrentIndex(turnOfPlayer);
+            getGame().getTable().setCurrentIndex(newIndex); // it is still this player's turn after they choose a color.
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             getGame().getTable().setCurrentColor(topCard.getColor());
             applyDrawTwo();
         } else if (topCard.getValue().equals(Value.SKIP)) {
-            getGame().getTable().setCurrentColor(topCard.getColor());
+            getGame().getTable().setCurrentColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
         } else if (topCard.getValue().equals(Value.REVERSE)) {
+            int newIndex = getGame().getTable().getCurrentIndex() + 1; // dealer's turn
+            getGame().getTable().setCurrentIndex(newIndex);
             getGame().getTable().setCurrentColor(topCard.getColor());
             applyReverse();
         } else {
+            int newIndex = getGame().getTable().getCurrentIndex() + 1; // left of the dealer
+            getGame().getTable().setCurrentIndex(newIndex);
             getGame().getTable().setCurrentColor(topCard.getColor());
         }
     }
-
 
     /**
      * The assumption for the implementation of the method is that it is called upon the index position of the player who played the card.
@@ -269,7 +270,6 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         } else {
             cyclePlayers();
         }
-
     }
 
     /**
