@@ -18,8 +18,10 @@ public class Game {
     public static final String NORMAL = "n";
     public static final String SEVEN_0_UNO = "7";
     public static final String PROGRESSIVE = "p";
+
     /**
      * Creates an instance of <>Server.Game</>, and instantiates the table upon which the game is played.
+     * TODO: For the sake of the unit tests, the shuffling was temporarily disabled. This is because each time a test is run, players are assigned arbitrary positions.
      */
     public Game(ArrayList<Player> activePlayers) {
         Collections.shuffle(activePlayers);
@@ -76,7 +78,7 @@ public class Game {
             player.getPlayerHand().setCards(getTable().getDeck().distribute()); // give all players their cards.
         }
         getTable().getDeck().setUpPlayingStack(); // now need to check the playingStack first card, and apply the rules for the first player turn. Wild_Four is already dealt with.
-        getTable().setCurrentIndex(0); // currentPlayer is set to dealer.
+        getTable().setCurrentIndex(0); // currentPlayer is set to the player to the left of the dealer. (was 0 before)
     }
 
     /**

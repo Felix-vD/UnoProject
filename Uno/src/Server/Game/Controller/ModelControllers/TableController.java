@@ -14,10 +14,8 @@ import java.util.Scanner;
 
 public class TableController {
     private Table table;
-
     private PlayerTUI playerTUI;
     private ArrayList<String> wildPossibilities;
-
 
     public TableController(Table table, PlayerTUI playerTUI) {
         this.table = table;
@@ -70,7 +68,6 @@ public class TableController {
         return -1;
     }
 
-
     /**
      * This method takes the decision of the human player. If -1, it represents picking, else it is a valid index of a card in the player's Hand.
      * @param player The player making the selection.
@@ -82,7 +79,6 @@ public class TableController {
         int input = 0;
         boolean validInput = false;
         int choice = -1;
-
         while (!validInput) {
             getPlayerTUI().displayCards(player);
             getPlayerTUI().yourTurn();
@@ -97,8 +93,7 @@ public class TableController {
                 }
                 if ((0 <= choice) && (choice < player.getPlayerHand().getCards().size())) {
                     cardChoice = ((Human) player).playCard(choice); ////
-                    if (validMove(cardChoice)) { // because the validMove method exists in gameLogic, we cannot move this
-                        // entirely to TUI
+                    if (validMove(cardChoice)) {
                         validInput = true;
                     } else {
                         getPlayerTUI().invalidCard();
@@ -114,7 +109,7 @@ public class TableController {
     /**
      * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player
      * whose index position is passed to the method.
-     * todo: WILD COLOR PROPERTY SHOULD BE COMPARISON BASIS, NOT TOPCARD
+     * TODO: WILD COLOR PROPERTY SHOULD BE COMPARISON BASIS, NOT TOP-CARD
      * @param playerIndex The playerIndex represents the index of the player that will make the decision for the color.
      * @ensure (Write method)
      */
