@@ -46,7 +46,6 @@ public class Deck {
     public void initialize() { // Might provide error when blank cards are initialized.
         Color[] colors = Color.values();
         Value[] values = Value.values(); // 10th, 11th, 12th index positions are SKIP, REVERSE, DRAW_TWO
-
         for (Color color: colors) {
             if (!(color.equals(Color.SPECIAL))) {
                 getPickingStack().add(new Card(color, values[0]));
@@ -66,7 +65,6 @@ public class Deck {
                 }
             }
         }
-
     }
 
     /**
@@ -96,7 +94,6 @@ public class Deck {
             Card card = getPickingStack().get(currentIndex);
             initialHand.add(card);
             getPickingStack().remove(currentIndex);
-
         }
         return initialHand;
     }

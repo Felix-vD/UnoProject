@@ -28,39 +28,42 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
     public void printObjectState(Object object) {
         System.out.println(object.toString());
     }
+
     public ArrayList<Player> createListOfPlayers(){
         System.out.println("========================================================================");
         System.out.println("Please enter the name of each player and press enter afterwards,\n" +
-                " once finished, press x and enter to confirm the Player List and choose a Gamemode.");
+                "once finished, press x and enter to confirm the Player List and choose a Gamemode.");
         System.out.println("========================================================================");
         boolean enteringNames = true;
         ArrayList<Player> playerNames = new ArrayList<> ();
-//        int playerNumber = 1;
+        int counter = 1;
         while(enteringNames) {
-            try {
-                Scanner newPlayerNames = new Scanner(System.in);
-                String playerName = newPlayerNames.nextLine();
-                if (playerName == null || playerName.isEmpty()) {
-                    System.out.println("Enter a player name or type x to stop entering players and begin!");
-                    throw new IllegalArgumentException("Please enter a player name!");
-                }
-                if (playerName.equals("x")) {
-                    enteringNames = false;
+            Scanner newPlayerNames = new Scanner(System.in);
+            String playerName = newPlayerNames.nextLine();
+            if (playerName == null || playerName.isEmpty() || playerName.equals("\n")) {
+                System.out.println("Enter a player name or type 'x' to stop entering players and begin!");
+            } else if (playerName.equals("x")) {
+                if (!(playerNames.size() >= 2)) {
+                    message("Please make sure to have a minimum of two players.");
                 } else {
-                    Player newPlayer = new Human (playerName);
-//                playerNumber ++;
-                    playerNames.add(newPlayer);
+                    enteringNames = false;
                 }
-            } catch (IllegalArgumentException e){
+            } else {
+                if (playerNames.size() != 10) {
+                    Player newPlayer = new Human (playerName);
+                    System.out.println(playerName + " was added. " + counter + "/10 players in total.");
+                    playerNames.add(newPlayer);
+                    counter++;
+                } else {
+                    message("You have reached the maximum capacity of players. Type 'x' to begin.");
+                }
             }
-
         }
-
         return playerNames;
     }
 
     /**
-     * This Menu will be displayed beofore the game starts.
+     * This Menu will be displayed before the game starts.
      * It represents the options the player setting up the game,
      * including a normal mode, a Seven-0 Uno mode and a help menu,
      * that provides explanations for the different game modes.
@@ -98,7 +101,7 @@ public class GameTUI implements UI { // to eliminate the need of system.out (sho
      */
     public void playerSkipped(Player player){
         messageWarning("\n===========================================================================\n "
-                + player.getName() + " was skipped.\n"+
+                + player.getName() + " was skipped."+
                 "\n===========================================================================");
     }
 

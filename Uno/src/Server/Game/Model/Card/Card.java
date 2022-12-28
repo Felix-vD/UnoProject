@@ -38,7 +38,26 @@ public class Card {
      */
     @Override
     public String toString() {
-        return this.getColor() + " " + this.getValue();
+        String output = "";
+        String writing = this.getColor() + " " + this.getValue();
+        switch(this.getColor()) {
+            case BLUE:
+               output += ColorSequences.BLUE_BOLD + writing;
+               break;
+            case RED:
+                output += ColorSequences.RED_BOLD + writing;
+                break;
+            case GREEN:
+                output += ColorSequences.GREEN_BOLD + writing;
+                break;
+            case YELLOW:
+                output += ColorSequences.YELLOW_BOLD + writing;
+                break;
+            case SPECIAL:
+                output += ColorSequences.PURPLE_BOLD + writing;
+                break;
+        }
+        return output + "" + ColorSequences.RESET;
     }
 
     /**
