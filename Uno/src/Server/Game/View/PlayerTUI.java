@@ -87,7 +87,7 @@ public class PlayerTUI implements UI {
      * This output is generated when a player attempts to play an invalid card.
      */
     public void invalidCard(){
-        messageWarning("===========================================================================\n "
+        messageWarning("===========================================================================\n"
                 + "Please choose a valid card to place on the pile, else pick up another card\n"+
                 "===========================================================================");
     }

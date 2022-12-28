@@ -121,7 +121,7 @@ public class TableController {
         String input = scanner.nextLine();
         while (!this.wildPossibilities.contains(input)) {
             getPlayerTUI().wildSelection();
-            scanner.nextLine();
+            input = scanner.nextLine();
         }
         String output = "The color is now: ";
         switch (input) {

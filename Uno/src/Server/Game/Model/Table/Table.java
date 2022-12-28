@@ -2,6 +2,7 @@ package Server.Game.Model.Table;
 
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
+import Server.Game.Model.ColorSequences;
 import Server.Game.Model.Deck.Deck;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
@@ -115,11 +116,31 @@ public class Table {
             if (i == 0) {
                 output += "(DEALER) ";
             }
-            output += players.get(i).getName() + "     ";
+            if (i == getCurrentIndex()) {
+                output += ColorSequences.CYAN_UNDERLINED;
+            }
+            output += players.get(i).getName() + "" + ColorSequences.RESET + "     ";
         }
-        output += "\nTABLE STATUS: The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
+        output += "\n" + ColorSequences.WHITE_UNDERLINED + "TABLE STATUS" + ColorSequences.RESET + " - ";
+        output += "The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
 //        if (this.getDeck().getTopCardPlayingStack().getColor().equals(Color.SPECIAL)) {
-            output += "\nThe current color is: " + this.getCurrentColor();
+        output += "\nThe current color is: ";
+        String result = "";
+        switch(this.getCurrentColor()) {
+            case BLUE:
+                result += ColorSequences.BLUE_BOLD + "BLUE";
+                break;
+            case GREEN:
+                result += ColorSequences.GREEN_BOLD + "GREEN";
+                break;
+            case YELLOW:
+                result += ColorSequences.YELLOW_BOLD + "YELLOW";
+                break;
+            case RED:
+                result += ColorSequences.RED_BOLD + "RED";
+                break;
+        }
+        output += result + "" + ColorSequences.RESET;
 //        }
         return output;
     }

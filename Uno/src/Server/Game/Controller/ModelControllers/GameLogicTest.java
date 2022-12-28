@@ -325,6 +325,4 @@ class GameLogicTest {
         gameLogic.cyclePlayers();
         assertEquals(2, table.getCurrentIndex());
     }
-
-
 }
