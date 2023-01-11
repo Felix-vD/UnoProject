@@ -103,45 +103,4 @@ public class Table {
             }
         }
     }
-
-    /**
-     * Provides a picture of the table (as visually appealing as possible through text).
-     * @return A String that represents the table, will include information about the deck, players, and more.
-     */
-    @Override
-    public String toString() {
-        String output = "The player order is: ";
-        for (int i = 0; i < players.size(); i++) {
-            output += (i+1) + ") ";
-            if (i == 0) {
-                output += "(DEALER) ";
-            }
-            if (i == getCurrentIndex()) {
-                output += ColorSequences.CYAN_UNDERLINED;
-            }
-            output += players.get(i).getName() + " (" + players.get(i).getPlayerHand().getCards().size() + " cards, " + players.get(i).getScore() + " points)" + ColorSequences.RESET + "     ";
-        }
-        output += "\n" + ColorSequences.WHITE_UNDERLINED + "TABLE STATUS" + ColorSequences.RESET + " - ";
-        output += "The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
-        output += "\nThe current color is: ";
-        String result = "";
-        switch(this.getCurrentColor()) {
-            case BLUE:
-                result += ColorSequences.BLUE_BOLD + "BLUE";
-                break;
-            case GREEN:
-                result += ColorSequences.GREEN_BOLD + "GREEN";
-                break;
-            case YELLOW:
-                result += ColorSequences.YELLOW_BOLD + "YELLOW";
-                break;
-            case RED:
-                result += ColorSequences.RED_BOLD + "RED";
-                break;
-        }
-        output += result + "" + ColorSequences.RESET;
-//        }
-        return output;
-    }
-
 }

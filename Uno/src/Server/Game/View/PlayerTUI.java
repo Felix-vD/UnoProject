@@ -2,9 +2,10 @@ package Server.Game.View;
 
 import Client.Player.Factory.Player;
 import Server.Game.Model.Card.Card;
+import Server.Game.View.Contract.StateRepresentation;
 import Server.Game.View.Contract.UI;
 
-public class PlayerTUI implements UI {
+public class PlayerTUI implements UI, StateRepresentation {
     /**
      * The message for a playable card picked from the deck, requesting yes or no if they would like to play it.
      */
@@ -36,7 +37,7 @@ public class PlayerTUI implements UI {
         output += "Hey, " + player.getName() + ", your cards are:\n";
         int counter = 1;
         for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
-            output += counter + ") " + player.getPlayerHand().getCards().get(i).toString() + "     ";
+            output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
             counter++;
         }
         message(output);

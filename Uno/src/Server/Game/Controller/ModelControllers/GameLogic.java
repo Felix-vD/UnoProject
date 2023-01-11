@@ -369,4 +369,6 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
         cyclePlayers();
     }
+
+
 }

@@ -7,6 +7,7 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Table.Table;
+import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -14,13 +15,15 @@ import java.util.Scanner;
 public class TableController {
     private Table table;
     private PlayerTUI playerTUI;
+    private GameTUI gameTUI;
     private ArrayList<String> wildPossibilities;
 
     private final static int EXIT_NUMBER = -10;
 
-    public TableController(Table table, PlayerTUI playerTUI) {
+    public TableController(Table table, PlayerTUI playerTUI, GameTUI gameTUI) {
         this.table = table;
         this.playerTUI = playerTUI;
+        this.gameTUI = gameTUI;
         this.wildPossibilities = new ArrayList<>();
         this.wildPossibilities.add("B");
         this.wildPossibilities.add("G");
@@ -34,6 +37,10 @@ public class TableController {
 
     public PlayerTUI getPlayerTUI() {
         return this.playerTUI;
+    }
+
+    public GameTUI getGameTUI() {
+        return this.gameTUI;
     }
 
     /**
@@ -93,7 +100,7 @@ public class TableController {
         boolean validInput = false;
         int choice = -1;
         while (!validInput) {
-            getPlayerTUI().message(getTable().toString());
+            getGameTUI().currentTableDisplay(getTable());
             getPlayerTUI().displayCards(player);
             getPlayerTUI().yourTurn();
             String userChoice = scanner.nextLine();

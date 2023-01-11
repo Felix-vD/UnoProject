@@ -33,34 +33,6 @@ public class Card {
     }
 
     /**
-     * Returns a brief description of the card.
-     * @return
-     */
-    @Override
-    public String toString() {
-        String output = "";
-        String writing = this.getColor() + " " + this.getValue();
-        switch(this.getColor()) {
-            case BLUE:
-               output += ColorSequences.BLUE_BOLD + writing;
-               break;
-            case RED:
-                output += ColorSequences.RED_BOLD + writing;
-                break;
-            case GREEN:
-                output += ColorSequences.GREEN_BOLD + writing;
-                break;
-            case YELLOW:
-                output += ColorSequences.YELLOW_BOLD + writing;
-                break;
-            case SPECIAL:
-                output += ColorSequences.PURPLE_BOLD + writing;
-                break;
-        }
-        return output + "" + ColorSequences.RESET;
-    }
-
-    /**
      * Returns the scoring points for this card.
      * Calculating the scores is done as follows:
      * If it is a numbered card, add the value as points.

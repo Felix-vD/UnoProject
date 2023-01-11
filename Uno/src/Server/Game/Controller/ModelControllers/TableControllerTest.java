@@ -53,7 +53,7 @@ class TableControllerTest {
         game = new Game(testPlayers);
         table = game.getTable();
         // initialize game and table controllers:
-        tableController = new TableController(table, playerTUI);
+        tableController = new TableController(table, playerTUI, gameTUI);
         gameLogic = new GameLogic(game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
