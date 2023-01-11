@@ -22,11 +22,8 @@ public class UnoGame {
         TableController tableController = new TableController(table, playerTUI);
         GameLogic gameLogic = new GameLogic(game, gameTUI, playerTUI, tableController);
         gameLogic.firstTurn();
-        playerTUI.message("");
         while (gameLogic.getGame().findWinnerInGame() == null) {
-            System.out.println(gameLogic.getGame().getTable().toString());
             gameLogic.giveTurn();
-            playerTUI.message("");
         }
     }
 }

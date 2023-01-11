@@ -119,11 +119,10 @@ public class Table {
             if (i == getCurrentIndex()) {
                 output += ColorSequences.CYAN_UNDERLINED;
             }
-            output += players.get(i).getName() + "" + ColorSequences.RESET + "     ";
+            output += players.get(i).getName() + " (" + players.get(i).getPlayerHand().getCards().size() + " cards, " + players.get(i).getScore() + " points)" + ColorSequences.RESET + "     ";
         }
         output += "\n" + ColorSequences.WHITE_UNDERLINED + "TABLE STATUS" + ColorSequences.RESET + " - ";
         output += "The current card of play is: " + this.getDeck().getTopCardPlayingStack().toString();
-//        if (this.getDeck().getTopCardPlayingStack().getColor().equals(Color.SPECIAL)) {
         output += "\nThe current color is: ";
         String result = "";
         switch(this.getCurrentColor()) {

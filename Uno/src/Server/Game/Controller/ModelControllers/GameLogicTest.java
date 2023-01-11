@@ -87,7 +87,7 @@ class GameLogicTest {
     @Test
     public void pickNotPlay() {
         assertEquals(6, firstPlayer.getPlayerHand().getCards().size());
-        gameLogic.pickNotPlay(firstPlayer);
+        gameLogic.pickNotPlay(firstPlayer, table.getCurrentIndex());
         assertEquals(7, firstPlayer.getPlayerHand().getCards().size());
     }
 

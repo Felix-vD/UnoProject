@@ -8,7 +8,6 @@ import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Table.Table;
 import Server.Game.View.PlayerTUI;
-
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -16,6 +15,8 @@ public class TableController {
     private Table table;
     private PlayerTUI playerTUI;
     private ArrayList<String> wildPossibilities;
+
+    private final static int EXIT_NUMBER = -10;
 
     public TableController(Table table, PlayerTUI playerTUI) {
         this.table = table;
@@ -37,7 +38,7 @@ public class TableController {
 
     /**
      * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
-     * @param card The card that is being attempted to be played, by a HUMAN player.
+     * @param card The card that is being attempted to be played, by a player.
      * @return of type boolean, true if the card can be played, false if it is invalid.
      */
     public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
@@ -46,6 +47,18 @@ public class TableController {
             if (card.getColor().equals(getTable().getCurrentColor())) {
                 return true;
             } else return card.getValue().equals(topCard.getValue());
+        } else if (card.getValue().equals(Value.WILD_FOUR)) {
+            int index = getTable().getCurrentIndex();
+            Player currentPlayer = getTable().getPlayers().get(index);
+            ArrayList<Card> hand = currentPlayer.getPlayerHand().getCards();
+            boolean colorFound = false;
+            for (Card c: hand) {
+                if (c.getColor().equals(getTable().getCurrentColor())) {
+                    colorFound = true;
+                    break;
+                }
+            }
+            return !colorFound;
         }
         return true;
     }
@@ -80,10 +93,11 @@ public class TableController {
         boolean validInput = false;
         int choice = -1;
         while (!validInput) {
+            getPlayerTUI().message(getTable().toString());
             getPlayerTUI().displayCards(player);
             getPlayerTUI().yourTurn();
             String userChoice = scanner.nextLine();
-            if (userChoice.equals("p")) {
+            if (userChoice.equals("P")) {
                 validInput = true;
             } else {
                 try {
@@ -115,11 +129,12 @@ public class TableController {
      */
     public void applyWild(int playerIndex) { // no need for applyWildFour(), it will just call the applyWild and add the 4 cards before/after the decision to the next player,
         // and also apply the skip.
-        getPlayerTUI().message("A wild has been played. What color would you like to set?\n");
+        getPlayerTUI().message("A wild has been played. What color would you like to set?");
         getPlayerTUI().wildSelection();
         Scanner scanner = new Scanner(System.in);
         String input = scanner.nextLine();
         while (!this.wildPossibilities.contains(input)) {
+            playerTUI.invalidInput();
             getPlayerTUI().wildSelection();
             input = scanner.nextLine();
         }
@@ -145,4 +160,27 @@ public class TableController {
         getPlayerTUI().message(output);
     }
 
+    /**
+     * When the user picks up a card that is playable, the corresponding
+     * menu and scanner are displayed to accept input regarding whether or not
+     * this card should be played.
+     * @param card Represents the card that was picked.
+     * @return Of type boolean, true if they are going to play it, false
+     * if they decide against.
+     */
+    public boolean playPickedCard(Card card) {
+        getPlayerTUI().pickedPlayableCard(card);
+        ArrayList<String> possibilities = new ArrayList<>();
+        possibilities.add("Y");
+        possibilities.add("N");
+        Scanner scanner = new Scanner(System.in);
+        String input = scanner.nextLine();
+        boolean result = false;
+        while (!possibilities.contains(input)) {
+            getPlayerTUI().invalidInput();
+            getPlayerTUI().pickedPlayableCard(card);
+            input = scanner.nextLine();
+        }
+        return input.equals("Y");
+    }
 }
