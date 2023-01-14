@@ -6,6 +6,7 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.Game.GameType;
 import Server.Game.Model.Table.Table;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
@@ -47,10 +48,10 @@ class GameLogicTest {
         gameTUI = new GameTUI();
         playerTUI = new PlayerTUI();
         // initialize game and table
-        game = new Game(testPlayers);
+        game = new Game(testPlayers, GameType.NORMAL);
         table = game.getTable();
         // initialize game and table controllers:
-        tableController = new TableController(table, playerTUI);
+        tableController = new TableController(table, playerTUI, gameTUI);
         gameLogic = new GameLogic(game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
@@ -87,7 +88,7 @@ class GameLogicTest {
     @Test
     public void pickNotPlay() {
         assertEquals(6, firstPlayer.getPlayerHand().getCards().size());
-        gameLogic.pickNotPlay(firstPlayer);
+        gameLogic.pickNotPlay(firstPlayer, table.getCurrentIndex());
         assertEquals(7, firstPlayer.getPlayerHand().getCards().size());
     }
 

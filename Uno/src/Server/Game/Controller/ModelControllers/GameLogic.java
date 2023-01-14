@@ -20,7 +20,6 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     private PlayerTUI playerTUI;
     private TableController tableController;
 
-
     /**
      * Creates an instance of GameLogic.
      * @param game of type <>Game<>, which represents the class game.
@@ -56,6 +55,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     public PlayerTUI getPlayerTUI() {
         return playerTUI;
     }
+
+
 
     /**
      * This method acts as a type of buffer: if the player is a computerPlayer, it initializes the card.
@@ -108,30 +109,47 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
             choice = getTableController().canPlayMove((ComputerPlayer) currentPlayer); // -1 or index
             cardChoice = computerPlayerSelection((ComputerPlayer) currentPlayer); // null or possible value if compPlayer.
         } else {
-            choice = getTableController().humanPlayerSelection(currentPlayer); // -1 or index
+            choice = getTableController().humanPlayerSelection(currentPlayer); // -1or index
             if (choice != -1) {
                 cardChoice = ((Human) currentPlayer).playCard(choice);
             }
         }
-        if (choice != -1) {
+        if (choice != -1 && getTableController().validMove(cardChoice)) {
             applyChoice(currentPlayer, choice, cardChoice, currentIndex);
         } else {
-            pickNotPlay(currentPlayer);
+            pickNotPlay(currentPlayer, currentIndex);
         }
     }
 
     /**
      * The logic for a player picking up a card instead of playing one.
-     * TODO: You have picked a card, if it is playable, display card is playable menu!
+     * If the card that was picked is playable, it means that a menu will be displayed
+     * for the user to decide whether they would like to play this card.
+     * The card will then immediately be played: they cannot play a card different
+     * from the one they picked.
      * @param player The player who decided to pick up a card.
      */
-    public void pickNotPlay(Player player) {
+    public void pickNotPlay(Player player, int currentIndex) {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
         }
-        getGameTUI().pickedCards(1, player);
-        cyclePlayers();
+        boolean pickedOnly = true;
+        if (!(player instanceof ComputerPlayer)) {
+            int handSize = player.getPlayerHand().getCards().size();
+            Card pickedCard = player.getPlayerHand().getCards().get(handSize - 1);
+            if (getTableController().validMove(pickedCard)) {
+                boolean result = getTableController().playPickedCard(pickedCard);
+                if (result) {
+                    applyChoice(player, handSize - 1, pickedCard, currentIndex);
+                    pickedOnly = false;
+                } // otherwise they only picked
+            }
+        }
+        if (pickedOnly) {
+            getGameTUI().pickedCards(1, player);
+            cyclePlayers();
+        }
     }
 
     /**
@@ -351,4 +369,6 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
         cyclePlayers();
     }
+
+
 }
