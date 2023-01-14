@@ -22,7 +22,7 @@ class GameTest {
         activePlayers.add(Felix);
         activePlayers.add(Philipp);
 
-        Game testGame = new Game(activePlayers);
+        Game testGame = new Game(activePlayers, GameType.NORMAL);
     }
 
     @Test
@@ -34,7 +34,7 @@ class GameTest {
         activePlayers.add(Felix);
         activePlayers.add(Philipp);
 
-        Game testGame = new Game(activePlayers);
+        Game testGame = new Game(activePlayers, GameType.NORMAL);
 
         assertEquals(activePlayers.get(0), testGame.getActivePlayers().get(0));
         assertEquals(activePlayers.get(1), testGame.getActivePlayers().get(1));
@@ -63,7 +63,7 @@ class GameTest {
         activePlayers.add(Felix);
         activePlayers.add(Philipp);
 
-        Game testGame = new Game(activePlayers);
+        Game testGame = new Game(activePlayers, GameType.NORMAL);
 
         assertTrue(testGame.getDirection());
         testGame.flipDirection();
@@ -79,7 +79,7 @@ class GameTest {
         activePlayers.add(Felix);
         activePlayers.add(Philipp);
 
-        Game testGame = new Game(activePlayers);
+        Game testGame = new Game(activePlayers, GameType.NORMAL);
         testGame.setup();
         assertEquals(93, testGame.getTable().getDeck().getPickingStack().size());
         assertEquals(7, Felix.getPlayerHand().getCards().size());

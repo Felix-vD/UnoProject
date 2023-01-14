@@ -23,7 +23,7 @@ public class Game {
      * Creates an instance of <>Server.Game</>, and instantiates the table upon which the game is played.
      * TODO: For the sake of the unit tests, the shuffling was temporarily disabled. This is because each time a test is run, players are assigned arbitrary positions.
      */
-    public Game(ArrayList<Player> activePlayers) {
+    public Game(ArrayList<Player> activePlayers, GameType gameType) {
         Collections.shuffle(activePlayers);
         this.activePlayers = activePlayers;
         this.roundWinner = null;
@@ -206,7 +206,7 @@ public class Game {
     public static void main(String[] args) {
 
         ArrayList<Player> playerNames = new ArrayList<> ();
-        Game firstGame = new Game (playerNames);
+        Game firstGame = new Game (playerNames, GameType.NORMAL);
         firstGame.masterStart ();
     }
 }

@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
@@ -22,19 +23,18 @@ public class GameController {
         ForfeitedList.getInstance(); // instantiates singleton
     }
 
-    // GETTER(S):
-    public Game getGame() {
-        return this.game;
-    }
-
     public GameTUI getGameTUI() {
         return gameTUI;
+    }
+
+    public Game getGame() {
+        return this.game;
     }
 
     // METHOD(S):
     public void createGame() {
         createListOfPlayers();
-        this.game = new Game(PlayersList.getInstance().getList());
+        this.game = new Game(PlayersList.getInstance().getList(), GameType.NORMAL);
     }
 
     public void createListOfPlayers(){

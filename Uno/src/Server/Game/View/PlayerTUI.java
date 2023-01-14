@@ -10,7 +10,7 @@ public class PlayerTUI implements UI, StateRepresentation {
      * The message for a playable card picked from the deck, requesting yes or no if they would like to play it.
      */
     public void pickedPlayableCard(Card card) {
-        messageScanner("The card you picked (" + card.toString() + ") is playable. Would you like to play it? Type (Y) for yes, (N) for no.\n(Note that the input is case sensitive!)\n> ");
+        messageScanner("The card you picked (" + cardRepresentation(card) + ") is playable. Would you like to play it? Type (Y) for yes, (N) for no.\n(Note that the input is case sensitive!)\n> ");
     }
 
     /**

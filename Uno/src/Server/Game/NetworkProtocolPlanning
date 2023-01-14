@@ -59,5 +59,101 @@ Server Protocol:
 - It may be the case that the server needs two threads itself per client; one for sending through an outputStream, and one for receiving through an INPUTSTREAM.
 ---> ---> Will we need two threads per client, or can one thread manage both input and output operations?
 
+Protocol Basics:
+- The sockets must have the following states: LISTENING (SERVER_SOCKET), CONNECTING, CONNECTED. CLOSED
+- Each protocol will require access to the port variable and host variable.
+
+- Protocol Messages:
+--> Delimiter (|) - separate arguments over the internet. (beware of dash spam!)
+--> EOT (STRING) - to indicate end of transmission.
+--> Move (M) - to indicate a move being requested.
+--> New_Game (N) - to indicate a new game request.
+--> Join_Game (J) - to indicate joining a game.
+--> PLAYER (HP) constant.
+--> COMPUTER_PLAYER (CP) constant.
+--> REGULAR_PLAYER (R) constant.
+--> Broadcast (B) constant.
+--> Terminated (T) constant.
+
+- Protocol Errors:
+--> E001: name in use
+--> E002: invalid command
+--> E003: missing information
+-->
+
+Client Protocol:
+--> doHandshake():
+--> --> Send the handshake.
+--> makeEntryChoice():
+--> --> Send the decision regarding join or play.
+--> handleServerTimeout():
+--> --> Handles the instance that a server is not responding with the error code.
+--> sendMove():
+--> --> Sends the move (pick or play) that the player makes.
+--> displayBroadcast():
+--> --> Displays the state of the game and any associated action messages.
+--> displayHand():
+--> --> Displays the player’s cards.
+--> received():
+--> --> Displays a message received from the chat.
+--> makeParticipationChoice():
+--> --> Makes a choice regarding whether to participate in the next round.
+--> forfeit():
+--> --> Makes the choice regarding whether to forfeit.
+
+Server Protocol:
+--> handleHandshake():
+--> --> Validates the handshake and creates the connection (connectionHandler).
+--> handleEntryChoice():
+--> --> Processes the player decision regarding joining or making the player admin to a new game.
+--> handleClientDisconnected():
+--> --> Handles the instance where a client disconnects.
+--> handleMove():
+--> --> Applies the move provided to the game.
+--> broadcastGame():
+--> --> Send the state of the game.
+--> broadcastHand():
+--> --> Sends the state of the player’s cards.
+--> handleMessage():
+--> --> Adds the message received from each client to the corresponding chat feed.
+--> broadcastMessages():
+--> --> Sends the latest chat feed to the client(s).
+--> broadcastWinner():
+--> --> Sends information regarding the winner of the round (and if applicable, the winner of the game).
+--> handleForfeit():
+--> --> Handles if a player forfeits from the game.
+--> handleConnectionTerminated():
+--> --> Manages the disconnected client by updating the players lists.
 
 
+Handshake:
+--> P (playerName) (X)- client-side message to server, X can be abstract player.
+--> Server validates the command and sends the confirmation for creating a new game, or joining an existing game.
+
+Entry Choice:
+--> Client side displays available choices after server verification.
+
+- ConnectionHandler Class:
+--> openConnection
+
+- ConnectionHandler:
+--> getConnectionState():
+--> --> LISTENING (SERVER_SOCKET), CONNECTING, CONNECTED, CLOSED
+--> sendMessage():
+--> --> Sends the message through the input/output streams for the chat/connection.
+--> closeConnection():
+--> --> Terminates the connectionHandler and connection.
+--> receivedMessage():
+--> --> Displays the message received with the appropriate tag.
+--> openConnection():
+--> --> Initializes the input/output streams for the connection on the socket.
+--> connectionTerminatedFromOtherSide():
+--> --> Manages the closing of the connection when the other side terminates it.
+--> run():
+--> --> Collects chats and commands from the inputStream, making sure that they are sorted based on their tags.
+
+- ClientHandler implements ClientProtocol:
+--> handleInput():
+--> --> Takes input from Standard Input of the client.
+--> terminateConnection():
+--> --> Close the socket.
