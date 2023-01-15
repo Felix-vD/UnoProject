@@ -1,6 +1,7 @@
 package Server.Game.Model.Game;
 
 import Client.Player.Factory.Player;
+import Server.Game.Model.Card.Card;
 import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ public class Game {
     private Table table;
     private Player roundWinner;
     private Player globalWinner;
+    private GameType gameType;
 
     private boolean direction; // true for clockwise, false for counter-clockwise. LEFT to the dealer means iterate forwards in an ArrayList<> - [ - , 0 , -]
     private ArrayList<Player> activePlayers;
@@ -28,6 +30,7 @@ public class Game {
         this.activePlayers = activePlayers;
         this.roundWinner = null;
         this.globalWinner = null;
+        this.gameType = gameType;
         this.table = new Table(activePlayers);
         this.direction = true;
     }
@@ -54,6 +57,14 @@ public class Game {
      */
     public boolean getDirection() {
         return this.direction;
+    }
+
+    /**
+     * Returns the GameType for the game.
+     * @return of type <>GameType<>.
+     */
+    public GameType getGameType() {
+        return this.gameType;
     }
 
     /**
@@ -124,10 +135,35 @@ public class Game {
         for(Player player: getActivePlayers()) {
             int playerHandSize = player.getPlayerHand().getCards().size();
             if (playerHandSize == 0) {
+                setRoundWinner(player);
+                applyWinnerScore(player);
                 return player;
             }
         }
         return null;
+    }
+
+    /**
+     * This method will calculate the score of the player who has won the round of the game.
+     * Hence, it requires that there is already a winner.
+     * Therefore, the method accepts no parameter, and instead checks if there is indeed a winner through the
+     * invocation of the findWinnerInGame method.
+     * todo: UPDATE GAME WITH GLOBAL WINNER PORTION: SHOULD END
+     * @requires winner != null, and that the round has ended.
+     */
+    public void applyWinnerScore(Player player) {
+        int totalScore = 0;
+        if (player != null) {
+            for (Player otherPlayer: getActivePlayers()) {
+                for (Card card: player.getPlayerHand().getCards()) {
+                    totalScore += card.getFaceValue();
+                }
+            }
+            player.updateScore(totalScore);
+            if (player.getScore() >= 500) {
+                setGlobalWinner(player);
+            }
+        }
     }
 
     /**
@@ -137,40 +173,7 @@ public class Game {
     public String getRules() {
         return "";
     }
-    /**
-     * The masterStart method is the first method that is called to initialize a new game.
-     * It asks the User for a simple input to determine which game mode he wants to play.
-     * After choosing a Server.Game Mode and entering the expected input, this method will call the corresponding
-     * start() method that sets up the game in the desired Server.Game Mode.
-     */
 
-    public void masterStart() {
-        //chooseGameMode();
-        boolean waitingForInput = true;
-
-        while(waitingForInput){
-            Scanner chosenGameMode = new Scanner(System.in);
-            String gameMode = chosenGameMode.nextLine();
-            switch(gameMode){
-                case "n":
-                    System.out.println("You chose a normal game of Uno.");
-                    start();
-                    waitingForInput = false;
-                    break;
-
-                case "7":
-                    System.out.println("You chose Seven-0 Server.Game Mode");
-                    startSevenTo0();
-                    waitingForInput = false;
-                    break;
-
-                case "h":
-                    System.out.println("Below are the rules");
-                    System.out.println("INSERT HELP MENU HERE OR CALL HELP MENU METHOD");
-                    break;
-            }
-        }
-    }
     /**
      * The start method will instantiate all the initial processes of the game,
      * such as creating the deck (with all the cards), shuffling the deck, creating
@@ -191,22 +194,4 @@ public class Game {
 
     }
 
-    /**
-     * While waiting, players can check the rule-book. (Website link...)
-     * @return
-     */
-
-
-//    @Override
-//    public ArrayList<Player> createListOfPlayers() {
-//        return super.createListOfPlayers();
-//    }
-
-    // for preliminary testing purposes
-    public static void main(String[] args) {
-
-        ArrayList<Player> playerNames = new ArrayList<> ();
-        Game firstGame = new Game (playerNames, GameType.NORMAL);
-        firstGame.masterStart ();
-    }
 }

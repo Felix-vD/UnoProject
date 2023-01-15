@@ -21,18 +21,15 @@ public class GameTUI implements UI, StateRepresentation { // to eliminate the ne
         messageScanner(
                 "......Welcome to UNO!!! While you are here please\n"+
                 "......choose a gamemode of your liking by typing: \n"+
-
-                "---->       n      <---- for normal game\n"+
-                "---->       7      <---- for seven to 0\n"+
-
+                "---->       N      <---- for Normal Game\n"+
+                "---->       S      <---- for Seven-0\n"+
+                "---->       P      <---- for Progressive\n"+
                 "......in the console and pressing enter \n"+
                 "......If you wish to learn more about the rules of\n"+
                 "......the Server.Game Modes, please type: \n"+
-
-                "---->       h      <---- for help menu \n"+
-
+                "---->       H      <---- for help menu \n"+
                 "......and press enter. \n"+
-                "=============================================================");
+                "=============================================================\n> ");
     }
 
     /**

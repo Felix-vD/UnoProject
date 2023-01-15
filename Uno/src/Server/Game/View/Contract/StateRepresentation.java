@@ -1,6 +1,7 @@
 package Server.Game.View.Contract;
 
 import Client.Player.Factory.Player;
+import Client.Player.Hand;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.ColorSequences;
 import Server.Game.Model.Table.Table;
@@ -9,6 +10,11 @@ import java.util.ArrayList;
 
 public interface StateRepresentation {
 
+    /**
+     * This method creates the String representation (with colors) for the state of a card.
+     * @param card of type <>Card<>
+     * @return of type String, representing the state of the card.
+     */
     default String cardRepresentation(Card card) {
         String output = "";
         String writing = card.getColor() + " " + card.getValue();
@@ -32,6 +38,11 @@ public interface StateRepresentation {
         return output + "" + ColorSequences.RESET;
     }
 
+    /**
+     * This method creates the String representation (with colors) for the state of a table.
+     * @param table of type <>Table<>, representing the table.
+     * @return of type String, representing the state of the table.
+     */
     default String tableRepresentation(Table table) {
         String output = "The player order is: ";
         ArrayList<Player> players = table.getPlayers();
@@ -43,7 +54,8 @@ public interface StateRepresentation {
             if (i == table.getCurrentIndex()) {
                 output += ColorSequences.CYAN_UNDERLINED;
             }
-            output += players.get(i).getName() + " (" + players.get(i).getPlayerHand().getCards().size() + " cards, " + players.get(i).getScore() + " points)" + ColorSequences.RESET + "     ";
+            output += playerRepresentation(players.get(i)) + ColorSequences.RESET + "     ";
+//        players.get(i).getName() + " (" + players.get(i).getPlayerHand().getCards().size() + " cards, " + players.get(i).getScore() + " points)"
         }
         output += "\n" + ColorSequences.WHITE_UNDERLINED + "TABLE STATUS" + ColorSequences.RESET + " - ";
         output += "The current card of play is: " + cardRepresentation(table.getDeck().getTopCardPlayingStack());
@@ -64,6 +76,32 @@ public interface StateRepresentation {
                 break;
         }
         output += result + "" + ColorSequences.RESET;
+        return output;
+    }
+
+    /**
+     * This method returns the String representation of the player, containing their name and the amount of points accumulated.
+     * @param player of type <>Player<>
+     * @return of type String.
+     */
+    default String playerRepresentation(Player player) {
+        String output = "";
+        output += player.getName() + " (" + player.getPlayerHand().getCards().size() + " cards, " + player.getScore() + " points)";
+        return output;
+    }
+
+    /**
+     * This method returns the String representation of a player's hand.
+     * @param player of type <>Player<>.
+     * @return of type String, representing the String representation.
+     */
+    default String handRepresentation(Player player) {
+        int counter = 1;
+        String output = "";
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
+            counter++;
+        }
         return output;
     }
 }

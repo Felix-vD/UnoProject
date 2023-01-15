@@ -1,12 +1,15 @@
 package Server.Game.Controller.ModelControllers;
 
+import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
 import Server.Game.Model.Game.Game;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
 import Server.Game.Model.PlayerLists.PlayersList;
+import Server.Game.Model.Table.Table;
 import Server.Game.View.GameTUI;
+import Server.Game.View.PlayerTUI;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -17,26 +20,82 @@ public class GameController {
     private GameTUI gameTUI;
 
     // CONSTRUCTOR(S):
+
+    /**
+     * The constructor for the GameController.
+     * @param gameTUI of type <>GameTUI<>.
+     */
     public GameController(GameTUI gameTUI) {
         this.gameTUI = gameTUI;
         PlayersList.getInstance(); // instantiates singleton
         ForfeitedList.getInstance(); // instantiates singleton
     }
 
+    /**
+     * This method returns the gameTUI being used.
+     * @return of type <>GameTUI<>, representing the gameTUI.
+     */
     public GameTUI getGameTUI() {
         return gameTUI;
     }
 
+    /**
+     * The method returns the game (can be null).
+     * @return of type <>Game<>, representing the game.
+     */
     public Game getGame() {
+        if (this.game == null) {
+            createGame(GameType.NORMAL);
+        }
         return this.game;
     }
 
     // METHOD(S):
-    public void createGame() {
+
+    /**
+     * This method manages particularly the selection of the game mode and creates a valid
+     * game according to the choice.
+     */
+    public void selectMode() {
+        boolean validInput = false;
+        Scanner scanner = new Scanner(System.in);
+        while (!validInput) {
+            gameTUI.displayGameMode();
+            String input = scanner.nextLine();
+            switch(input) {
+                case "N":
+                    gameTUI.message("You chose Normal Uno.");
+                    validInput = true;
+                    createGame(GameType.NORMAL);
+                    break;
+                case "S":
+                    gameTUI.message("You chose Seven-0 Uno.");
+                    validInput = true;
+                    createGame(GameType.SEVEN_O);
+                    break;
+                case "P":
+                    gameTUI.message("You chose Progressive Uno.");
+                    validInput = true;
+                    createGame(GameType.PROGRESSIVE);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * The method creates the game by passing the appropriate arguments to it, regarding the game type and the list of players.
+     * @ensures A game is created and can be accessed with the getter.
+     */
+    public void createGame(GameType gameType) {
         createListOfPlayers();
+        addCPUPlayers();
         this.game = new Game(PlayersList.getInstance().getList(), GameType.NORMAL);
     }
 
+    /**
+     * The method creates the list of players that will be used by invoking the scanner where applicable.
+     * @ensures A list of players for the game is initialized and ready for usage.
+     */
     public void createListOfPlayers(){
         gameTUI.messageWarning("Please enter the name of each player and press enter afterwards,\n" +
                 "once finished, press x and enter to confirm the Player List and choose a Gamemode.");
@@ -62,6 +121,97 @@ public class GameController {
                 } else {
                     gameTUI.message("You have reached the maximum capacity of players. Type 'x' to begin.");
                 }
+            }
+        }
+    }
+
+    /**
+     * This method is called after the createListOfPlayers() method, before a game is created, to add the CPU players to
+     * the game.
+     * @ensures The list of active players contains none of a certain number of CPU players.
+     */
+    public void addCPUPlayers() {
+        String output = "";
+        int availableSpaces = 10 - PlayersList.getInstance().getList().size();
+        switch(availableSpaces) {
+            case 0:
+                break;
+            case 1:
+                output += "How many Computer Players would you like to play against? Please type 1 or 0.\n> ";
+                break;
+            default:
+                output += "How many Computer Players would you like to play against? Please add a valid number between 1 and " + availableSpaces + ".\n> ";
+        }
+        Scanner scanner = new Scanner(System.in);
+        boolean validInput = false;
+        int value = -1; // to keep it initialized for the while-loop.
+        while (!validInput) {
+            gameTUI.messageScanner(output);
+            String input = scanner.nextLine();
+            try {
+                value = Integer.parseInt(input);
+                if (value == 0) {
+                    validInput = true;
+                } else if (value >= 1 && value <= availableSpaces) {
+                    validInput = true;
+                } else {
+                    gameTUI.messageWarning("Enter a valid number!");
+                }
+            } catch (NumberFormatException e) {
+                gameTUI.messageWarning("Enter a valid number!");
+            }
+        }
+        if (value != 0) {
+            for (int i = 1; i <= value; i++) {
+                PlayersList.getInstance().getList().add(new ComputerPlayer("BOT" + i));
+            }
+            gameTUI.message(value + " computer players were added.");
+        }
+    }
+
+    /**
+     * The method that manages the creation and state of play of the game. Relevant comments are left to describe
+     * the processes.
+     */
+    public void gameStart() {
+        // Create Game:
+        selectMode();
+        // Set up relevant variables:
+        GameType gameType = getGame().getGameType();
+        Game game = getGame();
+        Table table = game.getTable();
+        PlayerTUI playerTUI = new PlayerTUI();
+        // Create TableController:
+        TableController tableController = new TableController(table, playerTUI, getGameTUI());
+        // Set up the game:
+        game.setup();
+        // Create appropriate GameLogic depending on Game Type:
+        GameLogic gameLogic = null;
+        switch(gameType) {
+            case NORMAL:
+                gameTUI.message("Starting Normal Uno...");
+                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                break;
+            case SEVEN_O:
+                gameTUI.message("Starting Seven-0 Uno...");
+                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                break;
+            case PROGRESSIVE:
+                gameTUI.message("Starting Progressive Uno...");
+                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                break;
+        }
+        // Set up the game with the first turn:
+        gameLogic.firstTurn();
+        // Perform game execution until global winner found:
+        while (getGame().getGlobalWinner() == null) {
+            gameLogic.giveTurn();
+            // Turn is over, check for winner:
+            getGame().findWinnerInGame();
+            if (getGame().getRoundWinner() != null) {
+                String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
+                gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                gameLogic.firstTurn();
             }
         }
     }

@@ -34,12 +34,13 @@ public class PlayerTUI implements UI, StateRepresentation {
      */
     public void displayCards(Player player){
         String output = "";
-        output += "Hey, " + player.getName() + ", your cards are:\n";
-        int counter = 1;
-        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
-            output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
-            counter++;
-        }
+        output += "Hey, " + playerRepresentation(player) + ", your cards are:\n";
+        output += handRepresentation(player);
+//        int counter = 1;
+//        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+//            output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
+//            counter++;
+//        }
         message(output);
     }
 
