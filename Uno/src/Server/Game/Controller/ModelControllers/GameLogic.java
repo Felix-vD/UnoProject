@@ -162,6 +162,8 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     public void applyChoice(Player currentPlayer, int choice, Card cardChoice, int currentIndex) {
         currentPlayer.getPlayerHand().getCards().remove(choice);
         getGame().getTable().getDeck().getPlayingStack().add(cardChoice);
+        String cardRep = getGameTUI().cardRepresentation(cardChoice);
+        getGameTUI().message(currentPlayer.getName() + " played a " + cardRep);
         switch (cardChoice.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
             case WILD:
                 if (currentPlayer instanceof ComputerPlayer) {
@@ -202,6 +204,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 getGame().getTable().setCurrentColor(cardChoice.getColor());
                 cyclePlayers();
         }
+
     }
 
     /**
@@ -360,13 +363,13 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     }
 
     /**
-     * todo: ADD
-     * @param currentPlayer
+     * This method handles the wild decision made by the computerPlayer. It ensures that a color is chosen.
+     * @param currentPlayer of type <>ComputerPlayer<>, representing the ComputerPlayer.
      */
     public void computerPlayerApplyWild(Player currentPlayer) {
         Color chosenColor = ((ComputerPlayer) currentPlayer).wildChoice();
         getGame().getTable().setCurrentColor(chosenColor);
-        gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
+        gameTUI.message(currentPlayer.getName() + "chose the next color to be: " + getGame().getTable().getCurrentColor());
         cyclePlayers();
     }
 
