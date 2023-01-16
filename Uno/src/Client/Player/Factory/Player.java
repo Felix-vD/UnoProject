@@ -34,6 +34,11 @@ public abstract class Player {
         return this.hand;
     }
 
+
+    public void setHand(Hand hand) {
+        this.hand = hand;
+    }
+
     /**
      * This method will return the name of the player.
      * @return of type String, representing the player's name.

@@ -1,5 +1,6 @@
 package Server.Game.Controller.ModelControllers;
 
+import Client.Player.Hand;
 import Client.Player.Human;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
@@ -7,6 +8,7 @@ import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
+import Server.Game.Model.Game.GameType;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 
@@ -19,6 +21,9 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     private GameTUI gameTUI;
     private PlayerTUI playerTUI;
     private TableController tableController;
+
+    private int cardsToPickUp;
+    private ArrayList<Card> cardsToPickUpList = new ArrayList<>();
 
     /**
      * Creates an instance of GameLogic.
@@ -55,8 +60,46 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
     public PlayerTUI getPlayerTUI() {
         return playerTUI;
     }
+    /**
+     * Setter for cardsToPickUp field variable
+     *
+     * @param cardsToPickUp
+     */
+    public void setCardsToPickUp(int cardsToPickUp) {
+        this.cardsToPickUp = cardsToPickUp;
+    }
 
+    /**
+     * Getter for cardsToPickUp field variable
+     *
+     * @return
+     */
+    public int getCardsToPickUp() {
+        return cardsToPickUp;
+    }
 
+    /**
+     * Getter for ArrayList getCardsToPickUpList field variable
+     *
+     * @return
+     */
+    public ArrayList<Card> getCardsToPickUpList() {
+        return cardsToPickUpList;
+    }
+
+    /**
+     * Micro method for returning the Index of the current player, the index of the player who's turn it is.
+     * @return
+     */
+    public int getCurrentIndex(){
+        return getGame().getTable().getCurrentIndex();
+    }
+    /**
+     * Micro method for returning the current player.
+     */
+    public Player getCurrentPlayer(){
+        return getGame().getActivePlayers().get(getCurrentIndex());
+    }
 
     /**
      * This method acts as a type of buffer: if the player is a computerPlayer, it initializes the card.
@@ -172,7 +215,21 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 }
                 break;
             case WILD_FOUR:
-                if (currentPlayer instanceof ComputerPlayer) {
+                if(getGame().getGameType().equals(GameType.PROGRESSIVE)){
+                    if (currentPlayer instanceof ComputerPlayer) {
+                        computerPlayerApplyWild(currentPlayer);
+                        int indexOfApplication = getGame().getTable().getCurrentIndex();
+                        ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
+                        Player player = getGame().getActivePlayers().get(indexOfApplication);
+                        for (Card card : fourCards) {
+                            player.getPlayerHand().getCards().add(card);
+                        }
+                        getGameTUI().pickedCards(4, player);
+                        cyclePlayers();
+                    } else {
+                        applyWildFourProgressive();
+                    }
+                } else if (currentPlayer instanceof ComputerPlayer) {
                     computerPlayerApplyWild(currentPlayer);
                     int indexOfApplication = getGame().getTable().getCurrentIndex();
                     ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
@@ -182,9 +239,9 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                     }
                     getGameTUI().pickedCards(4, player);
                     cyclePlayers();
-                } else {
-                    applyDrawFour();
-                }
+                 } else {
+                     applyDrawFour();
+                 }
                 break;
             case SKIP:
                 getGame().getTable().setCurrentColor(cardChoice.getColor());
@@ -196,7 +253,28 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
                 break;
             case DRAW_TWO:
                 getGame().getTable().setCurrentColor(cardChoice.getColor());
-                applyDrawTwo();
+                if(getGame().getGameType()==GameType.PROGRESSIVE){
+                    applyDrawTwoProgressive();
+                }else {
+                    applyDrawTwoProgressive();
+                    //applyDrawTwo();
+                }
+                break;
+            case ZERO:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
+                if(getGame().getGameType() == GameType.SEVEN_O){
+                    passOnPlayerHand0();
+                }else{
+                    cyclePlayers();
+                }
+                break;
+            case SEVEN:
+                getGame().getTable().setCurrentColor(cardChoice.getColor());
+                if(getGame().getGameType()==GameType.SEVEN_O){
+                    switchHandsSeven0();
+                }else{
+                    cyclePlayers();
+                }
                 break;
             default:
                 getGame().getTable().setCurrentColor(cardChoice.getColor());
@@ -370,5 +448,192 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
         cyclePlayers();
     }
 
+    /**
+     * This method is used for the Seven-0 Game Mode. Once a 0 is played it will pass on the Hand of cards of each person to the next person in
+     * the direction of play.
+     * @ensures That after a 0 has been played every player has the cards of the previous player in the game direction
+     * @precondition the method is only invoked when a 0 is played
+     * @postcondition Every player has the hand of the player before him/her.
+     */
+    public void passOnPlayerHand0(){
+        int numberOfPlayers = getGame().getActivePlayers().size();
+        if(getGame().getDirection()) {
+            ArrayList<Hand> playerHandsClockwise = new ArrayList<>();
+            playerHandsClockwise.add(getGame().getActivePlayers().get(numberOfPlayers - 1).getPlayerHand());
+
+            for (int i = 0; i < numberOfPlayers - 1; i++) {
+                playerHandsClockwise.add(getGame().getActivePlayers().get(i).getPlayerHand());
+            }
+
+            for (int i = 0; i < numberOfPlayers; i++) {
+                getGame().getActivePlayers().get(i).setHand(playerHandsClockwise.get(i));
+            }
+        }else{
+            ArrayList<Hand> playerHandsAntiClockWise = new ArrayList<>();
+            Hand firstHand = getGame().getActivePlayers().get(0).getPlayerHand();
+            for(int i = 1; i < numberOfPlayers; i++){
+                playerHandsAntiClockWise.add(getGame().getActivePlayers().get(i).getPlayerHand());
+            }
+            playerHandsAntiClockWise.add(firstHand);
+            for(int i = 0; i < numberOfPlayers; i++){
+                getGame().getActivePlayers().get(i).setHand(playerHandsAntiClockWise.get(i));
+            }
+        }
+        cyclePlayers();
+    }
+
+    /**
+     * This method is used for the Seven-0 Game mode. Once a Seven is played, the player who played it can choose one other player
+     * at the table to switch hands with.
+     * @requires a number describing a player at the table as valid user input
+     * @precondition The player who played the seven has to enter a valid input into the terminal
+     * @postcondition Once a valid input has been entered the hands will be swapped in accordance to the rule described above
+     */
+    public void switchHandsSeven0(){
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("You can now choose a player you want to swap your cards with by entering that players number/position at the table and pressing enter");
+
+        String playerToSwitch = scanner.nextLine();
+
+        int playerNumber = -1;
+        try{
+            playerNumber = Integer.parseInt(playerToSwitch);
+        }catch(NumberFormatException e){
+            System.out.println("You have to enter a valid player number.");
+        }
+        Hand temp = getGame().getActivePlayers().get(getGame().getTable().getCurrentIndex()).getPlayerHand();
+        getGame().getActivePlayers().get(getGame().getTable().getCurrentIndex()).setHand(getGame().getActivePlayers().get(playerNumber-1).getPlayerHand());
+        getGame().getActivePlayers().get(playerNumber-1).setHand(temp);
+        cyclePlayers();
+    }
+    /**
+     * This method will be used in the Progressive Uno Game mode. Once a Draw two is played, the method will wait for the
+     * next player to either play another draw two, thereby pushing the act of drawing two cards further along the table.
+     * This will happen until one player does not have a draw two. this player will have to draw two cards for every draw
+     * two that has been played up to this point.
+     */
+    public void applyDrawTwoProgressive() {
+        cyclePlayers();
+        //Index of the player who's turn it is
+        //int currentPlayerIndex = getCurrentIndex();
+        //Variable holding the current Player
+        //Player currentPlayer = getGame().getActivePlayers().get(getCurrentIndex());
+        int amountOfCardsToPickUp = getCardsToPickUp() + 2;
+        setCardsToPickUp(amountOfCardsToPickUp);
+
+        playerTUI.displayCards(getCurrentPlayer());
+        cardsToPickUp(2);
+
+        ArrayList<Value> cardValues = new ArrayList<>();
+        for (Card card : getCurrentPlayer().getPlayerHand().getCards()) {
+            cardValues.add(card.getValue());
+        }
+        if (cardValues.contains(Value.DRAW_TWO)) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("You have a draw two card, which you can use to pass on the cards that need to be drawn to the next player, \n " +
+                    "otherwise you can choose to pick up the " + getCardsToPickUp() + " cards and loose your turn. \n" +
+                    "Enter the number for your draw two card and enter to play it or press 0 and enter to pick up the cards.");
+            String cardOrPickUp = scanner.nextLine();
+            int playerChoice = -1;
+            try {
+                playerChoice = Integer.parseInt(cardOrPickUp);
+            } catch (NumberFormatException e) {
+                System.out.println("You have to enter a valid player number.");
+            }
+            if (playerChoice == 0) {
+                for (Card card1 : getCardsToPickUpList()) {
+                getGame().getActivePlayers().get(getGame().getTable().getCurrentIndex()).getPlayerHand().getCards().add(card1);
+            }
+                getCardsToPickUpList().clear();
+                cardValues.clear();
+                gameTUI.pickedCards(getCardsToPickUp(), getCurrentPlayer());
+                setCardsToPickUp(0);
+                cyclePlayers();
+            } else if (getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1).getValue().equals(Value.DRAW_TWO)) {
+                //Variable holding the Card chosen by the Player who's turn it is, in this case some type of DRAW_TWO
+                Card chosenCard = getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1);
+
+                applyChoice(getCurrentPlayer(), (playerChoice-1), chosenCard, getCurrentIndex());
+                cardValues.clear();
+                cyclePlayers();
+            }
+        } else {
+            for (Card card2 : getCardsToPickUpList()) {
+                getCurrentPlayer().getPlayerHand().getCards().add(card2);
+            }
+            getCardsToPickUpList().clear();
+            gameTUI.pickedCards(getCardsToPickUp(), getCurrentPlayer());
+            setCardsToPickUp(0);
+            cardValues.clear();
+            cyclePlayers();
+        }
+    }
+
+    /**
+     * This method is used for Progressive Uno. Once a Wild Four or a Draw Two card is played, 4 or 2 cards are drawn from
+     * the picking stack and added to CardsToPickUpList field.
+     * @param amountOfCardsToPickUp
+     */
+    public void cardsToPickUp(int amountOfCardsToPickUp){
+        ArrayList<Card> cardsToPickUp = getGame().getTable().getDeck().draw(amountOfCardsToPickUp);
+        for (Card card : cardsToPickUp) {
+            getCardsToPickUpList().add(card);
+        }
+        cardsToPickUp.clear();
+    }
+
+    public void applyWildFourProgressive() {
+        cyclePlayers();
+        int amountOfCards = getCardsToPickUp() + 4;
+        setCardsToPickUp(amountOfCards);
+        cardsToPickUp(4);
+        //ArrayList with the card values of the next player,
+        ArrayList<Value> cardValues = new ArrayList<>();
+        for (Card card : getCurrentPlayer().getPlayerHand().getCards()) {
+            cardValues.add(card.getValue());
+        }
+        //If next player cannot respond to WildFour or DrawTwo with another of this type, all the cards of field CardsToPickUpList
+        //are added to the next players hand
+        if (cardValues.contains(Value.WILD_FOUR)) {
+            playerTUI.displayCards(getCurrentPlayer());
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("You have a WILD_FOUR card, which you can use to pass on the cards that need to be drawn to the next player, \n " +
+                    "otherwise you can choose to pick up the " + getCardsToPickUp() + " cards and loose your turn. \n" +
+                    "Enter the number for a WILD_FOUR card and enter to play it or press 0 and enter to pick up the cards.");
+            String cardOrPickUp = scanner.nextLine();
+            int playerChoice = -1;
+            try {
+                playerChoice = Integer.parseInt(cardOrPickUp);
+            } catch (NumberFormatException e) {
+                System.out.println("You have to enter a valid player number.");
+            }
+            if (playerChoice == 0) {
+                gameTUI.pickedCards(getCardsToPickUp(), getCurrentPlayer());
+                for (Card card1 : getCardsToPickUpList()) {
+                    getGame().getActivePlayers().get(getCurrentIndex()).getPlayerHand().getCards().add(card1);
+                }
+                getCardsToPickUpList().clear();
+                cardValues.clear();
+                setCardsToPickUp(0);
+                cyclePlayers();
+            } else if (getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1).getValue().equals(Value.WILD_FOUR)) {
+                //Variable holding the Card chosen by the Player who's turn it is, in this case some type of DRAW_TWO
+                Card chosenCard = getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1);
+
+                applyChoice(getCurrentPlayer(), (playerChoice-1), chosenCard, getCurrentIndex());
+                cardValues.clear();
+            }
+        } else {
+            for (Card card2 : getCardsToPickUpList()) {
+                getCurrentPlayer().getPlayerHand().getCards().add(card2);
+            }
+            getCardsToPickUpList().clear();
+            gameTUI.pickedCards(getCardsToPickUp(), getCurrentPlayer());
+            setCardsToPickUp(0);
+            cardValues.clear();
+            cyclePlayers();
+        }
+    }
 
 }

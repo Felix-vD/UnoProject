@@ -2,13 +2,10 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="Testing if CodeGrade works">
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogicTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Card/CardTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Game/GameTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Table/TableTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_5_57_PM__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_5_57_PM__Changes_.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/UnoGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/UnoGame.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,13 +16,14 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="JUnit5 Test Class" />
+        <option value="Class" />
       </list>
     </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="Felix_Jan14_Refactoring" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -69,6 +67,19 @@
     </key>
   </component>
   <component name="RunManager" selected="Application.UnoGame">
+    <configuration name="Game" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Game.Game" />
+      <module name="project" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Server.Game.Model.Game.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="UnoGame" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="Server.Game.UnoGame" />
       <module name="project" />
@@ -112,22 +123,6 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="TableTest.testGetPlayers" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="project" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="Server.Game.Model.Table.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="Server.Game.Model.Table" />
-      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Table.TableTest" />
-      <option name="METHOD_NAME" value="testGetPlayers" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <configuration name="TableTest.testSetColor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="project" />
       <extension name="coverage">
@@ -147,10 +142,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Application.UnoGame" />
+        <item itemvalue="Application.Game" />
         <item itemvalue="JUnit.TableTest" />
         <item itemvalue="JUnit.GameTest" />
         <item itemvalue="JUnit.TableTest.testSetColor" />
-        <item itemvalue="JUnit.TableTest.testGetPlayers" />
       </list>
     </recent_temporary>
   </component>
@@ -168,6 +163,8 @@
       <workItem from="1671651417030" duration="3258000" />
       <workItem from="1671710660825" duration="8674000" />
       <workItem from="1671744696935" duration="82000" />
+      <workItem from="1673721073859" duration="6467000" />
+      <workItem from="1673788373805" duration="12072000" />
     </task>
     <task id="LOCAL-00001" summary="TUI and GameLogic merged to Main.">
       <created>1670757147868</created>
@@ -232,5 +229,16 @@
     <MESSAGE value="Added relevant JavaDoc notes, and cleaned up some of the older comments." />
     <MESSAGE value="Testing if CodeGrade works" />
     <option name="LAST_COMMIT_MESSAGE" value="Testing if CodeGrade works" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/Uno/src/Server/Game/Model/Game/Game.java</url>
+          <line>51</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>
