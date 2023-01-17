@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="Testing if CodeGrade works">
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogicTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Card/CardTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Game/GameTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Table/TableTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_5_57_PM__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_5_57_PM__Changes_.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_12_10_2022_6_27_PM__Changes_.xml" afterDir="false" />
+    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="Game modes added">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/View/PlayerTUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/View/PlayerTUI.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,7 +23,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="Jan14_Felix_Rafactoring" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />

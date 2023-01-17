@@ -89,7 +89,7 @@ public class GameController {
     public void createGame(GameType gameType) {
         createListOfPlayers();
         addCPUPlayers();
-        this.game = new Game(PlayersList.getInstance().getList(), GameType.NORMAL);
+        this.game = new Game(PlayersList.getInstance().getList(), gameType);
     }
 
     /**
