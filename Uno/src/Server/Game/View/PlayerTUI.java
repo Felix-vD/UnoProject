@@ -64,5 +64,17 @@ public class PlayerTUI implements UI, StateRepresentation {
     public void inputOutOfBounds(){
         messageWarning("Please make sure that you are typing a valid number in your list of cards.");
     }
+    public void progressiveDrawTwoChoice(int cardsToPickUp){
+        System.out.println("\nYou have a draw two card, which you can use to pass on the cards that need to be drawn to the next player, \n " +
+                "otherwise you can choose to pick up  " + cardsToPickUp + " cards and loose your turn. \n" +
+                "Enter the number for your draw two card and enter to play it or press 0 and enter to pick up the cards.");
+    }
+    public void playWildFourHumanChoice(){
+        System.out.println("You have a wild four, if you want to play it, press Y and enter, else N and enter.");
+    }
+    public void choosePlayerToSwitchHandsWith(){
+        System.out.println("You can now choose a player you want to swap your cards with by entering that players " +
+                "number/position at the table and pressing enter");
+    }
 
 }
