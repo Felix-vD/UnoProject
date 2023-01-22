@@ -17,9 +17,6 @@ public class Game {
     private boolean direction; // true for clockwise, false for counter-clockwise. LEFT to the dealer means iterate forwards in an ArrayList<> - [ - , 0 , -]
     private ArrayList<Player> activePlayers;
 
-    public static final String NORMAL = "n";
-    public static final String SEVEN_0_UNO = "7";
-    public static final String PROGRESSIVE = "p";
 
     /**
      * Creates an instance of <>Server.Game</>, and instantiates the table upon which the game is played.
@@ -155,7 +152,7 @@ public class Game {
         int totalScore = 0;
         if (player != null) {
             for (Player otherPlayer: getActivePlayers()) {
-                for (Card card: player.getPlayerHand().getCards()) {
+                for (Card card: otherPlayer.getPlayerHand().getCards()) {
                     totalScore += card.getFaceValue();
                 }
             }
@@ -173,25 +170,4 @@ public class Game {
     public String getRules() {
         return "";
     }
-
-    /**
-     * The start method will instantiate all the initial processes of the game,
-     * such as creating the deck (with all the cards), shuffling the deck, creating
-     * the players, distributing the cards to all the players, setting the playing/picking
-     * stacks, and give the first player the turn.
-     * All of the functionality above will be called through the respective methods belonging
-     * to objects of the classes.
-     */
-    public void start(){
-
-    }
-
-    /**
-     * This mehtod will start the Server.Game mode Seven to 0 which is the same a normal Uno, with the only twist being,
-     * that
-     */
-    public void startSevenTo0(){
-
-    }
-
 }

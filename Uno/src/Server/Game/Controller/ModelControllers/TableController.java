@@ -78,7 +78,6 @@ public class TableController {
      * by the game or the table controller to tell the player to pick up a card.
      */
     public int canPlayMove(ComputerPlayer player) {
-        Card topCard = getTable().getDeck().getTopCardPlayingStack();
         for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
             Card currentCard = player.getPlayerHand().getCards().get(i);
             if (validMove(currentCard)) {
