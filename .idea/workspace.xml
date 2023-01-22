@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="Game modes added">
+    <list default="true" id="0b7dbb76-bbc1-480e-a909-2b71ef9cc226" name="Changes" comment="Seven0 and Progressive Game Mode for Human and Computer Players. Switch Case checks Game Type and applies card actions accordingly.&#10;Java Docs for new methods, some adjustments for old Javadocs.">
+      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/JunitScannerTest" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/ProgressiveGameLogic.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/Seven0GameLogic.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/Seven0GameLogicTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Client/Player/Factory/Player.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/GameLogic.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/View/PlayerTUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/View/PlayerTUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/TableController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Controller/ModelControllers/TableController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Deck/Deck.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Deck/Deck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/Uno/src/Server/Game/Model/Game/Game.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,6 +21,7 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="Class" />
         <option value="JUnit5 Test Class" />
       </list>
     </option>
@@ -23,7 +29,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="Jan14_Felix_Rafactoring" />
+        <entry key="$PROJECT_DIR$" value="16.01_Felix_Gamemodes" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -59,14 +65,14 @@
       <recent name="" />
     </key>
     <key name="CreateTestDialog.RecentsKey">
+      <recent name="Server.Game.Controller.ModelControllers" />
       <recent name="Server.Game.Model.Table" />
       <recent name="Server.Game.Model.Card" />
-      <recent name="Server.Game.Controller.ModelControllers" />
       <recent name="Server.Game.Model.Game" />
       <recent name="Server.Game.Model.Deck" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.UnoGame">
+  <component name="RunManager" selected="JUnit.Seven0GameLogicTest.testPassOnHands0Reverse">
     <configuration name="UnoGame" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="Server.Game.UnoGame" />
       <module name="project" />
@@ -80,63 +86,64 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="GameTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="GameLogicTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="project" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="Server.Game.Model.Game.*" />
+          <option name="PATTERN" value="Server.Game.Controller.ModelControllers.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="Server.Game.Model.Game" />
-      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Game.GameTest" />
+      <option name="PACKAGE_NAME" value="Server.Game.Controller.ModelControllers" />
+      <option name="MAIN_CLASS_NAME" value="Server.Game.Controller.ModelControllers.GameLogicTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="TableTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="Seven0GameLogicTest.testPassOnHands0" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="project" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="Server.Game.Model.Table.*" />
+          <option name="PATTERN" value="Server.Game.Controller.ModelControllers.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="Server.Game.Model.Table" />
-      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Table.TableTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="TableTest.testGetPlayers" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="project" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="Server.Game.Model.Table.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="Server.Game.Model.Table" />
-      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Table.TableTest" />
-      <option name="METHOD_NAME" value="testGetPlayers" />
+      <option name="PACKAGE_NAME" value="Server.Game.Controller.ModelControllers" />
+      <option name="MAIN_CLASS_NAME" value="Server.Game.Controller.ModelControllers.Seven0GameLogicTest" />
+      <option name="METHOD_NAME" value="testPassOnHands0" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="TableTest.testSetColor" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="Seven0GameLogicTest.testPassOnHands0Reverse" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="project" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="Server.Game.Model.Table.*" />
+          <option name="PATTERN" value="Server.Game.Controller.ModelControllers.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="Server.Game.Model.Table" />
-      <option name="MAIN_CLASS_NAME" value="Server.Game.Model.Table.TableTest" />
-      <option name="METHOD_NAME" value="testSetColor" />
+      <option name="PACKAGE_NAME" value="Server.Game.Controller.ModelControllers" />
+      <option name="MAIN_CLASS_NAME" value="Server.Game.Controller.ModelControllers.Seven0GameLogicTest" />
+      <option name="METHOD_NAME" value="testPassOnHands0Reverse" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Seven0GameLogicTest.testSwitchHandsSeven0" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="project" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Server.Game.Controller.ModelControllers.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Server.Game.Controller.ModelControllers" />
+      <option name="MAIN_CLASS_NAME" value="Server.Game.Controller.ModelControllers.Seven0GameLogicTest" />
+      <option name="METHOD_NAME" value="testSwitchHandsSeven0" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -144,11 +151,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.Seven0GameLogicTest.testPassOnHands0Reverse" />
+        <item itemvalue="JUnit.Seven0GameLogicTest.testPassOnHands0" />
+        <item itemvalue="JUnit.Seven0GameLogicTest.testSwitchHandsSeven0" />
+        <item itemvalue="JUnit.GameLogicTest" />
         <item itemvalue="Application.UnoGame" />
-        <item itemvalue="JUnit.TableTest" />
-        <item itemvalue="JUnit.GameTest" />
-        <item itemvalue="JUnit.TableTest.testSetColor" />
-        <item itemvalue="JUnit.TableTest.testGetPlayers" />
       </list>
     </recent_temporary>
   </component>
@@ -166,6 +173,12 @@
       <workItem from="1671651417030" duration="3258000" />
       <workItem from="1671710660825" duration="8674000" />
       <workItem from="1671744696935" duration="82000" />
+      <workItem from="1673956683374" duration="17834000" />
+      <workItem from="1673993990848" duration="764000" />
+      <workItem from="1674066397402" duration="18000" />
+      <workItem from="1674129495897" duration="1271000" />
+      <workItem from="1674305786786" duration="1187000" />
+      <workItem from="1674383309870" duration="13736000" />
     </task>
     <task id="LOCAL-00001" summary="TUI and GameLogic merged to Main.">
       <created>1670757147868</created>
@@ -195,7 +208,14 @@
       <option name="project" value="LOCAL" />
       <updated>1670759901614</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="Seven0 and Progressive Game Mode for Human and Computer Players. Switch Case checks Game Type and applies card actions accordingly.&#10;Java Docs for new methods, some adjustments for old Javadocs.">
+      <created>1673958054376</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1673958054376</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -229,6 +249,7 @@
     <MESSAGE value="TUI and GameLogic merged to Master." />
     <MESSAGE value="Added relevant JavaDoc notes, and cleaned up some of the older comments." />
     <MESSAGE value="Testing if CodeGrade works" />
-    <option name="LAST_COMMIT_MESSAGE" value="Testing if CodeGrade works" />
+    <MESSAGE value="Seven0 and Progressive Game Mode for Human and Computer Players. Switch Case checks Game Type and applies card actions accordingly.&#10;Java Docs for new methods, some adjustments for old Javadocs." />
+    <option name="LAST_COMMIT_MESSAGE" value="Seven0 and Progressive Game Mode for Human and Computer Players. Switch Case checks Game Type and applies card actions accordingly.&#10;Java Docs for new methods, some adjustments for old Javadocs." />
   </component>
 </project>

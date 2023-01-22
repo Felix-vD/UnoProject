@@ -122,6 +122,12 @@ public class Deck {
      * @ensure pickingCards.size() = pickingCards.size() - quantity
      */
     public ArrayList<Card> draw(int quantity) { // would this method need to have the index as 0? PUT THIS IN THE TABLE CONTROLLER!
+        if(quantity > getPickingStack().size()){
+            for(Card card : getPlayingStack()){
+                getPickingStack().add(card);
+            }
+            shuffle();
+        }
         ArrayList<Card> cardList = new ArrayList<>();
         for (int i = 0; i < quantity; i++) {
             Card cardToAdd = getPickingStack().get(getPickingStack().size() - 1);

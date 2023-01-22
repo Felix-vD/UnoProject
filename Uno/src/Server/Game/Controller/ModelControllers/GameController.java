@@ -186,33 +186,68 @@ public class GameController {
         // Set up the game:
         game.setup();
         // Create appropriate GameLogic depending on Game Type:
-        GameLogic gameLogic = null;
+        GameLogic gameLogic;
+        ProgressiveGameLogic progressiveGameLogic;
+        Seven0GameLogic seven0GameLogic;
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
                 gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                // Set up the game with the first turn:
+                gameLogic.firstTurn();
+                // Perform game execution until global winner found:
+                while (getGame().getGlobalWinner() == null) {
+                    gameLogic.giveTurn();
+                    // Turn is over, check for winner:
+                    getGame().findWinnerInGame();
+                    if (getGame().getRoundWinner() != null) {
+                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
+                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        game.setup();
+                        gameLogic.firstTurn();
+                    }
+                }
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
-                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                seven0GameLogic = new Seven0GameLogic(game, getGameTUI(), playerTUI, tableController);
+                // Set up the game with the first turn:
+                seven0GameLogic.firstTurnSeven0();
+                // Perform game execution until global winner found:
+                while (getGame().getGlobalWinner() == null) {
+                    seven0GameLogic.giveTurnSeven0();
+                    // Turn is over, check for winner:
+                    getGame().findWinnerInGame();
+                    if (getGame().getRoundWinner() != null) {
+                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
+                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        game.setup();
+                        seven0GameLogic.firstTurnSeven0();
+                    }
+                }
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
-                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                progressiveGameLogic = new ProgressiveGameLogic(game, getGameTUI(), playerTUI, tableController);
+                // Set up the game with the first turn:
+                progressiveGameLogic.firstTurnProgressive();
+                // Perform game execution until global winner found:
+                while (getGame().getGlobalWinner() == null) {
+                    progressiveGameLogic.giveTurnProgressive();
+                    // Turn is over, check for winner:
+                    getGame().findWinnerInGame();
+                    if (getGame().getRoundWinner() != null) {
+                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
+                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        game.setup();
+                        progressiveGameLogic.firstTurnProgressive();
+                    }
+                }
                 break;
         }
-        // Set up the game with the first turn:
-        gameLogic.firstTurn();
-        // Perform game execution until global winner found:
-        while (getGame().getGlobalWinner() == null) {
-            gameLogic.giveTurn();
-            // Turn is over, check for winner:
-            getGame().findWinnerInGame();
-            if (getGame().getRoundWinner() != null) {
-                String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
-                gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
-                gameLogic.firstTurn();
-            }
-        }
+        Player winnerGlobal = getGame().getGlobalWinner();
+        String gameWinnerRep = gameTUI.playerRepresentation(winnerGlobal);
+        gameTUI.messageWarning(gameWinnerRep + " has won the game!");
+        System.exit(0);
     }
 }
