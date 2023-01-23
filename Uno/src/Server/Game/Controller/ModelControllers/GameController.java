@@ -18,8 +18,8 @@ public class GameController {
     // FIELD VARIABLE(S):
     private Game game;
     private GameTUI gameTUI;
-
     private  GameLogic gameLogic;
+    private GameType gameType;
     // CONSTRUCTOR(S):
 
     /**
@@ -50,6 +50,40 @@ public class GameController {
             createGame(GameType.NORMAL);
         }
         return this.game;
+    }
+
+    /**
+     * Return the GameLogic that the game is occupying.
+     * @return of type <>GameLogic<>.
+     */
+    public GameLogic getGameLogic() {
+        return this.gameLogic;
+    }
+
+    /**
+     * This method returns the gameType that the game uses.
+     * @return of type <>GameType<>.
+     */
+    public GameType getGameType() {
+        return this.gameType;
+    }
+
+    // SETTER:
+
+    /**
+     * This method sets the GameLogic to be used for the game. Should be done after received from Admin.
+     * @param gameLogic of type <>GameLogic<>
+     */
+    public void setGameLogic(GameLogic gameLogic) {
+        this.gameLogic = gameLogic;
+    }
+
+    /**
+     * This method sets the GameType (after receiving from admin).
+     * @param gameType of type <>GameType<>
+     */
+    public void setGameType(GameType gameType) {
+        this.gameType = gameType;
     }
 
     // METHOD(S):

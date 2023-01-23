@@ -1,4 +1,4 @@
-package NetworkServer;
+package NetworkServer.Contract;
 
 public interface PackageActions {
     // CONSTANT(S):

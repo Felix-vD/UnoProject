@@ -2,7 +2,7 @@ package NetworkServer.NetworkServerHandler;
 
 import NetworkClient.ClientProtocol.ClientProtocol;
 import NetworkServer.NetworkServer;
-import NetworkServer.PackageActions;
+import NetworkServer.Contract.PackageActions;
 import NetworkServer.ServerProtocol.ServerProtocol;
 
 import java.io.*;

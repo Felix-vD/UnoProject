@@ -2,12 +2,14 @@ package NetworkServer;
 
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
+import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import Server.Game.Controller.ModelControllers.GameController;
 import Server.Game.Controller.ModelControllers.GameLogic;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.GameType;
+import Server.Game.Model.PlayerLists.ForfeitedList;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
 
@@ -26,15 +28,15 @@ public class NetworkServer implements Runnable, PackageActions {
 
     private GameController gameController;
 
-    private ArrayList<String> computerPlayerNames;
+    private ArrayList<Player> players;
     private GameLogic gameLogic;
 
     // CONSTRUCTOR:
     public NetworkServer(GameTUI gameTUI) {
         handlers = new ArrayList<>();
         this.gameTUI = gameTUI;
-        this.gameController = new GameController(this.gameTUI);
-        this.computerPlayerNames = new ArrayList<>();
+        PlayersList.getInstance();
+        this.players = PlayersList.getInstance().getList();
     }
 
     // GETTER:
@@ -43,7 +45,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method will return the list of handlers.
      * @return of type ArrayList<NetworkServerHandler>, representing all existing NetworkServerHandlers.
      */
-    private ArrayList<NetworkServerHandler> getHandlers() {
+    protected ArrayList<NetworkServerHandler> getHandlers() {
         return this.handlers;
     }
 
@@ -53,6 +55,14 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     private GameTUI getGameTUI() {
         return this.gameTUI;
+    }
+
+    /**
+     * This method returns the GameLogic that is being used in the game.
+     * @return of type <>GameLogic<>.
+     */
+    public GameLogic getGameLogic() {
+        return this.gameLogic;
     }
 
     /**
@@ -67,12 +77,67 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method returns the ArrayList<String> containing the names to be used for the computer players.
      * @return of type ArrayList<String>.
      */
-    private ArrayList<String> getComputerPlayers() {
-        return this.computerPlayerNames;
+    private ArrayList<Player> getPlayers() {
+        return this.players;
+    }
+
+    // SETTERS:
+
+    /**
+     * This method sets the GameLogic once the admin has decided.
+     * @param gameLogic of type <>GameLogic<>, representing the GameLogic.
+     */
+    private void setGameLogic(GameLogic gameLogic) {
+        this.gameLogic = gameLogic;
+    }
+
+    /**
+     * This method will create the game using the appropriate controllers.
+     */
+    public void makeGame() {
+
     }
 
     // METHODS:
 
+    /**
+     * After a handshake has been completed, or if the admin requests the creation of a new computer player, this method is invoked by the handler.
+     * @param name of type String, representing the name.
+     * @param playerType of type String, representing the playerName.
+     */
+    public void createPlayer(String name, String playerType, String strategy) {
+        if (playerType.equals("Human")) {
+            // TODO: create the player.
+        } else if (playerType.equals("Computer")) {
+            // TODO: create the strategy for the player.
+        }
+    }
+
+    /**
+     * This method is called to check the integrity of the lists of players that are used. If a player's socket is terminated, or if the name cannot be found,
+     * they need to be removed from the game and also from the server.
+     */
+    public void checkPlayers() {
+        // Initialize list of names that we have:
+        ArrayList<String> playerNames = new ArrayList<>();
+        for (NetworkServerHandler handler: getHandlers()) {
+            playerNames.add(handler.getPlayerName());
+        }
+        // List of invalid players:
+        ArrayList<Player> invalidPlayers = new ArrayList<>();
+        for (Player player: getPlayers()) {
+            if (!playerNames.contains(player.getName())) {
+                invalidPlayers.add(player);
+            }
+        }
+        // TODO: add to forfeited for now, see what to do with cards...
+        ForfeitedList.getInstance(); // for creation.
+        for (Player player: invalidPlayers) {
+            ForfeitedList.getInstance().getList().add(player);
+            PlayersList.getInstance().getList().remove(player);
+        }
+
+    }
     /**
      * This method is called for the server to listen to connections and accept them.
      */
@@ -94,7 +159,7 @@ public class NetworkServer implements Runnable, PackageActions {
 
         }
 
-        while ((getHandlers().size() + getComputerPlayers().size()) <= 10) { // TODO: Player size.
+        while ((getHandlers().size() + getPlayers().size()) <= 10) { // TODO: Player size.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
@@ -260,7 +325,7 @@ public class NetworkServer implements Runnable, PackageActions {
     /**
      * This method receives the relevant arguments from where it calls the appropriate do-methods on each handler as specified by the protocol codes.
      */
-    private void sendToHandlers(ArrayList<NetworkServerHandler> handlers, String... args) {
+    protected void sendToHandlers(ArrayList<NetworkServerHandler> handlers, String... args) {
         ServerProtocol.ServerCommands command = null;
         try {
             command = ServerProtocol.ServerCommands.valueOf(args[0]);
@@ -393,7 +458,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is for sending specially requested data to a particular handler.
      * @param handler of type NetworkServerHandler, representing the receiving handler.
      */
-    private void sendToHandler(NetworkServerHandler handler, String... args) {
+    protected void sendToHandler(NetworkServerHandler handler, String... args) {
         ArrayList<NetworkServerHandler> handlerInList = new ArrayList<>();
         if (handler != null) {
             handlerInList.add(handler);
