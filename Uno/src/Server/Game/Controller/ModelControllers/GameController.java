@@ -19,14 +19,16 @@ public class GameController {
     private Game game;
     private GameTUI gameTUI;
 
+    private  GameLogic gameLogic;
     // CONSTRUCTOR(S):
 
     /**
      * The constructor for the GameController.
      * @param gameTUI of type <>GameTUI<>.
      */
-    public GameController(GameTUI gameTUI) {
+    public GameController(GameTUI gameTUI, GameLogic gameLogic) {
         this.gameTUI = gameTUI;
+        this.gameLogic = gameLogic;
         PlayersList.getInstance(); // instantiates singleton
         ForfeitedList.getInstance(); // instantiates singleton
     }
