@@ -129,7 +129,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * for playing the card that was chosen, otherwise .
      * @require current player, current player index, index of chosen card, instance of the chosen card
      * @ensure Card choice is adhering to Uno rules
-     * @postcondition Card choice is removed from player hand
+     * @postcondition Card choice is removed from player hand.
      */
 
     public void giveTurn() {
