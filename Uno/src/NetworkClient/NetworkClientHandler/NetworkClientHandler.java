@@ -3,7 +3,7 @@ package NetworkClient.NetworkClientHandler;
 import NetworkClient.ClientProtocol.ClientProtocol;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
-import NetworkServer.PackageActions;
+import NetworkServer.Contract.PackageActions;
 import NetworkServer.ServerProtocol.ServerProtocol;
 
 import java.io.*;
