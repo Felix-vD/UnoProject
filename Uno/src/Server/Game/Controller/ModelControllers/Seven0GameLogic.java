@@ -268,21 +268,32 @@ public class Seven0GameLogic extends GameLogic{
      * @ensures that player does not "switch" with his own hand
      */
     public int choosePlayerToSwitchHandsWith(){
-        boolean validInput = false;
         int playerNumber = -1;
-        Scanner scanner = new Scanner(System.in);
-        while(!validInput){
-            String playerToSwitch = scanner.nextLine();
-            try{
-                playerNumber = Integer.parseInt(playerToSwitch);
-                if(!((playerNumber-1) == getCurrentIndex()) && playerNumber <= getGame().getActivePlayers().size() && playerNumber > 0){
-                    validInput = true;
-                }else{
-                    System.out.println("You have to enter a valid player number and not yourself.?");
-                }
-            }catch(NumberFormatException e){
-                System.out.println("You have to enter a valid player number and not yourself.???");
+        if(getGame ().getActivePlayers ().size () == 2){
+            if(getCurrentIndex () == 0){
+                playerNumber = 2;
+            }else{
+                playerNumber = 1;
             }
+        }else{
+            boolean validInput = false;
+
+            Scanner scanner = new Scanner(System.in);
+            while(!validInput){
+                String playerToSwitch = scanner.nextLine();
+                try{
+                    playerNumber = Integer.parseInt(playerToSwitch);
+
+                    if(!((playerNumber-1) == getCurrentIndex()) && playerNumber <= getGame().getActivePlayers().size() && playerNumber > 0){
+                        validInput = true;
+                    }else{
+                        System.out.println("You have to enter a valid player number and not yourself.?");
+                    }
+                }catch(NumberFormatException e){
+                    System.out.println("You have to enter a valid player number and not yourself.???");
+                }
+            }
+
         }
         return playerNumber;
     }

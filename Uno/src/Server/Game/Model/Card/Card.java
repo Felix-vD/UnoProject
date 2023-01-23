@@ -15,6 +15,19 @@ public class Card {
         this.color = color;
         this.value = value;
     }
+    /**
+     * The constructor (loaded) that creates an instance of the card by calling the other constructor.
+     * @param color of type String, representing the color of the card.
+     * @param value of type String, representing the value of the card.
+     */
+    public Card(String color, String value) {
+        try {
+            this.color = Color.valueOf(color);
+            this.value = Value.valueOf(value);
+        } catch (IllegalArgumentException e) {
+
+        }
+    }
 
     /**
      * A getter for this card's field variable value.

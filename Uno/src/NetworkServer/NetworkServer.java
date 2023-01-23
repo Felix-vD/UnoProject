@@ -1,0 +1,425 @@
+package NetworkServer;
+
+import Client.Player.Factory.Player;
+import Client.Player.Hand;
+import NetworkServer.NetworkServerHandler.NetworkServerHandler;
+import NetworkServer.ServerProtocol.ServerProtocol;
+import Server.Game.Controller.ModelControllers.GameController;
+import Server.Game.Controller.ModelControllers.GameLogic;
+import Server.Game.Model.Card.Card;
+import Server.Game.Model.Game.GameType;
+import Server.Game.Model.PlayerLists.PlayersList;
+import Server.Game.View.GameTUI;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
+
+public class NetworkServer implements Runnable, PackageActions {
+    // CONSTANTS:
+    public static final int portNumber = 8080;
+    private ArrayList<NetworkServerHandler> handlers;
+
+    private GameTUI gameTUI;
+
+    private GameController gameController;
+
+    private ArrayList<String> computerPlayerNames;
+    private GameLogic gameLogic;
+
+    // CONSTRUCTOR:
+    public NetworkServer(GameTUI gameTUI) {
+        handlers = new ArrayList<>();
+        this.gameTUI = gameTUI;
+        this.gameController = new GameController(this.gameTUI);
+        this.computerPlayerNames = new ArrayList<>();
+    }
+
+    // GETTER:
+
+    /**
+     * This method will return the list of handlers.
+     * @return of type ArrayList<NetworkServerHandler>, representing all existing NetworkServerHandlers.
+     */
+    private ArrayList<NetworkServerHandler> getHandlers() {
+        return this.handlers;
+    }
+
+    /**
+     * Returns the GameTUI managed by the server.
+     * @return of type <>GameTUI<>, representing the gameTUI.
+     */
+    private GameTUI getGameTUI() {
+        return this.gameTUI;
+    }
+
+    /**
+     * Returns the GameController managed by the server.
+     * @return of type <>GameController<>.
+     */
+    private GameController getGameController() {
+        return this.gameController;
+    }
+
+    /**
+     * This method returns the ArrayList<String> containing the names to be used for the computer players.
+     * @return of type ArrayList<String>.
+     */
+    private ArrayList<String> getComputerPlayers() {
+        return this.computerPlayerNames;
+    }
+
+    // METHODS:
+
+    /**
+     * This method is called for the server to listen to connections and accept them.
+     */
+    private void listenForConnections() {
+        ServerSocket servS = null;
+        try {
+            servS = new ServerSocket(portNumber);
+        } catch (IOException e) {
+            System.out.println("Could not start server.");
+            System.exit(0);
+        }
+        try {
+            System.out.println("Initializing Server...");
+            TimeUnit.MILLISECONDS.sleep(2500);
+            System.out.println("Preparing game resources...");
+            TimeUnit.MILLISECONDS.sleep(3500);
+            System.out.println("Listening for connections...");
+        } catch (InterruptedException e) {
+
+        }
+
+        while ((getHandlers().size() + getComputerPlayers().size()) <= 10) { // TODO: Player size.
+            try {
+                Socket cl = servS.accept();
+                NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
+                Thread handler = new Thread(nsH);
+                handler.start();
+                getHandlers().add(nsH);
+                System.out.println("Client " + getHandlers().size() + " has joined.");
+            } catch (IOException e) {
+                System.out.println("Could not create connection.");
+            }
+        }
+    }
+    /**
+     * This method is called by the handlers to deduce whether the name that the player sent is indeed valid.
+     * @param playerName of type String, representing the name.
+     * @return of type boolean; false if name not unique, true if name is unique.
+     */
+    public synchronized boolean validName(String playerName) {
+        for (NetworkServerHandler handler: getHandlers()) {
+            if (handler.getPlayerName().equals(playerName)) {
+                return false;
+            }
+        }
+        // TODO: at this stage, create the player in the game.
+        // getGameController().addPlayerToList(String playerName);
+        return true;
+    }
+
+    /**
+     * This method is called when the game admin requests to add the computer players.
+     * @param playerName of type String, representing the name.
+     * @param strategy of type String, representing the strategy.
+     * @return of type boolean: true if successful, false if not valid.
+     */
+    public boolean addComputerPlayer(String playerName, String strategy) {
+        // TODO:
+//        int availableSpaces = 10 - getGameController().getListOfPlayers().size(); add this to the game controller as a property.
+//        if (number <= availableSpaces) {
+//            // getGameController().addComputerPlayer(int number);
+//            return true;
+//        }
+        return false;
+    }
+
+    /**
+     * This method is called when the game admin requests to start the game.
+     * @param gameMode of type GameType, representing the gamemode to be played.
+     * @return of type boolean: false if not sufficient players or invalid type, true if start successful.
+     */
+    public boolean startGame(String gameMode) {
+        if (!(getGameController().getGame().getActivePlayers().size() >= 2)) {
+            return false;
+        }
+        GameType gameType = null;
+        try {
+            gameType = GameType.valueOf(gameMode);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        // TODO:
+        // getGameController().configureGame(gameType);
+        // getGameController().gameStart();
+        return true;
+    }
+
+    /**
+     * This method collects all the relevant information in order to invoke the applyChoice method in gameLogic.
+     * @param card of type String, representing the card that the user played.
+     * @param playerName of type String, representing the name of the player.
+     * @param playing of type boolean, true if playing, false if picking.
+     * @return of type boolean, true if all processes successful, false if there was an error.
+     */
+    public boolean applyCardPlayed(String card, String playerName, boolean playing) {
+        // TODO: have a method called isTurn():
+        // find card in player's hand:
+        Player player = findPlayer(playerName);
+        if (!isTurn(player)) {
+            return false;
+        }
+        if (playing) {
+            String[] colorValue = card.split(" ");
+            Card cardToPlay = new Card(colorValue[0], colorValue[1]);
+            int playerIndex = 0;
+            int cardIndex = 0;
+            if (isTurn(player)) {
+                if (player != null) {
+                    playerIndex = getPlayerIndex(player);
+                    Hand hand = getGameController().getGame().getActivePlayers().get(playerIndex).getPlayerHand();
+                    cardIndex = 0;
+                    for (int i = 0; i < hand.getCards().size(); i++) {
+                        if (hand.getCards().get(i).equals(cardToPlay)) {
+                            cardIndex = i;
+                            break;
+                        }
+                    }
+                    // TODO: need to check if it is a valid move as well.
+                    // TODO: need to access gameLogic here to call applyChoice!
+                }
+            }
+        } else {
+            // TODO: pickNotPlay() needs to be accessed here.
+        }
+        return true;
+        // if valid move, then apply and return true, otherwise return false.
+    }
+
+    /**
+     * This method enables the server to remove a player.
+     * @param playerName of type String, representing the name.
+     * @return of type boolean, true if removal successful, false if player could not be found.
+     */
+    public boolean removePlayer(String playerName) {
+        Player playerToRemove = findPlayer(playerName);
+        if (playerToRemove != null) {
+            PlayersList.getInstance().removePlayer(playerToRemove);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * This method exists for the server to quickly find the player corresponding to the one that made the turn.
+     * @param playerName of type String, representing the name of the player.
+     * @return of type Player (can be null), representing the player.
+     */
+    private Player findPlayer(String playerName) {
+        for (Player player: getGameController().getGame().getActivePlayers()) {
+            if (player.getName().equals(playerName)) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private boolean isTurn(Player player) {
+        int plIndex = getPlayerIndex(player);
+        // TODO: getGameController().getGameLogic().getCurrentIndex().equals(plIndex), then true, else false.
+        return true;
+    }
+
+    /**
+     * This method returns the index position of the player.
+     * @param player of type Player, representing the player.
+     * @return of type int, representing the index position of the player.
+     */
+    private int getPlayerIndex(Player player) {
+        return getGameController().getGame().getActivePlayers().indexOf(player);
+    }
+
+    /**
+     * This method will terminate the handler thread from the game.
+     * @param handler of type NetworkServerHandler.
+     */
+    public void terminateHandler(NetworkServerHandler handler) {
+        try {
+            handler.getSocket().close();
+        } catch (IOException e) {
+
+        }
+    }
+
+    /**
+     * This method receives the relevant arguments from where it calls the appropriate do-methods on each handler as specified by the protocol codes.
+     */
+    private void sendToHandlers(ArrayList<NetworkServerHandler> handlers, String... args) {
+        ServerProtocol.ServerCommands command = null;
+        try {
+            command = ServerProtocol.ServerCommands.valueOf(args[0]);
+        } catch (IllegalArgumentException e) {
+
+        }
+        // TODO: Refactor to shorten where possible.
+        if (command == null) {
+            System.out.println("Error in parsing.");
+        } else {
+            for (NetworkServerHandler handler: handlers) {
+                if (handler == null) {
+                    getHandlers().remove(handler);
+                    System.out.println("Handler was null.");
+                } else if (!handler.getSocket().isConnected()) {
+                    getHandlers().remove(handler);
+                    System.out.println(handler.getPlayerName() + " handler was disconnected");
+                } else {
+                    switch(command) {
+                        case IAD:
+                            handler.doInformAdmin();
+                            break;
+                        case BPJ:
+                            if (args.length == 2) {
+                                handler.doBroadcastPlayerJoined(args[1]);
+                            } else {
+                                System.out.println("Error arguments BPJ");
+                            }
+                            break;
+                        case GST:
+                            if (args.length == 2) {
+                                handler.doGameStarted(args[1]);
+                            } else {
+                                System.out.println("Error arguments GST");
+                            }
+                            break;
+                        case RST:
+                            if (args.length == 2) {
+                                handler.doRoundEnded(args[1]);
+                            } else {
+                                System.out.println("Error arguments RST");
+                            }
+                            break;
+                        case BGI:
+                            if (args.length == 5) {
+                                handler.doBroadcastGameInformation(args[1], args[2], args[3], args[4]);
+                            } else {
+                                System.out.println("Error arguments BGI");
+                            }
+                            break;
+                        case BCP:
+                            if (args.length == 3) {
+                                handler.doBroadcastCardPlayed(args[1], args[2]);
+                            } else {
+                                System.out.println("Error arguments BCP");
+                            }
+                            break;
+                        case BDC:
+                            if (args.length == 2) {
+                                handler.doBroadcastDrewCard(args[1]);
+                            } else {
+                                System.out.println("Error arguments BDC");
+                            }
+                            break;
+                        case BTS:
+                            if (args.length == 2) {
+                                handler.doBroadcastTurnSkipped(args[1]);
+                            } else {
+                                System.out.println("Error arguments BTS");
+                            }
+                            break;
+                        case BRS:
+                            if (args.length == 2) {
+                                handler.doBroadcastReverse(args[1]);
+                            } else {
+                                System.out.println("Error arguments BRS");
+                            }
+                            break;
+                        case BLG:
+                            if (args.length == 2) {
+                                handler.doBroadcastLeftGame(args[1]);
+                            } else {
+                                System.out.println("Error arguments BLG");
+                            }
+                            break;
+                        case RP:
+                            if (args.length == 2) {
+                                handler.doRemindPlay(args[1]);
+                            } else {
+                                System.out.println("Error arguments RP");
+                            }
+                            break;
+                        case RE:
+                            if (args.length == 2) {
+                                handler.doRoundEnded(args[1]);
+                            } else {
+                                System.out.println("Error arguments RE");
+                            }
+                            break;
+                        case GE:
+                            if (args.length == 2) {
+                                handler.doGameEnded(args[1]);
+                            } else {
+                                System.out.println("Error arguments GE");
+                            }
+                            break;
+                        case ERR:
+                            if (args.length == 2) {
+                                ServerProtocol.Errors error = null;
+                                try {
+                                    error = ServerProtocol.Errors.valueOf(args[1]);
+                                } catch (IllegalArgumentException e) {
+
+                                }
+                                handler.doSendErrorCode(error);
+                            } else {
+                                System.out.println("Error arguments GST");
+                            }
+                            break;
+                        default:
+                            System.out.println("Error: invalid error code.");
+                    }
+                }
+
+            }
+        }
+    }
+
+    /**
+     * This method is for sending specially requested data to a particular handler.
+     * @param handler of type NetworkServerHandler, representing the receiving handler.
+     */
+    private void sendToHandler(NetworkServerHandler handler, String... args) {
+        ArrayList<NetworkServerHandler> handlerInList = new ArrayList<>();
+        if (handler != null) {
+            handlerInList.add(handler);
+            sendToHandlers(handlerInList, args);
+        } else {
+            System.out.println("Handler is invalid.");
+        }
+    }
+
+    // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or
+
+    @Override
+    public void run() {
+        listenForConnections();
+    }
+
+    public static void main(String[] args) {;
+        GameTUI gameTUI1 = new GameTUI();
+        NetworkServer server = new NetworkServer(gameTUI1);
+        Thread serverThread = new Thread(server);
+        serverThread.start();
+
+//        server.listenForConnections();
+//        server.getGameController().gameStart(); // add after server completed.
+
+    }
+
+
+}
