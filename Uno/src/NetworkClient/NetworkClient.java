@@ -31,6 +31,7 @@ public class NetworkClient implements Runnable {
 
     ArrayList<NetworkCard> hand;
     private HashMap<String, NCColor> wildOptions;
+    private Scanner scanner;
 
     // CONSTRUCTOR:
 
@@ -50,6 +51,7 @@ public class NetworkClient implements Runnable {
         wildOptions.put("G", NCColor.GREEN);
         wildOptions.put("Y", NCColor.YELLOW);
         wildOptions.put("R", NCColor.RED);
+        scanner = new Scanner(System.in);
     }
 
     // GETTER:
@@ -116,6 +118,14 @@ public class NetworkClient implements Runnable {
      */
     public HashMap<String, NCColor> getWildOptions() {
         return this.wildOptions;
+    }
+
+    /**
+     * Returns the scanner so that it can be used in methods that require textual input.
+     * @return of type <>Scanner<>
+     */
+    public Scanner getScanner() {
+        return this.scanner;
     }
 
     // SETTERS:
@@ -191,11 +201,10 @@ public class NetworkClient implements Runnable {
      */
     public String readTurnInput() {
         boolean validInput = false;
-        Scanner scanner = new Scanner(System.in);
         int number = 0;
         NetworkCard card = null;
         while (!validInput) {
-            String input = scanner.nextLine();
+            String input = getScanner().nextLine();
             if (input.equals("D")) {
                 return "D";
             } else if (input.equals("Q")) {
@@ -248,18 +257,41 @@ public class NetworkClient implements Runnable {
     }
 
     /**
+     * This method is used to request the client if they would like to play the card that they picked.
+     * @param card of type String, representing the card.
+     * @return of type boolean: true if they are playing the card, false if not. In the event of false, the server needs to be informed to cycle. // TODO
+     */
+    public boolean decidePlayOrPick(String card) {
+        boolean validInput = false;
+        String input = "";
+        boolean result = false;
+        while (!validInput) {
+            getNcTUI().playableCardPicked(card);
+            input = getScanner().nextLine();
+            if (input.equals("Y")) {
+                result = true;
+                validInput = true;
+            } else if (input.equals("N")) {
+                validInput = true;
+            } else {
+                getNcTUI().regularMessage("Please type Y/N!");
+            }
+        }
+        return result;
+    }
+
+    /**
      * This method is called when the player plays a wild.
      * @return of type NCColor.
      */
     public NCColor wildChoice() {
-        Scanner scanner = new Scanner(System.in);
         boolean validSelection = false;
         String input = "";
         NCColor color = null;
         while (!validSelection) {
             getNcTUI().regularMessage("A wild has been played.");
             getNcTUI().messageScanner("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n(Note that the input is case sensitive!)\n> ");
-            input = scanner.nextLine();
+            input = getScanner().nextLine();
             if (getWildOptions().containsKey(input)) {
                 validSelection = true;
                 color = getWildOptions().get(input);
@@ -276,10 +308,9 @@ public class NetworkClient implements Runnable {
     public String createPlayerName() {
         boolean validInput = false;
         String name = "";
-        Scanner scanner = new Scanner(System.in);
         while (!validInput) {
-            ncTUI.requestName();
-            name = scanner.nextLine();
+            getNcTUI().requestName();
+            name = getScanner().nextLine();
             if (name.equals("Q")) {
                 System.exit(0);
             } else if (name.contains("|")) {
@@ -293,17 +324,75 @@ public class NetworkClient implements Runnable {
     }
 
     /**
+     * This method receives the number of spaces that are currently open in the game, and requests the admin if they would like to add computer players.
+     * @param spaces of type int, representing the number of spaces.
+     * @return of type HashMap<String, String>, representing the CPU names and their strategies. // TODO: change method after adding more strategies.
+     */
+    public HashMap<String, String> adminAddComputerPlayers(int spaces) {
+        boolean validInput = false;
+        String input = "";
+        int number = 0;
+        while (!validInput) {
+            getNcTUI().addingComputerPlayers();
+            input = getScanner().nextLine();
+            try {
+                number = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+
+            }
+            if (number <= spaces) {
+                validInput = true;
+            } else {
+                getNcTUI().regularMessage("Please make sure you enter a valid number of players.");
+            }
+        }
+        HashMap<String, String> result = new HashMap<>();
+        String strategy = "BASIC";
+        for (int i = 0; i < number; i++) {
+            String name = "BOT" + (i+1);
+            result.put(name, strategy);
+        }
+        return result;
+    }
+
+    /**
+     * This method is invoked to essentially request the game type and then begin the game.
+     * @return of type String, representing the game-type.
+     */
+    public String startGame() {
+        getNcTUI().gameStart();
+        String input = "";
+        String result = "";
+        boolean validInput = false;
+        while (!validInput) {
+            input = getScanner().nextLine();
+            if (input.equals("P")) {
+                validInput = true;
+                result = "progressive";
+            } else if (input.equals("S")) {
+                validInput = true;
+                result = "seven-0";
+            } else if (input.equals("R")) {
+                validInput = true;
+                result = "regular";
+            } else {
+                getNcTUI().regularMessage("Please enter either P, S, or R.");
+            }
+        }
+        return result;
+    }
+
+    /**
      * This method uses a scanner to create the InetAddress that the server occupies.
      * @return of type InetAddress, representing the InetAddress.
      */
     public InetAddress createIPAddress() {
         boolean inetSuccess = false;
-        Scanner scanner = new Scanner(System.in);
         String input = "";
         InetAddress address = null;
         while (!inetSuccess) {
             ncTUI.requestIPAddress(); // initializing IP address.
-            input = scanner.nextLine();
+            input = getScanner().nextLine();
             if (input.equals("Q")) {
                 System.exit(0);
             }
@@ -322,13 +411,12 @@ public class NetworkClient implements Runnable {
      * @return of type int, representing the port number.
      */
     public int createPort() {
-        Scanner scanner = new Scanner(System.in);
         boolean portSuccess = false;
         String input = "";
         int port = 0;
         while (!portSuccess) {
             ncTUI.requestPortNumber();
-            input = scanner.nextLine();
+            input = getScanner().nextLine();
             if (input.equals("Q")) {
                 System.exit(0);
             }

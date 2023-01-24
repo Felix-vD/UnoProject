@@ -25,7 +25,8 @@ public interface ClientProtocol {
         CL("Create Lobby"),
         JL("Join Lobby"),
         SM("Send Chat Message"),
-        UNO("Say Uno");
+        UNO("Say Uno"),
+        RC("Retain Card (do not play card that was picked");
 
         private final String action;
 

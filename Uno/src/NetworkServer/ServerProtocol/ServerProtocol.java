@@ -63,7 +63,8 @@ public interface ServerProtocol {
         BCL("Broadcast Created Lobby"),
         BJL("Player joined lobby"),
         BM("Broadcast Chat Message"),
-        BUNO("Broadcast Say UNO");
+        BUNO("Broadcast Say UNO"),
+        PPC("Picked Playable Card");
 
         private final String action;
 

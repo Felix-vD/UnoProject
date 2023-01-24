@@ -60,5 +60,27 @@ public class NetworkClientTUI implements UI {
         System.out.println(message);
     }
 
+    /**
+     * This method displays the request for the addition of computer players by the admin.
+     */
+    public void addingComputerPlayers() {
+        messageScanner("Please type how many computer players you would like to add:\n> ");
+    }
+
+    /**
+     * This method displays the request for the game type, which will then trigger the start for the game.
+     */
+    public void gameStart() {
+        messageScanner("Please type in the GameMode you would like to play: Progressive, Seven-0, or Regular. This will start the game.\n> ");
+    }
+
+    /**
+     * This method displays the request to play a picked card.
+     * @param card of type String, representing the card that was picked.
+     */
+    public void playableCardPicked(String card) {
+        messageScanner("The card you picked (" + card + ") is playable. Would you like to play it? Type Y/N:\n> ");
+    }
+
 
 }
