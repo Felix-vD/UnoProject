@@ -37,6 +37,7 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameTUI = gameTUI;
         PlayersList.getInstance();
         this.players = PlayersList.getInstance().getList();
+        ForfeitedList.getInstance(); // to initialize.
     }
 
     // GETTER:
@@ -69,7 +70,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * Returns the GameController managed by the server.
      * @return of type <>GameController<>.
      */
-    private GameController getGameController() {
+    public GameController getGameController() {
         return this.gameController;
     }
 
@@ -158,7 +159,6 @@ public class NetworkServer implements Runnable, PackageActions {
         } catch (InterruptedException e) {
 
         }
-
         while ((getHandlers().size() + getPlayers().size()) <= 10) { // TODO: Player size.
             try {
                 Socket cl = servS.accept();
@@ -284,7 +284,7 @@ public class NetworkServer implements Runnable, PackageActions {
     /**
      * This method exists for the server to quickly find the player corresponding to the one that made the turn.
      * @param playerName of type String, representing the name of the player.
-     * @return of type Player (can be null), representing the player.
+     * @return of type Player (can be null), representing the player. TODO: should check handlers as well.
      */
     private Player findPlayer(String playerName) {
         for (Player player: getGameController().getGame().getActivePlayers()) {

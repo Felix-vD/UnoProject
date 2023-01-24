@@ -89,6 +89,20 @@ public class GameController {
     // METHOD(S):
 
     /**
+     * This method gets the Player corresponding to the name.
+     * @param playerName of type String, representing the name of the player.
+     * @return of type <>Player<>, representing the player.
+     */
+    public Player findPlayerFromName(String playerName) {
+        Player player = null;
+        for (Player player1: getGame().getActivePlayers()) {
+            if (player1.getName().equals(playerName)) {
+                player = player1;
+            }
+        }
+        return player;
+    }
+    /**
      * This method manages particularly the selection of the game mode and creates a valid
      * game according to the choice.
      */
