@@ -67,13 +67,21 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     // READING INPUT FROM CLIENT -------------------------------------------------------
 
-    /**
-     * This method reads input that the NetworkClient types into the System.in. It then processes the validity of the request.
-     * If invalid, it needs to provide a sufficient error code to inform the client.
-     */
-    public void readInputFromClient() {
-
-    }
+//    /**
+//     * This method reads input that the NetworkClient types into the System.in. It then processes the validity of the request.
+//     * If invalid, it needs to provide a sufficient error code to inform the client.
+//     */
+//    public void readInputFromClient() {
+//        // TODO: Make this method.
+//        String result = getClient().readTurnInput();
+//        if (result.equals("D")) {
+//            doDrawCard();
+//        } else if (result.equals("Q")) {
+//            doLeaveGame();
+//        } else {
+//            doPlayCard(result);
+//        }
+//    }
 
     // READING INPUT FROM SOCKET ------------------------------------------------------
 

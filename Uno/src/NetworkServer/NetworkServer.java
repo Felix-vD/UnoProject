@@ -1,6 +1,8 @@
 package NetworkServer;
 
+import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
+import Client.Player.Human;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import NetworkServer.ServerProtocol.ServerProtocol;
@@ -38,6 +40,7 @@ public class NetworkServer implements Runnable, PackageActions {
         this.players = PlayersList.getInstance().getList();
         ForfeitedList.getInstance(); // to initialize.
         this.gameController = new GameController (this.gameTUI);
+        ServerMessageManager.setInstance(this);
     }
 
     // GETTER:
@@ -109,8 +112,12 @@ public class NetworkServer implements Runnable, PackageActions {
     public void createPlayer(String name, String playerType, String strategy) {
         if (playerType.equals("Human")) {
             // TODO: create the player.
+            Player player = new Human(name);
+            PlayersList.getInstance().getList().add(player);
         } else if (playerType.equals("Computer")) {
             // TODO: create the strategy for the player.
+            Player player = new ComputerPlayer(name);
+            PlayersList.getInstance().getList().add(player);
         }
     }
 
@@ -118,7 +125,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public void moveToNextPlayer() {
-        getGameLogic().cyclePlayers();
+        getNetworkedGameLogic().cyclePlayers();
     }
 
     /**

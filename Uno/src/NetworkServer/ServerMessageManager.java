@@ -6,14 +6,17 @@ import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.ColorSequences;
+import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.Contract.StateRepresentation;
 
 import java.util.ArrayList;
 
 public class ServerMessageManager implements StateRepresentation {
     // FIELD VARIABLES:
-    NetworkServer server;
+    private NetworkServer server;
     // TODO: Will need to pass the ServerTUI into the game as it is created so that it can directly access the Server to send stuff to the clients.
+
+    private static ServerMessageManager instance;
 
     // CONSTRUCTOR:
 
@@ -25,13 +28,29 @@ public class ServerMessageManager implements StateRepresentation {
         this.server = server;
     }
 
+    /**
+     * This method is used to return the static instance of the ServerMessageManager. A new one cannot be instantiated as it is created once by the server in the same package.
+     * @return of type ServerMessageManager, representing the instance.
+     */
+    public static ServerMessageManager getInstance() {
+        return instance;
+    }
+
+    /**
+     * This method involves the server creating the new ServerMessageManager.
+     * @param server of type NetworkServer, representing the server.
+     */
+    protected static void setInstance(NetworkServer server) {
+        instance = new ServerMessageManager(server);
+    }
+
     // GETTER:
 
     /**
      * This method returns the server that the ServerMessageManager is managing.
      * @return of type <>NetworkServer<>, representing the server.
      */
-    public NetworkServer getServer() {
+    private NetworkServer getServer() {
         return this.server;
     }
 
@@ -74,7 +93,7 @@ public class ServerMessageManager implements StateRepresentation {
             // arg[1] in GI
             String card = "";
             if (topCard.getColor().equals(Color.SPECIAL)) {
-                card = getServer().getGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                card = getServer().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
             } else {
                 card = cardRepresentation(topCard);
             }
