@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
@@ -136,11 +137,14 @@ public class NetworkedGameLogic {
             if(getTableController ().validMove (card)){
                 if(player instanceof ComputerPlayer){
                     applyChoice(player, card);
+
                 }else{
+                    ServerMessageManager.getInstance ().playableCardPicked (card, player);
                     //todo: add call to ServerMessageManager
                 }
             }else{
                 cyclePlayers ();
+                ServerMessageManager.getInstance ().cardDrawn (player);
             }
         }
     }
@@ -153,6 +157,7 @@ public class NetworkedGameLogic {
     public void applyChoice(Player player, Card card) {
         if(card == null){
             pickNotPlay (player);
+
         }else {
             player.getPlayerHand ().getCards ().remove (card);
             getGame().getTable().getDeck().getPlayingStack().add(card);
@@ -163,6 +168,7 @@ public class NetworkedGameLogic {
                     } else {
                         getTableController().applyWild(getCurrentIndex ());
                         cyclePlayers();
+                        ServerMessageManager.getInstance ().cardPlayed (player, card);
                     }
                     break;
                 case WILD_FOUR:
@@ -173,25 +179,31 @@ public class NetworkedGameLogic {
                         cyclePlayers();
                     } else {
                         applyDrawFour();
+                        ServerMessageManager.getInstance ().cardPlayed (player, card);
                     }
                     break;
                 case SKIP:
                     getGame().getTable().setCurrentColor(card.getColor());
                     applySkip();
+                    ServerMessageManager.getInstance ().cardPlayed (player, card);
                     break;
                 case REVERSE:
                     getGame().getTable().setCurrentColor(card.getColor());
                     applyReverse();
+                    ServerMessageManager.getInstance ().cardPlayed (player, card);
                     break;
                 case DRAW_TWO:
                     getGame().getTable().setCurrentColor(card.getColor());
                     applyDrawTwo();
+                    ServerMessageManager.getInstance ().cardPlayed (player, card);
                     break;
                 default:
                     getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
+                    ServerMessageManager.getInstance ().cardPlayed (player, card);
             }
         }
+        ServerMessageManager.getInstance ().gameInformation (getTopCard (), getGame ().getActivePlayers ());
     }
 
     /**
@@ -230,6 +242,7 @@ public class NetworkedGameLogic {
             setIndex(newIndex);
             setColor(topCard.getColor());
         }
+        ServerMessageManager.getInstance ().gameInformation (getTopCard (), getGame ().getActivePlayers ());
     }
 
     /**
@@ -246,7 +259,6 @@ public class NetworkedGameLogic {
         for (Card card: twoCards) {
             player.getPlayerHand().getCards().add(card);
         }
-        gameTUI.pickedCards(2, player);//todo:handle through SMM
         cyclePlayers(); // as turn is skipped.
     }
 
@@ -256,9 +268,7 @@ public class NetworkedGameLogic {
      */
     public void applySkip() {
         cyclePlayers(); // now gets to the player that needs to be skipped.
-        int indexOfApplication = getGame().getTable().getCurrentIndex();
-        Player player = getGame().getActivePlayers().get(indexOfApplication);
-        gameTUI.playerSkipped(player);//todo: handle through SMM
+        ServerMessageManager.getInstance ().turnSkipped (getCurrentPlayer ());
         cyclePlayers(); // turn given to this player now.
     }
 
@@ -274,6 +284,8 @@ public class NetworkedGameLogic {
         } else {
             cyclePlayers();
         }
+        ServerMessageManager.getInstance ().reversePlayed (getGame ().getDirection ());
+
     }
 
     /**
@@ -290,7 +302,8 @@ public class NetworkedGameLogic {
         for(Card card: fourCards) {
             getCurrentPlayer ().getPlayerHand().getCards().add(card);
         }
-        gameTUI.pickedCards(4, getCurrentPlayer ());//Todo: Handle through SMM
+
+
         cyclePlayers();
     }
 
@@ -362,5 +375,12 @@ public class NetworkedGameLogic {
         for (Card card : fourCards) {
             getCurrentPlayer ().getPlayerHand().getCards().add(card);
         }
+    }
+    /**
+     * Micro method for getting the top card of the playing stack
+     * @return is of type<>Card</>Top card of playing stack
+     */
+    public Card getTopCard(){
+        return getTableController ().getTable ().getDeck ().getTopCardPlayingStack ();
     }
 }
