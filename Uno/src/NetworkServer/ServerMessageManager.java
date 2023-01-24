@@ -74,7 +74,7 @@ public class ServerMessageManager implements StateRepresentation {
             // arg[1] in GI
             String card = "";
             if (topCard.getColor().equals(Color.SPECIAL)) {
-                card = getServer().getGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                card = getServer().getNetworkedGameLogic ().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
             } else {
                 card = cardRepresentation(topCard);
             }

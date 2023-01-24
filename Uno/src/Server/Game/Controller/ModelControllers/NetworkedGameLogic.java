@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
@@ -18,6 +19,7 @@ public class NetworkedGameLogic {
     private GameTUI gameTUI;
     private PlayerTUI playerTUI;
     private TableController tableController;
+    private ServerMessageManager serverMessageManager;
 
     //CONSTRUCTOR/s
     /**
@@ -137,6 +139,7 @@ public class NetworkedGameLogic {
                 if(player instanceof ComputerPlayer){
                     applyChoice(player, card);
                 }else{
+
                     //todo: add call to ServerMessageManager
                 }
             }else{
@@ -259,6 +262,7 @@ public class NetworkedGameLogic {
         int indexOfApplication = getGame().getTable().getCurrentIndex();
         Player player = getGame().getActivePlayers().get(indexOfApplication);
         gameTUI.playerSkipped(player);//todo: handle through SMM
+
         cyclePlayers(); // turn given to this player now.
     }
 

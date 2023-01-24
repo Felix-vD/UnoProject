@@ -247,13 +247,14 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         cyclePlayers();
         int amountOfCards = getCardsToPickUp() + 4;
         setCardsToPickUp(amountOfCards);
-        cardsToPickUp(4);
+
         if (checkForValue(Value.WILD_FOUR)) {
             if(getCurrentPlayer () instanceof ComputerPlayer){
                 playWildFour ();
             }else{
-                getPlayerTUI().displayCards(getCurrentPlayer());
-                getPlayerTUI().playWildFourHumanChoice();
+                //todo: add SMM to ask if player wants to play +4 or pick up cardsToPickUpCard
+
+
                 String choice = wildFourHumanChoice();//todo:
                 if (choice.equals ("N")) {
                     getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
@@ -269,6 +270,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 }
             }
         } else {
+            cardsToPickUp(getCardsToPickUp ());
             for (Card card2 : getCardsToPickUpList()) {
                 getCurrentPlayer().getPlayerHand().getCards().add(card2);
             }

@@ -118,7 +118,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public void moveToNextPlayer() {
-        getGameLogic().cyclePlayers();
+        getNetworkedGameLogic ().cyclePlayers();
     }
 
     /**
@@ -261,7 +261,11 @@ public class NetworkServer implements Runnable, PackageActions {
             if(getGameController ().getNetworkedGameLogic ().getTableController ().validMove (cardToPlay)){
                 if (isTurn(player)) {
                     if (player != null) {
-                        getGameController ().getNetworkedGameLogic ().applyChoice (player, cardToPlay);
+                        //if(getGameController ().getGame ().getGameType () == GameType.NORMAL) {
+                            getGameController ().getNetworkedGameLogic ().applyChoice (player, cardToPlay);
+                        //} else if (gameController.getGame ().getGameType () == GameType.PROGRESSIVE) {
+
+                        //}
                         // TODO: Account for different GameModes accessing different applyChoice Methods
                     }
                 }
@@ -274,6 +278,13 @@ public class NetworkServer implements Runnable, PackageActions {
         return true;
         // if valid move, then apply and return true, otherwise return false.
     }
+// This method will validate the following: If a wild four was played and the next player has a wild four, we will ask him
+// to either play the wild four or not. If he choses to play the wild four, to make sure it is actually a wild four, we will
+// check here if(cardsToPickUp > 0) meaning a +2/+4 was played in the previous turn, the card chosen by the player MUST be a
+// +2/+4 depending on what was played before
+//    public boolean isDrawFourOrDrawTwo(Card card){
+//        if(getGameController ().getNetworkedProgressiveGameLogic ().)
+//    }
 
     /**
      * This method enables the server to remove a player.
