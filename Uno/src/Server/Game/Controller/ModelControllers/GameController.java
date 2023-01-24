@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.Game;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
@@ -11,27 +12,31 @@ import Server.Game.Model.Table.Table;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class GameController {
     // FIELD VARIABLE(S):
     private Game game;
     private GameTUI gameTUI;
-    private  GameLogic gameLogic;
+    private  NetworkedGameLogic networkedGameLogic;
     private GameType gameType;
+    private Player player;
+    private Card card;
+
+
     // CONSTRUCTOR(S):
 
     /**
      * The constructor for the GameController.
      * @param gameTUI of type <>GameTUI<>.
      */
-    public GameController(GameTUI gameTUI, GameLogic gameLogic) {
+    public GameController(GameTUI gameTUI) {
         this.gameTUI = gameTUI;
-        this.gameLogic = gameLogic;
         PlayersList.getInstance(); // instantiates singleton
         ForfeitedList.getInstance(); // instantiates singleton
     }
+
+    //GETTERS
 
     /**
      * This method returns the gameTUI being used.
@@ -56,8 +61,8 @@ public class GameController {
      * Return the GameLogic that the game is occupying.
      * @return of type <>GameLogic<>.
      */
-    public GameLogic getGameLogic() {
-        return this.gameLogic;
+    public NetworkedGameLogic getNetworkedGameLogic() {
+        return networkedGameLogic;
     }
 
     /**
@@ -68,14 +73,30 @@ public class GameController {
         return this.gameType;
     }
 
+    /**
+     * This method returns the current Card
+     * @return of type <>Card<>
+     */
+    public Card getCard() {
+        return card;
+    }
+
+    /**
+     * This method returns the current Player
+     * @return of type<>player<>
+     */
+    public Player getPlayer() {
+        return player;
+    }
+
     // SETTER:
 
     /**
      * This method sets the GameLogic to be used for the game. Should be done after received from Admin.
-     * @param gameLogic of type <>GameLogic<>
+     * @param networkedGameLogic of type <>GameLogic<>
      */
-    public void setGameLogic(GameLogic gameLogic) {
-        this.gameLogic = gameLogic;
+    public void setNetworkedGameLogic(NetworkedGameLogic networkedGameLogic) {
+        this.networkedGameLogic = networkedGameLogic;
     }
 
     /**
@@ -86,35 +107,34 @@ public class GameController {
         this.gameType = gameType;
     }
 
+    /**
+     * This method sets the current card to parameter Card
+     * @param card that card field will be set to
+     */
+    public void setCard(Card card) {
+        this.card = card;
+    }
+
+    /**
+     * This method sets the current player to parameter Player
+     * @param player that player field will be set to
+     */
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
     // METHOD(S):
 
     /**
      * This method manages particularly the selection of the game mode and creates a valid
      * game according to the choice.
      */
-    public void selectMode() {
-        boolean validInput = false;
-        Scanner scanner = new Scanner(System.in);
-        while (!validInput) {
-            gameTUI.displayGameMode();
-            String input = scanner.nextLine();
-            switch(input) {
-                case "N":
-                    gameTUI.message("You chose Normal Uno.");
-                    validInput = true;
-                    createGame(GameType.NORMAL);
-                    break;
-                case "S":
-                    gameTUI.message("You chose Seven-0 Uno.");
-                    validInput = true;
-                    createGame(GameType.SEVEN_O);
-                    break;
-                case "P":
-                    gameTUI.message("You chose Progressive Uno.");
-                    validInput = true;
-                    createGame(GameType.PROGRESSIVE);
-                    break;
-            }
+    public void selectMode(String gameMode) {
+        if(gameMode.equals ("normal")){
+            createGame (GameType.NORMAL);
+        } else if (gameMode.equals ("progressive")) {
+            createGame (GameType.PROGRESSIVE);
+        }else {
+            createGame (GameType.SEVEN_O);
         }
     }
 
@@ -222,61 +242,67 @@ public class GameController {
         // Set up the game:
         game.setup();
         // Create appropriate GameLogic depending on Game Type:
-        GameLogic gameLogic;
-        ProgressiveGameLogic progressiveGameLogic;
-        Seven0GameLogic seven0GameLogic;
+        NetworkedGameLogic networkedGameLogic;
+        NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
+        NetworkedSeven0GameLogic networkedSeven0GameLogic;
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
-                gameLogic = new GameLogic(game, getGameTUI(), playerTUI, tableController);
+                networkedGameLogic = new NetworkedGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
-                gameLogic.firstTurn();
+                networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    gameLogic.giveTurn();
+                    networkedGameLogic.applyChoice (getPlayer (), getCard ());
+                    setCard (null);
+                    setPlayer (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
                         String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
                         gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
                         game.setup();
-                        gameLogic.firstTurn();
+                        this.networkedGameLogic.firstTurn();
                     }
                 }
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
-                seven0GameLogic = new Seven0GameLogic(game, getGameTUI(), playerTUI, tableController);
+                networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
-                seven0GameLogic.firstTurnSeven0();
+                networkedSeven0GameLogic.firstTurnSeven0();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    seven0GameLogic.giveTurnSeven0();
+                    networkedSeven0GameLogic.applyChoiceSeven0 (getPlayer (), getCard ());
+                    setPlayer (null);
+                    setCard (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
                         String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
                         gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
                         game.setup();
-                        seven0GameLogic.firstTurnSeven0();
+                        networkedSeven0GameLogic.firstTurnSeven0();
                     }
                 }
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
-                progressiveGameLogic = new ProgressiveGameLogic(game, getGameTUI(), playerTUI, tableController);
+                networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
-                progressiveGameLogic.firstTurnProgressive();
+                networkedProgressiveGameLogic.firstTurnProgressive();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    progressiveGameLogic.giveTurnProgressive();
+                    networkedProgressiveGameLogic.applyChoiceProgressive (getPlayer (), getCard ());
+                    setCard (null);
+                    setPlayer (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
                         String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
                         gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
                         game.setup();
-                        progressiveGameLogic.firstTurnProgressive();
+                        networkedProgressiveGameLogic.firstTurnProgressive();
                     }
                 }
                 break;

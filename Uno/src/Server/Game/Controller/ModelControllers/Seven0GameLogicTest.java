@@ -1,7 +1,6 @@
 package Server.Game.Controller.ModelControllers;
 
 import Client.Player.Factory.Player;
-import Client.Player.Hand;
 import Client.Player.Human;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
@@ -15,7 +14,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -95,42 +97,44 @@ class Seven0GameLogicTest {
      */
     @Test
     public void testSwitchHandsSeven0() throws FileNotFoundException {
-
-        testPlayers.remove (0);
         Card c1 = new Card(Color.BLUE, Value.ZERO);
         Card c2 = new Card(Color.GREEN, Value.SEVEN);
         Card c3 = new Card(Color.RED, Value.FIVE);
         Card c4 = new Card(Color.YELLOW, Value.EIGHT);
         Card c5 = new Card(Color.YELLOW, Value.FOUR);
         Card c6 = new Card(Color.GREEN, Value.SEVEN);
-        ArrayList<Card>playerHand = new ArrayList<>();
         ArrayList<Card>playerHand2 = new ArrayList<>();
-        //testHuman Hand
-        playerHand.add(c1);
-        playerHand.add(c2);
-        playerHand.add(c3);
-        playerHand.add(c4);
-        playerHand.add(c5);
-        playerHand.add(c6);
-        //testHuman2 Hand
+        ArrayList<Card>playerHand3 = new ArrayList<>();
+        //Setting up player hand 2
         playerHand2.add(c1);
         playerHand2.add(c2);
         playerHand2.add(c3);
         playerHand2.add(c4);
         playerHand2.add(c5);
-        playerHand2.add(c5);
         playerHand2.add(c6);
-        playerHand2.add(c6);
-        testHuman.getPlayerHand().setCards(playerHand);
-        testHuman2.getPlayerHand().setCards(playerHand2);
-        table.setCurrentIndex(0);
+        //Setting up player hand 3
+        playerHand3.add(c1);
+        playerHand3.add(c2);
+        playerHand3.add(c3);
+        playerHand3.add(c4);
+        playerHand3.add(c5);
+        playerHand3.add(c5);
+        playerHand3.add(c6);
+        playerHand3.add(c6);
+        Player secondPlayer = testPlayers.get(1);
+        Player thirdPlayer = testPlayers.get(2);
+        secondPlayer.getPlayerHand().setCards(playerHand2);
+        thirdPlayer.getPlayerHand().setCards(playerHand3);
+        table.setCurrentIndex(1);
         table.getDeck().getPlayingStack().add(new Card(Color.GREEN, Value.FOUR));
         int choice = 1;
-        Card cardChoice = testHuman.getPlayerHand().getCards().get(1);
-        seven0GameLogic.applyChoiceSeven0(testHuman,choice, cardChoice, table.getCurrentIndex());
-        assertEquals(8, testHuman.getPlayerHand().getCards().size());
-        assertEquals(5, testHuman2.getPlayerHand().getCards().size());
-
+        Card cardChoice = secondPlayer.getPlayerHand().getCards().get(1);
+        seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
+        File file = new File("C:\\Users\\Anwender\\Desktop\\unoproject\\Uno\\src\\Server\\Game\\Controller\\ModelControllers");
+        InputStream stream = new FileInputStream("file");
+        System.setIn(stream);
+        assertEquals(5, thirdPlayer.getPlayerHand().getCards().size());
+        assertEquals(8, secondPlayer.getPlayerHand().getCards().size());
 
     }
 

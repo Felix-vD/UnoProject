@@ -132,7 +132,7 @@ public class GameLogic { // update the file to incorporate GameTUI methods.
      * @postcondition Card choice is removed from player hand.
      */
 
-    public void giveTurn() {
+    public void giveTurn(Player player, boolean pickOrPlay) {
         Card cardChoice = null;
         int choice;
         if (getCurrentPlayer() instanceof ComputerPlayer) {
