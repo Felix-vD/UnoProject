@@ -15,14 +15,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class ProgressiveGameLogicTest {
     Human testHuman;
     Human testHuman2;
     Human testHuman3;
     ArrayList<Player> testPlayers;
-    ProgressiveGameLogic progressiveGameLogic;
+    NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
     TableController tableController;
     Game game;
     GameTUI gameTUI;
@@ -52,7 +50,7 @@ class ProgressiveGameLogicTest {
         table = game.getTable();
         // initialize game and table controllers:
         tableController = new TableController(table, playerTUI, gameTUI);
-        progressiveGameLogic = new ProgressiveGameLogic(game, gameTUI, playerTUI, tableController);
+        networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
         // set up useful values for comparisons
@@ -124,7 +122,7 @@ class ProgressiveGameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.GREEN, Value.FOUR));
         int choice = 1;
         Card cardChoice = secondPlayer.getPlayerHand().getCards().get(1);
-        seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
+        //seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
 
 
     }

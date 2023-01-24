@@ -19,9 +19,6 @@ public class GameController {
     private Game game;
     private GameTUI gameTUI;
     private  NetworkedGameLogic networkedGameLogic;
-    private GameType gameType;
-    private Player player;
-    private Card card;
 
 
     // CONSTRUCTOR(S):
@@ -65,29 +62,6 @@ public class GameController {
         return networkedGameLogic;
     }
 
-    /**
-     * This method returns the gameType that the game uses.
-     * @return of type <>GameType<>.
-     */
-    public GameType getGameType() {
-        return this.gameType;
-    }
-
-    /**
-     * This method returns the current Card
-     * @return of type <>Card<>
-     */
-    public Card getCard() {
-        return card;
-    }
-
-    /**
-     * This method returns the current Player
-     * @return of type<>player<>
-     */
-    public Player getPlayer() {
-        return player;
-    }
 
     // SETTER:
 
@@ -99,29 +73,9 @@ public class GameController {
         this.networkedGameLogic = networkedGameLogic;
     }
 
-    /**
-     * This method sets the GameType (after receiving from admin).
-     * @param gameType of type <>GameType<>
-     */
-    public void setGameType(GameType gameType) {
-        this.gameType = gameType;
-    }
 
-    /**
-     * This method sets the current card to parameter Card
-     * @param card that card field will be set to
-     */
-    public void setCard(Card card) {
-        this.card = card;
-    }
 
-    /**
-     * This method sets the current player to parameter Player
-     * @param player that player field will be set to
-     */
-    public void setPlayer(Player player) {
-        this.player = player;
-    }
+
     // METHOD(S):
 
     /**
@@ -142,10 +96,11 @@ public class GameController {
      * This method manages particularly the selection of the game mode and creates a valid
      * game according to the choice.
      */
-    public void selectMode(String gameMode) {
-        if(gameMode.equals ("normal")){
+    public void selectMode(GameType gameType) {
+        if(gameType == GameType.NORMAL){
             createGame (GameType.NORMAL);
-        } else if (gameMode.equals ("progressive")) {
+
+        } else if (gameType == GameType.PROGRESSIVE) {
             createGame (GameType.PROGRESSIVE);
         }else {
             createGame (GameType.SEVEN_O);
@@ -157,8 +112,6 @@ public class GameController {
      * @ensures A game is created and can be accessed with the getter.
      */
     public void createGame(GameType gameType) {
-        createListOfPlayers();
-        addCPUPlayers();
         this.game = new Game(PlayersList.getInstance().getList(), gameType);
     }
 
@@ -245,7 +198,7 @@ public class GameController {
      */
     public void gameStart() {
         // Create Game:
-        selectMode();
+        //selectMode();//Todo: connect GameMode selection to client input/network server switch case
         // Set up relevant variables:
         GameType gameType = getGame().getGameType();
         Game game = getGame();
@@ -267,9 +220,6 @@ public class GameController {
                 networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    networkedGameLogic.applyChoice (getPlayer (), getCard ());
-                    setCard (null);
-                    setPlayer (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
@@ -287,9 +237,6 @@ public class GameController {
                 networkedSeven0GameLogic.firstTurnSeven0();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    networkedSeven0GameLogic.applyChoiceSeven0 (getPlayer (), getCard ());
-                    setPlayer (null);
-                    setCard (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
@@ -307,9 +254,6 @@ public class GameController {
                 networkedProgressiveGameLogic.firstTurnProgressive();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
-                    networkedProgressiveGameLogic.applyChoiceProgressive (getPlayer (), getCard ());
-                    setCard (null);
-                    setPlayer (null);
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {

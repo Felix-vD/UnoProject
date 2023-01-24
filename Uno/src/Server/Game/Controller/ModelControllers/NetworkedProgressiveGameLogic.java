@@ -74,7 +74,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
     public void applyChoiceProgressive(Player currentPlayer,Card card) {
         if (card == null) {
             pickNotPlay (currentPlayer);
-        } else if (getTableController ().validMove (card)){
+        } else{
             currentPlayer.getPlayerHand ().getCards ().remove (card);
             getGame ().getTable ().getDeck ().getPlayingStack ().add (card);
             switch (card.getValue ()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
@@ -161,26 +161,15 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-        }
-        boolean pickedOnly = true;
-        int handSize = player.getPlayerHand().getCards().size();
-        Card pickedCard = player.getPlayerHand().getCards().get(handSize - 1);
-        if (!(player instanceof ComputerPlayer)) {
-            if (getTableController().validMove(pickedCard)) {
-                boolean result = getTableController().playPickedCard(pickedCard);
-                if (result) {
-                    applyChoiceProgressive(player, pickedCard);
-                    pickedOnly = false;
-                } // otherwise they only picked
+            if(getTableController ().validMove (card)){
+                if(player instanceof ComputerPlayer){
+                    applyChoiceProgressive (player, card);
+                }else{
+                    //todo: add call to ServerMessageManager
+                }
+            }else{
+                cyclePlayers ();
             }
-        }else{
-            if(getTableController().validMove(pickedCard)){
-                applyChoiceProgressive(getCurrentPlayer(),pickedCard);
-            }
-        }
-        if (pickedOnly) {
-            getGameTUI().pickedCards(1, player);
-            cyclePlayers();
         }
     }
 
@@ -265,7 +254,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
             }else{
                 getPlayerTUI().displayCards(getCurrentPlayer());
                 getPlayerTUI().playWildFourHumanChoice();
-                String choice = wildFourHumanChoice();
+                String choice = wildFourHumanChoice();//todo:
                 if (choice.equals ("N")) {
                     getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
                     for (Card card1 : getCardsToPickUpList()) {

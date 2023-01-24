@@ -1,16 +1,7 @@
 package Server.Game;
 
-import Client.Player.Factory.Player;
 import Server.Game.Controller.ModelControllers.GameController;
-import Server.Game.Controller.ModelControllers.GameLogic;
-import Server.Game.Controller.ModelControllers.TableController;
-import Server.Game.Model.Game.Game;
-import Server.Game.Model.Game.GameType;
-import Server.Game.Model.Table.Table;
 import Server.Game.View.GameTUI;
-import Server.Game.View.PlayerTUI;
-
-import java.util.ArrayList;
 
 public class UnoGame {
 

@@ -22,7 +22,7 @@ class GameLogicTest {
     Human testHuman2;
     Human testHuman3;
     ArrayList <Player> testPlayers;
-    GameLogic gameLogic;
+    NetworkedGameLogic networkedGameLogic;
     TableController tableController;
     Game game;
     GameTUI gameTUI;
@@ -52,7 +52,7 @@ class GameLogicTest {
         table = game.getTable();
         // initialize game and table controllers:
         tableController = new TableController(table, playerTUI, gameTUI);
-        gameLogic = new GameLogic(game, gameTUI, playerTUI, tableController);
+        networkedGameLogic = new NetworkedGameLogic (game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
         // set up useful values for comparisons
@@ -88,7 +88,7 @@ class GameLogicTest {
     @Test
     public void pickNotPlay() {
         assertEquals(6, firstPlayer.getPlayerHand().getCards().size());
-        gameLogic.pickNotPlay(firstPlayer, table.getCurrentIndex());
+        networkedGameLogic.pickNotPlay(firstPlayer);
         assertEquals(7, firstPlayer.getPlayerHand().getCards().size());
     }
 
@@ -107,7 +107,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.THREE));
         int choice = 0;
         Card cardChoice = firstPlayer.getPlayerHand().getCards().get(choice);
-        gameLogic.applyChoice(firstPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedGameLogic.applyChoice(firstPlayer, cardChoice);
         assertEquals(table.getDeck().getTopCardPlayingStack(), cardChoice);
         assertEquals(5, firstPlayer.getPlayerHand().getCards().size());
         assertEquals(1, table.getCurrentIndex());
@@ -129,7 +129,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.THREE));
         int choice = 1;
         Card cardChoice = firstPlayer.getPlayerHand().getCards().get(choice);
-        gameLogic.applyChoice(firstPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedGameLogic.applyChoice(firstPlayer, cardChoice);
         assertEquals(table.getDeck().getTopCardPlayingStack(), cardChoice);
         assertEquals(5, firstPlayer.getPlayerHand().getCards().size());
         assertEquals(2, table.getCurrentIndex());
@@ -151,7 +151,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.THREE));
         int choice = 2;
         Card cardChoice = firstPlayer.getPlayerHand().getCards().get(choice);
-        gameLogic.applyChoice(firstPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedGameLogic.applyChoice(firstPlayer, cardChoice);
         assertEquals(table.getDeck().getTopCardPlayingStack(), cardChoice);
         assertEquals(5, firstPlayer.getPlayerHand().getCards().size());
         assertEquals(2, table.getCurrentIndex());
@@ -174,7 +174,7 @@ class GameLogicTest {
 //        int previousSize = table.getPlayers().get(1).getPlayerHand().getCards().size();
         int choice = 3;
         Card cardChoice = firstPlayer.getPlayerHand().getCards().get(choice);
-        gameLogic.applyChoice(firstPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedGameLogic.applyChoice(firstPlayer, cardChoice);
         assertEquals(table.getDeck().getTopCardPlayingStack(), cardChoice);
         assertEquals(5, firstPlayer.getPlayerHand().getCards().size());
         assertEquals(2, table.getCurrentIndex());
@@ -220,7 +220,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.ONE));
         Value topCardValue = table.getDeck().getTopCardPlayingStack().getValue();
         assertEquals(Value.ONE, topCardValue);
-        gameLogic.firstTurn();
+        networkedGameLogic.firstTurn();
         assertEquals(1, table.getCurrentIndex());
     }
 
@@ -233,7 +233,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.REVERSE));
         Value topCardValue = table.getDeck().getTopCardPlayingStack().getValue();
         assertEquals(Value.REVERSE, topCardValue);
-        gameLogic.firstTurn();
+        networkedGameLogic.firstTurn();
         assertFalse(game.getDirection());
         assertEquals(0, table.getCurrentIndex());
     }
@@ -247,7 +247,7 @@ class GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.SKIP));
         Value topCardValue = table.getDeck().getTopCardPlayingStack().getValue();
         assertEquals(Value.SKIP, topCardValue);
-        gameLogic.firstTurn();
+        networkedGameLogic.firstTurn();
         assertEquals(2, table.getCurrentIndex());
     }
 
@@ -274,7 +274,7 @@ class GameLogicTest {
 //        table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.REVERSE));
         Value topCardValue = table.getDeck().getTopCardPlayingStack().getValue();
 //        assertEquals(Value.REVERSE, topCardValue);
-        gameLogic.firstTurn();
+        networkedGameLogic.firstTurn();
         int index = table.getCurrentIndex();
         if (!complexCases.contains(topCardValue)) {
             assertEquals(initialIndex + 1, index); // in our version, the person to the left of the dealer is +1 index away.
@@ -305,9 +305,9 @@ class GameLogicTest {
     public void cyclePlayersClockwiseTest() {
         table.setCurrentIndex(1);
         assertEquals(1, table.getCurrentIndex());
-        gameLogic.cyclePlayers();
+        networkedGameLogic.cyclePlayers();
         assertEquals(2, table.getCurrentIndex());
-        gameLogic.cyclePlayers();
+        networkedGameLogic.cyclePlayers();
         assertEquals(0, table.getCurrentIndex());
     }
 
@@ -321,9 +321,9 @@ class GameLogicTest {
         assertTrue(game.getDirection());
         game.flipDirection(); // by default, game starts on true (clockwise), so flip-method should make it false.
         assertFalse(game.getDirection());
-        gameLogic.cyclePlayers();
+        networkedGameLogic.cyclePlayers();
         assertEquals(0, table.getCurrentIndex());
-        gameLogic.cyclePlayers();
+        networkedGameLogic.cyclePlayers();
         assertEquals(2, table.getCurrentIndex());
     }
 }

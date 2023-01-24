@@ -1,12 +1,11 @@
 package NetworkServer;
 
 import Client.Player.Factory.Player;
-import Client.Player.Hand;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import Server.Game.Controller.ModelControllers.GameController;
-import Server.Game.Controller.ModelControllers.GameLogic;
+import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
@@ -29,7 +28,7 @@ public class NetworkServer implements Runnable, PackageActions {
     private GameController gameController;
 
     private ArrayList<Player> players;
-    private GameLogic gameLogic;
+    private NetworkedGameLogic networkedGameLogic;
 
     // CONSTRUCTOR:
     public NetworkServer(GameTUI gameTUI) {
@@ -38,6 +37,7 @@ public class NetworkServer implements Runnable, PackageActions {
         PlayersList.getInstance();
         this.players = PlayersList.getInstance().getList();
         ForfeitedList.getInstance(); // to initialize.
+        this.gameController = new GameController (this.gameTUI);
     }
 
     // GETTER:
@@ -62,8 +62,8 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method returns the GameLogic that is being used in the game.
      * @return of type <>GameLogic<>.
      */
-    public GameLogic getGameLogic() {
-        return this.gameLogic;
+    public NetworkedGameLogic getNetworkedGameLogic() {
+        return this.networkedGameLogic;
     }
 
     /**
@@ -86,10 +86,10 @@ public class NetworkServer implements Runnable, PackageActions {
 
     /**
      * This method sets the GameLogic once the admin has decided.
-     * @param gameLogic of type <>GameLogic<>, representing the GameLogic.
+     * @param networkedGameLogic of type <>GameLogic<>, representing the GameLogic.
      */
-    private void setGameLogic(GameLogic gameLogic) {
-        this.gameLogic = gameLogic;
+    private void setNetworkedGameLogic(NetworkedGameLogic networkedGameLogic) {
+        this.networkedGameLogic = networkedGameLogic;
     }
 
     /**
@@ -227,6 +227,14 @@ public class NetworkServer implements Runnable, PackageActions {
             return false;
         }
         // TODO:
+        if(gameType == GameType.NORMAL){
+            getGameController ().createGame (GameType.NORMAL);
+
+        } else if (gameType == GameType.PROGRESSIVE) {
+            getGameController().createGame (GameType.PROGRESSIVE);
+        }else {
+            getGameController ().createGame (GameType.SEVEN_O);
+        }
         // getGameController().configureGame(gameType);
         // getGameController().gameStart();
         return true;
@@ -250,24 +258,18 @@ public class NetworkServer implements Runnable, PackageActions {
             String[] colorValue = card.split(" ");
             Card cardToPlay = new Card(colorValue[0], colorValue[1]);
             int playerIndex = 0;
-            int cardIndex = 0;
-            if (isTurn(player)) {
-                if (player != null) {
-                    playerIndex = getPlayerIndex(player);
-                    Hand hand = getGameController().getGame().getActivePlayers().get(playerIndex).getPlayerHand();
-                    cardIndex = 0;
-                    for (int i = 0; i < hand.getCards().size(); i++) {
-                        if (hand.getCards().get(i).equals(cardToPlay)) {
-                            cardIndex = i;
-                            break;
-                        }
+            if(getGameController ().getNetworkedGameLogic ().getTableController ().validMove (cardToPlay)){
+                if (isTurn(player)) {
+                    if (player != null) {
+                        getGameController ().getNetworkedGameLogic ().applyChoice (player, cardToPlay);
+                        // TODO: Account for different GameModes accessing different applyChoice Methods
                     }
-                    // TODO: need to check if it is a valid move as well.
-                    // TODO: need to access gameLogic here to call applyChoice!
                 }
             }
         } else {
-            // TODO: pickNotPlay() needs to be accessed here.
+            gameController.getNetworkedGameLogic ().pickNotPlay (player);
+
+            //TODO: Account for different GameModes accessing the right GameLogic
         }
         return true;
         // if valid move, then apply and return true, otherwise return false.
@@ -306,6 +308,7 @@ public class NetworkServer implements Runnable, PackageActions {
 
     private boolean isTurn(Player player) {
         int plIndex = getPlayerIndex(player);
+
         // TODO: getGameController().getGameLogic().getCurrentIndex().equals(plIndex), then true, else false.
         return true;
     }

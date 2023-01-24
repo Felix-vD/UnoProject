@@ -42,7 +42,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
     public void applyChoiceSeven0(Player currentPlayer, Card cardChoice) {
         if(cardChoice == null){
             pickNotPlay (currentPlayer);
-        }else if(getTableController ().validMove (cardChoice)){
+        }else{
             currentPlayer.getPlayerHand().getCards().remove(cardChoice);
             getGame().getTable().getDeck().getPlayingStack().add(cardChoice);
             switch (cardChoice.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
@@ -203,6 +203,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
             }
         }
         cyclePlayers();
+        //todo: add method to SMM letting players know all hands were passed to the next player in direction of play
     }
 
     /**
@@ -222,6 +223,8 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
                 playerNumber = chooseHandToSwitchCP();
             } else {
                 playerNumber = choosePlayerToSwitchHandsWith();
+                //todo: replace choosePlayerToSwitchHandsWith to a method in SMM keeping the current players turn and asking for
+                //todo: user input
             }
             Hand temp = getCurrentPlayer().getPlayerHand();
             getCurrentPlayer().setHand(getGame().getActivePlayers().get(playerNumber - 1).getPlayerHand());
