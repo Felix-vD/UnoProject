@@ -517,6 +517,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     public void doLeaveGame() {
         String message = dataPackager(ClientCommand.LG.toString());
         sendThroughSocket(message);
+        // TODO: terminate connection?
     }
 
     /**
