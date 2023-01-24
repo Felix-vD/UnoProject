@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import NetworkServer.ServerMessageManager;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.Game;
 import Server.Game.Model.Game.GameType;
@@ -215,6 +216,7 @@ public class GameController {
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
+                ServerMessageManager.getInstance ().roundStarted ();
                 networkedGameLogic = new NetworkedGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
                 networkedGameLogic.firstTurn();
@@ -223,8 +225,7 @@ public class GameController {
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
-                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
-                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
                         game.setup();
                         this.networkedGameLogic.firstTurn();
                     }
@@ -232,6 +233,7 @@ public class GameController {
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
+                ServerMessageManager.getInstance ().roundStarted ();
                 networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
                 networkedSeven0GameLogic.firstTurnSeven0();
@@ -240,8 +242,7 @@ public class GameController {
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
-                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
-                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
                         game.setup();
                         networkedSeven0GameLogic.firstTurnSeven0();
                     }
@@ -249,6 +250,7 @@ public class GameController {
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
+                ServerMessageManager.getInstance ().roundStarted ();
                 networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
                 networkedProgressiveGameLogic.firstTurnProgressive();
@@ -257,17 +259,14 @@ public class GameController {
                     // Turn is over, check for winner:
                     getGame().findWinnerInGame();
                     if (getGame().getRoundWinner() != null) {
-                        String roundWinnerRep = gameTUI.playerRepresentation(getGame().getRoundWinner());
-                        gameTUI.message(roundWinnerRep + " has won this round. The next round begins now!");
+                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
                         game.setup();
                         networkedProgressiveGameLogic.firstTurnProgressive();
                     }
                 }
                 break;
         }
-        Player winnerGlobal = getGame().getGlobalWinner();
-        String gameWinnerRep = gameTUI.playerRepresentation(winnerGlobal);
-        gameTUI.messageWarning(gameWinnerRep + " has won the game!");
+        ServerMessageManager.getInstance ().gameEnded (getGame ().getGlobalWinner ());
         System.exit(0);
     }
 }
