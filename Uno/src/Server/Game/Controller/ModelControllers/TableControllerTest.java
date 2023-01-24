@@ -23,7 +23,7 @@ class TableControllerTest {
     Human testHuman2;
     Human testHuman3;
     ArrayList<Player> testPlayers;
-    GameLogic gameLogic;
+    NetworkedGameLogic networkedGameLogic;
     TableController tableController;
     Game game;
     GameTUI gameTUI;
@@ -55,7 +55,7 @@ class TableControllerTest {
         table = game.getTable();
         // initialize game and table controllers:
         tableController = new TableController(table, playerTUI, gameTUI);
-        gameLogic = new GameLogic(game, gameTUI, playerTUI, tableController);
+        networkedGameLogic = new NetworkedGameLogic (game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
         // set up useful values for comparisons

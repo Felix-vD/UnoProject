@@ -133,26 +133,15 @@ public class NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-        }
-        boolean pickedOnly = true;
-        int handSize = player.getPlayerHand().getCards().size();
-        Card pickedCard = player.getPlayerHand().getCards().get(handSize - 1);
-        if (!(player instanceof ComputerPlayer)) {
-            if (getTableController().validMove(pickedCard)) {
-                boolean result = getTableController().playPickedCard(pickedCard);
-                if (result) {
-                    applyChoice(player,pickedCard);
-                    pickedOnly = false;
-                } // otherwise they only picked
+            if(getTableController ().validMove (card)){
+                if(player instanceof ComputerPlayer){
+                    applyChoice(player, card);
+                }else{
+                    //todo: add call to ServerMessageManager
+                }
+            }else{
+                cyclePlayers ();
             }
-        }else{
-            if(getTableController().validMove(pickedCard)){
-                applyChoice(getCurrentPlayer(), pickedCard);
-            }
-        }
-        if (pickedOnly) {
-            getGameTUI().pickedCards(1, player);
-            cyclePlayers();
         }
     }
 
@@ -164,7 +153,7 @@ public class NetworkedGameLogic {
     public void applyChoice(Player player, Card card) {
         if(card == null){
             pickNotPlay (player);
-        }else if(getTableController ().validMove (card)){
+        }else {
             player.getPlayerHand ().getCards ().remove (card);
             getGame().getTable().getDeck().getPlayingStack().add(card);
             switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
@@ -257,7 +246,7 @@ public class NetworkedGameLogic {
         for (Card card: twoCards) {
             player.getPlayerHand().getCards().add(card);
         }
-        gameTUI.pickedCards(2, player);
+        gameTUI.pickedCards(2, player);//todo:handle through SMM
         cyclePlayers(); // as turn is skipped.
     }
 
@@ -269,7 +258,7 @@ public class NetworkedGameLogic {
         cyclePlayers(); // now gets to the player that needs to be skipped.
         int indexOfApplication = getGame().getTable().getCurrentIndex();
         Player player = getGame().getActivePlayers().get(indexOfApplication);
-        gameTUI.playerSkipped(player);
+        gameTUI.playerSkipped(player);//todo: handle through SMM
         cyclePlayers(); // turn given to this player now.
     }
 
@@ -298,11 +287,10 @@ public class NetworkedGameLogic {
         getTableController().applyWild(getCurrentIndex());
         cyclePlayers();
         ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
-        Player player = getGame().getActivePlayers().get(getCurrentIndex());
         for(Card card: fourCards) {
-            player.getPlayerHand().getCards().add(card);
+            getCurrentPlayer ().getPlayerHand().getCards().add(card);
         }
-        gameTUI.pickedCards(4, player);
+        gameTUI.pickedCards(4, getCurrentPlayer ());//Todo: Handle through SMM
         cyclePlayers();
     }
 

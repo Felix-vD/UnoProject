@@ -27,7 +27,7 @@ class Seven0GameLogicTest {
     Human testHuman2;
     Human testHuman3;
     ArrayList<Player> testPlayers;
-    Seven0GameLogic seven0GameLogic;
+    NetworkedSeven0GameLogic networkedSeven0GameLogic;
     TableController tableController;
     Game game;
     GameTUI gameTUI;
@@ -57,7 +57,7 @@ class Seven0GameLogicTest {
         table = game.getTable();
         // initialize game and table controllers:
         tableController = new TableController(table, playerTUI, gameTUI);
-        seven0GameLogic = new Seven0GameLogic(game, gameTUI, playerTUI, tableController);
+        networkedSeven0GameLogic = new NetworkedSeven0GameLogic (game, gameTUI, playerTUI, tableController);
         // perform game setup
         game.setup();
         // set up useful values for comparisons
@@ -129,7 +129,7 @@ class Seven0GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.GREEN, Value.FOUR));
         int choice = 1;
         Card cardChoice = secondPlayer.getPlayerHand().getCards().get(1);
-        seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
+        networkedSeven0GameLogic.applyChoiceSeven0(secondPlayer, cardChoice);
         File file = new File("C:\\Users\\Anwender\\Desktop\\unoproject\\Uno\\src\\Server\\Game\\Controller\\ModelControllers");
         InputStream stream = new FileInputStream("file");
         System.setIn(stream);
@@ -177,7 +177,7 @@ class Seven0GameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.BLUE, Value.FOUR));
         int choice = 0;
         Card cardChoice = secondPlayer.getPlayerHand().getCards().get(0);
-        seven0GameLogic.applyChoiceSeven0(secondPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedSeven0GameLogic.applyChoiceSeven0(secondPlayer, cardChoice);
         assertEquals(5, thirdPlayer.getPlayerHand().getCards().size());
         assertEquals(7, secondPlayer.getPlayerHand().getCards().size());
         assertEquals(8,firstPlayer.getPlayerHand().getCards().size());
@@ -222,7 +222,7 @@ class Seven0GameLogicTest {
         game.flipDirection();
         int choice = 0;
         Card cardChoice = secondPlayer.getPlayerHand().getCards().get(0);
-        seven0GameLogic.applyChoiceSeven0(secondPlayer, choice, cardChoice, table.getCurrentIndex());
+        networkedSeven0GameLogic.applyChoiceSeven0(secondPlayer, cardChoice);
         assertEquals(7, thirdPlayer.getPlayerHand().getCards().size());
         assertEquals(8, secondPlayer.getPlayerHand().getCards().size());
         assertEquals(5,firstPlayer.getPlayerHand().getCards().size());

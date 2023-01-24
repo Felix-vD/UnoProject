@@ -2,9 +2,7 @@ package NetworkServer;
 
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
-import NetworkServer.NetworkServer;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
-import Server.Game.Controller.ModelControllers.GameLogic;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.ColorSequences;
 import Server.Game.View.Contract.StateRepresentation;
@@ -66,7 +64,7 @@ public class ServerMessageManager implements StateRepresentation {
             // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
             // arg[4] in GI:
             String yourTurn = "";
-            if (handler.getPlayerName().equals(getServer().getGameLogic().getCurrentPlayer().getName())) {
+            if (handler.getPlayerName().equals(getServer().getNetworkedGameLogic ().getCurrentPlayer().getName())) {
                 yourTurn = "true";
             } else {
                 yourTurn = "false";
@@ -94,7 +92,7 @@ public class ServerMessageManager implements StateRepresentation {
                 for (int i = 0; i < players.size(); i++) {
                     Player pl = players.get(i);
                     String piece;
-                    if (getServer().getGameLogic().getCurrentPlayer().equals(pl)) {
+                    if (getServer().getNetworkedGameLogic ().getCurrentPlayer().equals(pl)) {
                         piece = ColorSequences.CYAN_UNDERLINED +  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore() + ColorSequences.RESET;
                     } else {
                         piece =  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore();
