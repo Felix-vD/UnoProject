@@ -30,6 +30,13 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         this.socket = socket;
         this.client = client;
         System.out.println("Connected.");
+        // Initialize streams:
+        try {
+            in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
+            out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream()));
+        } catch (IOException e) {
+
+        }
     }
 
     // GETTER:
@@ -75,7 +82,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     public void readInputFromSocket() {
         try {
-            in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
             String input = "";
             while (getSocket() != null && getSocket().isConnected()) {
                 input = in.readLine();
@@ -148,8 +154,13 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                         }
                         break;
                     case 3:
-                        if (command == ServerProtocol.ServerCommands.BCP) {
-                            handleBroadcastCardPlayed(args[1], args[2]);
+                        switch(command) {
+                            case BCP:
+                                handleBroadcastCardPlayed(args[1], args[2]);
+                                break;
+                            case PPC:
+                                handlePickedPlayableCard(args[1], args[2]);
+                                break;
                         }
                         break;
                     case 5:
@@ -174,7 +185,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     public void sendThroughSocket(String input) {
         try {
-            out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream()));
             out.write(input);
             out.newLine();
             out.flush();
@@ -185,6 +195,18 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     // HANDLE METHODS -----------------------------------------------------------------
 
+    /**
+     * This method handles the request for user decision regarding the instance where they pick up a playable card.
+     * @param card of type String, representing the playable card that was picked.
+     * @param playerName of type String, representing the name of the player.
+     */
+    public void handlePickedPlayableCard(String card, String playerName) {
+        if (getClient().decidePlayOrPick(card)) {
+            doPlayCard(card);
+        } else {
+
+        }
+    }
     /**
      * This method informs the client that the handshake was accepted (AH).
      */
@@ -443,6 +465,14 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     // SEND METHODS -------------------------------------------------------
 
+    /**
+     * This method is called when the Client wants to retain a card that they picked (not play a picked card).
+     * @param card of type String, representing the card.
+     */
+    public void doRetainCard(String card) {
+        String message = dataPackager(ClientCommand.RC.toString(), card);
+        sendThroughSocket(message);
+    }
     /**
      * This method creates the appropriate tag and message corresponding to the make handshake (MH)..
      * The method initializes the handshake of the client and the server with the parameters provided.

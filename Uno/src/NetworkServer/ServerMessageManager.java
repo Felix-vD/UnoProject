@@ -6,6 +6,7 @@ import NetworkServer.NetworkServer;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import Server.Game.Controller.ModelControllers.GameLogic;
 import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
 import Server.Game.Model.ColorSequences;
 import Server.Game.View.Contract.StateRepresentation;
 
@@ -62,6 +63,7 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void gameInformation(Card topCard, ArrayList<Player> playersList) {
         // TODO: Needs to check the index of the player and see if it is their turn, otherwise it does not add true.
+        getServer().checkPlayers(); // TODO: check if the sockets are alive and ! null. SHOULD BE MOVED EARLIER.
         for (NetworkServerHandler handler: getServer().getHandlers()) {
             // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
             // arg[4] in GI:
@@ -72,9 +74,13 @@ public class ServerMessageManager implements StateRepresentation {
                 yourTurn = "false";
             }
             // arg[1] in GI
-            String card = cardRepresentation(topCard);
+            String card = "";
+            if (topCard.getColor().equals(Color.SPECIAL)) {
+                card = getServer().getGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+            } else {
+                card = cardRepresentation(topCard);
+            }
             Player player = null;
-            getServer().checkPlayers(); // TODO: check if the sockets are alive and ! null. SHOULD BE MOVED EARLIER.
             String handView = "";
             String playersInOrder = "";
             if (getServer().getGameController().findPlayerFromName(handler.getPlayerName()) != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
@@ -125,6 +131,16 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void cardDrawn(Player player) {
         getServer().sendToHandlers(getServer().getHandlers(), "BDC", player.getName());
+    }
+
+    /**
+     * This method sends the information regarding a playable card being picked.
+     * @param card of type <>Card<>, representing the card.
+     */
+    public void playableCardPicked(Card card, Player player) {
+        NetworkServerHandler sH = getServer().findHandlerFromName(player.getName());
+        // TODO: Implement one-way methods for the case where the player picked up a valid card.
+        getServer().sendToHandler(sH, card.toString(), player.getName());
     }
 
     /**

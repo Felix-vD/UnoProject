@@ -129,6 +129,9 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
                             case SM:
                                 handleSendMessage(args[1]);
                                 break;
+                            case RC:
+                                handleRetainedCard(args[1]);
+                                break;
                         }
                         break;
                     case 3:
@@ -168,6 +171,14 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     }
 
     // HANDLE METHODS:
+
+    /**
+     * This method is used to handle when the corresponding player is not playing a card that they picked.
+     * @param card of type String, representing the card.
+     */
+    public void handleRetainedCard(String card) {
+        getServer().moveToNextPlayer();
+    }
     /**
      * This method is called when a connection is first made, and the client performs a "potentially valid" handshake.
      * <p>
@@ -237,7 +248,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     @Override
     public void handleDrawCard() {
         String playerName = getPlayerName();
-        if (!getServer().applyCardPlayed("", playerName, true)) {
+        if (!getServer().applyCardPlayed("", playerName, false)) {
             doSendErrorCode(Errors.E010);
         }
     }
@@ -293,6 +304,16 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
 
     // SEND METHODS:
 
+    /**
+     * This method is used to send the information that a card that was picked is indeed playable, and hence requires input from the user
+     * about whether to play it.
+     * @param card of type String, representing the card.
+     * @param playerName of type String, representing the player.
+     */
+    public void doPickedPlayableCardInformation(String card, String playerName) {
+        String message = dataPackager(ServerCommands.PPC.toString(), card, playerName);
+        sendThroughSocket(message);
+    }
 
     /**
      * This method creates the appropriate tag and message corresponding to the player being informed that they are the admin (IAD).

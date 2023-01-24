@@ -115,6 +115,13 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
+     * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
+     */
+    public void moveToNextPlayer() {
+        getGameLogic().cyclePlayers();
+    }
+
+    /**
      * This method is called to check the integrity of the lists of players that are used. If a player's socket is terminated, or if the name cannot be found,
      * they need to be removed from the game and also from the server.
      */
@@ -235,7 +242,7 @@ public class NetworkServer implements Runnable, PackageActions {
     public boolean applyCardPlayed(String card, String playerName, boolean playing) {
         // TODO: have a method called isTurn():
         // find card in player's hand:
-        Player player = findPlayer(playerName);
+        Player player = getGameController().findPlayerFromName(playerName);
         if (!isTurn(player)) {
             return false;
         }
@@ -272,7 +279,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean, true if removal successful, false if player could not be found.
      */
     public boolean removePlayer(String playerName) {
-        Player playerToRemove = findPlayer(playerName);
+        Player playerToRemove = getGameController().findPlayerFromName(playerName);
         if (playerToRemove != null) {
             PlayersList.getInstance().removePlayer(playerToRemove);
         } else {
@@ -282,17 +289,19 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method exists for the server to quickly find the player corresponding to the one that made the turn.
+     * This method finds the handler corresponding to the name of a player.
      * @param playerName of type String, representing the name of the player.
-     * @return of type Player (can be null), representing the player. TODO: should check handlers as well.
+     * @return of type <>NetworkServerHandler<>.
      */
-    private Player findPlayer(String playerName) {
-        for (Player player: getGameController().getGame().getActivePlayers()) {
-            if (player.getName().equals(playerName)) {
-                return player;
+    public NetworkServerHandler findHandlerFromName(String playerName) {
+        checkPlayers();
+        NetworkServerHandler sH = null;
+        for (NetworkServerHandler handler: getHandlers()) {
+            if (handler.getPlayerName().equals(playerName)) {
+                sH = handler;
             }
         }
-        return null;
+        return sH;
     }
 
     private boolean isTurn(Player player) {
