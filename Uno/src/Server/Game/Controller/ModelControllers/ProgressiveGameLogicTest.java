@@ -124,7 +124,7 @@ class ProgressiveGameLogicTest {
         table.getDeck().getPlayingStack().add(new Card(Color.GREEN, Value.FOUR));
         int choice = 1;
         Card cardChoice = secondPlayer.getPlayerHand().getCards().get(1);
-        //seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
+        seven0GameLogic.applyChoiceSeven0(secondPlayer,choice, cardChoice, table.getCurrentIndex());
 
 
     }

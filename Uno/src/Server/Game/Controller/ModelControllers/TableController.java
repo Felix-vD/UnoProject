@@ -87,44 +87,44 @@ public class TableController {
         return -1;
     }
 
-    /**
-     * This method takes the decision of the human player. If -1, it represents picking, else it is a valid index of a card in the player's Hand.
-     * @param player The player making the selection.
-     * @return of type int, representing either picking or valid index of card that can be played.
-     */
-    public int humanPlayerSelection(Player player) {
-        Card cardChoice = null;
-        Scanner scanner = new Scanner(System.in);
-        int input = 0;
-        boolean validInput = false;
-        int choice = -1;
-        while (!validInput) {
-            getGameTUI().currentTableDisplay(getTable());
-            getPlayerTUI().displayCards(player);
-            getPlayerTUI().yourTurn();
-            String userChoice = scanner.nextLine();
-            if (userChoice.equals("P")) {
-                validInput = true;
-            } else {
-                try {
-                    choice = Integer.parseInt(userChoice) - 1;
-                } catch(NumberFormatException e) {
-                    getPlayerTUI().invalidInput();
-                }
-                if ((0 <= choice) && (choice < player.getPlayerHand().getCards().size())) {
-                    cardChoice = ((Human) player).playCard(choice); ////
-                    if (validMove(cardChoice)) {
-                        validInput = true;
-                    } else {
-                        getPlayerTUI().invalidCard();
-                    }
-                } else {
-                    getPlayerTUI().inputOutOfBounds();
-                }
-            }
-        }
-        return choice;
-    }
+//    /**
+//     * This method takes the decision of the human player. If -1, it represents picking, else it is a valid index of a card in the player's Hand.
+//     * @param player The player making the selection.
+//     * @return of type int, representing either picking or valid index of card that can be played.
+//     */
+//    public int humanPlayerSelection(Player player) {
+//        Card cardChoice = null;
+//        Scanner scanner = new Scanner(System.in);
+//        int input = 0;
+//        boolean validInput = false;
+//        int choice = -1;
+//        while (!validInput) {
+//            getGameTUI().currentTableDisplay(getTable());
+//            getPlayerTUI().displayCards(player);
+//            getPlayerTUI().yourTurn();
+//            String userChoice = scanner.nextLine();
+//            if (userChoice.equals("P")) {
+//                validInput = true;
+//            } else {
+//                try {
+//                    choice = Integer.parseInt(userChoice) - 1;
+//                } catch(NumberFormatException e) {
+//                    getPlayerTUI().invalidInput();
+//                }
+//                if ((0 <= choice) && (choice < player.getPlayerHand().getCards().size())) {
+//                    cardChoice = ((Human) player).playCard(choice); ////
+//                    if (validMove(cardChoice)) {
+//                        validInput = true;
+//                    } else {
+//                        getPlayerTUI().invalidCard();
+//                    }
+//                } else {
+//                    getPlayerTUI().inputOutOfBounds();
+//                }
+//            }
+//        }
+//        return choice;
+//    }
 
     /**
      * This method will apply the properties of the WILD card ot the game. This means changing the color to the choice by the player

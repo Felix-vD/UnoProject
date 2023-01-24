@@ -3,6 +3,7 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
@@ -26,7 +27,7 @@ public class NetworkedGameLogic {
      * @param playerTUI of type<>PlayerTUI</> representing the PlayerTUI
      * @param tableController of type<>TableController</> representing the TableController
      */
-    public GameLogic(Game game, GameTUI gameTUI, PlayerTUI playerTUI, TableController tableController) {
+    public NetworkedGameLogic(Game game, GameTUI gameTUI, PlayerTUI playerTUI, TableController tableController) {
         this.game = game;
         this.gameTUI = gameTUI;
         this.playerTUI = playerTUI;
@@ -118,34 +119,7 @@ public class NetworkedGameLogic {
         return cardChoice;
     }
 
-    /**
-     * This method is responsible for asking the current player for his choice of card. If current player is a computer player,
-     * the choice will be made automatically and will adhere to the rules of uno. If it's a human players choice, it will be
-     * tested for validity and if the choice adheres to the rules, the method invokes the applyChoice method which is responsible
-     * for playing the card that was chosen, otherwise .
-     * @require current player, current player index, index of chosen card, instance of the chosen card
-     * @ensure Card choice is adhering to Uno rules
-     * @postcondition Card choice is removed from player hand
-     */
 
-    public void giveTurn() {
-        Card cardChoice = null;
-        int choice;
-        if (getCurrentPlayer() instanceof ComputerPlayer) {
-            choice = getTableController().canPlayMove((ComputerPlayer) getCurrentPlayer()); // -1 or index
-            cardChoice = computerPlayerSelection((ComputerPlayer) getCurrentPlayer()); // null or possible value if compPlayer.
-        } else {
-            choice = getTableController().humanPlayerSelection(getCurrentPlayer()); // -1or index
-            if (choice != -1) {
-                cardChoice = ((Human) getCurrentPlayer()).playCard(choice);
-            }
-        }
-        if (choice != -1 && getTableController().validMove(cardChoice)) {
-            applyChoice(getCurrentPlayer(), choice, cardChoice, getCurrentIndex());
-        } else {
-            pickNotPlay(getCurrentPlayer(), getCurrentIndex());
-        }
-    }
 
     /**
      * The logic for a player picking up a card instead of playing one.
@@ -155,7 +129,7 @@ public class NetworkedGameLogic {
      * from the one they picked.
      * @param player The player who decided to pick up a card.
      */
-    public void pickNotPlay(Player player, int currentIndex) {
+    public void pickNotPlay(Player player) {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
@@ -167,13 +141,13 @@ public class NetworkedGameLogic {
             if (getTableController().validMove(pickedCard)) {
                 boolean result = getTableController().playPickedCard(pickedCard);
                 if (result) {
-                    applyChoice(player, handSize - 1, pickedCard, currentIndex);
+                    applyChoice(player,pickedCard);
                     pickedOnly = false;
                 } // otherwise they only picked
             }
         }else{
             if(getTableController().validMove(pickedCard)){
-                applyChoice(getCurrentPlayer(), handSize-1, pickedCard, getCurrentIndex());
+                applyChoice(getCurrentPlayer(), pickedCard);
             }
         }
         if (pickedOnly) {
@@ -185,49 +159,49 @@ public class NetworkedGameLogic {
     /**
      * The logic for a player who decided to play a turn. This method checks what value the played card has and invoke
      * the appropriate methods to deal with the card played.
-     * @param currentPlayer The player playing the turn.
-     * @param choice The index position of their card.
-     * @param cardChoice The card they selected.
-     * @param currentIndex The current index of this player in the list of players.
+     * @param card the card that Client chose to play
      */
-    public void applyChoice(Card card) {
-
-        getGame().getTable().getDeck().getPlayingStack().add(cardChoice);
-
-        switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
-            case WILD:
-                if (currentPlayer instanceof ComputerPlayer) {
-                    computerPlayerApplyWild(currentPlayer);
-                } else {
-                    getTableController().applyWild(currentIndex);
+    public void applyChoice(Player player, Card card) {
+        if(card == null){
+            pickNotPlay (player);
+        }else if(getTableController ().validMove (card)){
+            player.getPlayerHand ().getCards ().remove (card);
+            getGame().getTable().getDeck().getPlayingStack().add(card);
+            switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
+                case WILD:
+                    if (player instanceof ComputerPlayer) {
+                        computerPlayerApplyWild(getCurrentPlayer ());
+                    } else {
+                        getTableController().applyWild(getCurrentIndex ());
+                        cyclePlayers();
+                    }
+                    break;
+                case WILD_FOUR:
+                    if (getCurrentPlayer () instanceof ComputerPlayer) {
+                        computerPlayerApplyWild(getCurrentPlayer ());
+                        pickFourCards ();
+                        getGameTUI().pickedCards(4, getCurrentPlayer ());
+                        cyclePlayers();
+                    } else {
+                        applyDrawFour();
+                    }
+                    break;
+                case SKIP:
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    applySkip();
+                    break;
+                case REVERSE:
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    applyReverse();
+                    break;
+                case DRAW_TWO:
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    applyDrawTwo();
+                    break;
+                default:
+                    getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
-                }
-                break;
-            case WILD_FOUR:
-                if (currentPlayer instanceof ComputerPlayer) {
-                    computerPlayerApplyWild(currentPlayer);
-                    pickFourCards ();
-                    getGameTUI().pickedCards(4, getCurrentPlayer ());
-                    cyclePlayers();
-                } else {
-                    applyDrawFour();
-                }
-                break;
-            case SKIP:
-                getGame().getTable().setCurrentColor(cardChoice.getColor());
-                applySkip();
-                break;
-            case REVERSE:
-                getGame().getTable().setCurrentColor(cardChoice.getColor());
-                applyReverse();
-                break;
-            case DRAW_TWO:
-                getGame().getTable().setCurrentColor(cardChoice.getColor());
-                applyDrawTwo();
-                break;
-            default:
-                getGame().getTable().setCurrentColor(cardChoice.getColor());
-                cyclePlayers();
+            }
         }
     }
 
@@ -236,7 +210,7 @@ public class NetworkedGameLogic {
      * If first card is a wild card, the player left of the dealer (index 0) gets to choose a color and play a turn. If Draw two is
      * the first card, the person left of the dealer has to pick two cards and loses his turn. If a skip is played, the
      * person left of the dealer is skipped. When the first card is a reverse, the direction is turned counter-clockwise,
-     * meaning player index 0  comes player index playerlist.size-1. In this case the first turn goes to the dealer. In any
+     * meaning player index 0  comes player index playerList.size-1. In this case the first turn goes to the dealer. In any
      * other scenario the person left of the dealer (player index 1) starts to play. Note: Wild four is not a valid first
      * card and will therefore be put back into the picking stack and replaced with a new card (in setUpPlayingStack)                                          <------ADD HERE
      * For more comprehensive descriptions of the specific rules in these edge cases, look at rules attached as pdf
