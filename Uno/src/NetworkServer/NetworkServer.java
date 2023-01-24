@@ -109,16 +109,19 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param name of type String, representing the name.
      * @param playerType of type String, representing the playerName.
      */
-    public void createPlayer(String name, String playerType, String strategy) {
+    public boolean createPlayer(String name, String playerType, String strategy) { // TODO: Check for spaces.
         if (playerType.equals("Human")) {
             // TODO: create the player.
             Player player = new Human(name);
             PlayersList.getInstance().getList().add(player);
+            return true;
         } else if (playerType.equals("Computer")) {
             // TODO: create the strategy for the player.
             Player player = new ComputerPlayer(name);
             PlayersList.getInstance().getList().add(player);
+            return true;
         }
+        return false;
     }
 
     /**
@@ -173,12 +176,15 @@ public class NetworkServer implements Runnable, PackageActions {
         } catch (InterruptedException e) {
 
         }
-        while ((getHandlers().size() + getPlayers().size()) <= 10) { // TODO: Player size.
+        while (PlayersList.getInstance().getList().size() <= 10) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
                 Thread handler = new Thread(nsH);
                 handler.start();
+                if (getHandlers().size() == 0) {
+                    nsH.doInformAdmin(); // TODO: if admin leaves, needs to be set.
+                }
                 getHandlers().add(nsH);
                 System.out.println("Client " + getHandlers().size() + " has joined.");
             } catch (IOException e) {
@@ -191,31 +197,15 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name.
      * @return of type boolean; false if name not unique, true if name is unique.
      */
-    public synchronized boolean validName(String playerName) {
+    public synchronized boolean validName(String playerName, String playerType) {
         for (NetworkServerHandler handler: getHandlers()) {
             if (handler.getPlayerName().equals(playerName)) {
                 return false;
             }
         }
         // TODO: at this stage, create the player in the game.
-        // getGameController().addPlayerToList(String playerName);
+        createPlayer(playerName, playerType, "BASIC");
         return true;
-    }
-
-    /**
-     * This method is called when the game admin requests to add the computer players.
-     * @param playerName of type String, representing the name.
-     * @param strategy of type String, representing the strategy.
-     * @return of type boolean: true if successful, false if not valid.
-     */
-    public boolean addComputerPlayer(String playerName, String strategy) {
-        // TODO:
-//        int availableSpaces = 10 - getGameController().getListOfPlayers().size(); add this to the game controller as a property.
-//        if (number <= availableSpaces) {
-//            // getGameController().addComputerPlayer(int number);
-//            return true;
-//        }
-        return false;
     }
 
     /**
@@ -235,15 +225,13 @@ public class NetworkServer implements Runnable, PackageActions {
         }
         // TODO:
         if(gameType == GameType.NORMAL){
-            getGameController ().createGame (GameType.NORMAL);
-
+            getGameController().createGame(GameType.NORMAL);
         } else if (gameType == GameType.PROGRESSIVE) {
-            getGameController().createGame (GameType.PROGRESSIVE);
+            getGameController().createGame(GameType.PROGRESSIVE);
         }else {
-            getGameController ().createGame (GameType.SEVEN_O);
+            getGameController().createGame(GameType.SEVEN_O);
         }
-        // getGameController().configureGame(gameType);
-        // getGameController().gameStart();
+        getGameController().gameStart();
         return true;
     }
 
@@ -265,17 +253,16 @@ public class NetworkServer implements Runnable, PackageActions {
             String[] colorValue = card.split(" ");
             Card cardToPlay = new Card(colorValue[0], colorValue[1]);
             int playerIndex = 0;
-            if(getGameController ().getNetworkedGameLogic ().getTableController ().validMove (cardToPlay)){
+            if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
                 if (isTurn(player)) {
                     if (player != null) {
-                        getGameController ().getNetworkedGameLogic ().applyChoice (player, cardToPlay);
+                        getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
                         // TODO: Account for different GameModes accessing different applyChoice Methods
                     }
                 }
             }
         } else {
-            gameController.getNetworkedGameLogic ().pickNotPlay (player);
-
+            gameController.getNetworkedGameLogic ().pickNotPlay(player);
             //TODO: Account for different GameModes accessing the right GameLogic
         }
         return true;
@@ -313,11 +300,13 @@ public class NetworkServer implements Runnable, PackageActions {
         return sH;
     }
 
+    /**
+     * This method checks if it is indeed the turn of the player that is requesting to play a move.
+     * @param player of type <>Player<>.
+     * @return of type boolean; true if it is their turn, false if not.
+     */
     private boolean isTurn(Player player) {
-        int plIndex = getPlayerIndex(player);
-
-        // TODO: getGameController().getGameLogic().getCurrentIndex().equals(plIndex), then true, else false.
-        return true;
+        return getNetworkedGameLogic().getCurrentPlayer().equals(player);
     }
 
     /**

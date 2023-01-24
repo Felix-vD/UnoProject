@@ -8,6 +8,9 @@ import NetworkServer.ServerProtocol.ServerProtocol;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class NetworkClientHandler implements ClientProtocol, PackageActions, Runnable {
 
@@ -230,6 +233,17 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void handleInformAdmin() {
         getClient().getNcTUI().message("You are the admin for this game.");
+        HashMap<String, String> mapOfBots = getClient().adminAddComputerPlayers(9); // TODO: Need to be able to update.
+        for (Map.Entry<String, String> pair: mapOfBots.entrySet()) {
+            doAddComputerPlayer(pair.getKey(), pair.getValue());
+        }
+        try {
+            TimeUnit.SECONDS.sleep(120);
+        } catch (InterruptedException e) {
+
+        }
+        String gameMode = getClient().startGame();
+        doStartGame(gameMode);
     }
 
     /**

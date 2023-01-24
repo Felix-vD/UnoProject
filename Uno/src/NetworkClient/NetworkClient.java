@@ -368,13 +368,13 @@ public class NetworkClient implements Runnable {
             input = getScanner().nextLine();
             if (input.equals("P")) {
                 validInput = true;
-                result = "progressive";
+                result = "PROGRESSIVE";
             } else if (input.equals("S")) {
                 validInput = true;
-                result = "seven-0";
+                result = "SEVEN-0";
             } else if (input.equals("R")) {
                 validInput = true;
-                result = "regular";
+                result = "NORMAL";
             } else {
                 getNcTUI().regularMessage("Please enter either P, S, or R.");
             }

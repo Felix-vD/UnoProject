@@ -194,7 +194,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      */
     @Override
     public void handleHandshake(String playerName, String playerType) {
-        if (!getServer().validName(playerName)) {
+        if (!getServer().validName(playerName, playerType)) {
             doSendErrorCode(Errors.E002);
         } else {
             sendThroughSocket("AH");
@@ -210,7 +210,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      */
     @Override
     public void handleAddComputerPlayer(String playerName, String strategy) {
-        if (!getServer().addComputerPlayer(playerName, strategy)) {
+        if (!getServer().createPlayer(playerName, "Computer", strategy)) {
             doSendErrorCode(Errors.E011);
         }
     }
