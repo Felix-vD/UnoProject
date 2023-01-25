@@ -71,7 +71,7 @@ public class NetworkClientTUI implements UI {
      * This method displays the request for the game type, which will then trigger the start for the game.
      */
     public void gameStart() {
-        messageScanner("Please type in the GameMode you would like to play: Progressive, Seven-0, or Regular. This will start the game.\n> ");
+        messageScanner("Please type in the GameMode you would like to play: Progressive (P), Seven-0 (S), or Regular (R). This will start the game.\n> ");
     }
 
     /**

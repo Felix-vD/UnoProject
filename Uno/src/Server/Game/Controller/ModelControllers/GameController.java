@@ -216,10 +216,11 @@ public class GameController {
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
-                ServerMessageManager.getInstance ().roundStarted ();
-                networkedGameLogic = new NetworkedGameLogic (game, getGameTUI(), playerTUI, tableController);
+                ServerMessageManager.getInstance().roundStarted();
+                this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
+                setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
-                networkedGameLogic.firstTurn();
+                this.networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
                 while (getGame().getGlobalWinner() == null) {
                     // Turn is over, check for winner:
@@ -266,7 +267,7 @@ public class GameController {
                 }
                 break;
         }
-        ServerMessageManager.getInstance ().gameEnded (getGame ().getGlobalWinner ());
+        ServerMessageManager.getInstance().gameEnded(getGame().getGlobalWinner());
         System.exit(0);
     }
 }

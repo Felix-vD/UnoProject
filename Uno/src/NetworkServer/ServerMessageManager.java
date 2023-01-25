@@ -85,7 +85,12 @@ public class ServerMessageManager implements StateRepresentation {
             // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
             // arg[4] in GI:
             String yourTurn = "";
-            if (handler.getPlayerName().equals(getServer().getNetworkedGameLogic ().getCurrentPlayer().getName())) {
+            Player playerFound = getServer().getGameController().findPlayerFromName(handler.getPlayerName());
+            int index = PlayersList.getInstance().getList().indexOf(playerFound);
+            if (getServer().getGameController().getNetworkedGameLogic() == null) {
+//                getServer().sendToHandlers(getServer().getHandlers(), "CHINESE");
+            }
+            if (index == getServer().getGameController().getNetworkedGameLogic().getCurrentIndex()) {
                 yourTurn = "true";
             } else {
                 yourTurn = "false";
@@ -97,13 +102,12 @@ public class ServerMessageManager implements StateRepresentation {
             } else {
                 card = cardRepresentation(topCard);
             }
-            Player player = null;
             String handView = "";
-            String playersInOrder = "";
-            if (getServer().getGameController().findPlayerFromName(handler.getPlayerName()) != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
+            String playersInOrder = ""; // TODO: Can be null at some point
+            if (playerFound != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
                 // arg[2] in GI
-                player = getServer().getGameController().findPlayerFromName(handler.getPlayerName());
-                Hand hand = player.getPlayerHand();
+                playerFound = getServer().getGameController().findPlayerFromName(handler.getPlayerName());
+                Hand hand = playerFound.getPlayerHand();
                 for (int i = 0; i < hand.getCards().size(); i++) { // TODO: can be made into a method.
                     Card currentCard = hand.getCards().get(i);
                     if (i == (hand.getCards().size() - 1)) {
@@ -117,18 +121,14 @@ public class ServerMessageManager implements StateRepresentation {
                 for (int i = 0; i < players.size(); i++) {
                     Player pl = players.get(i);
                     String piece;
-                    if (getServer().getNetworkedGameLogic ().getCurrentPlayer().equals(pl)) {
-                        piece = ColorSequences.CYAN_UNDERLINED +  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore() + ColorSequences.RESET;
-                    } else {
-                        piece =  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore();
-                    }
+                    piece =  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore();
                     if (i == (players.size() - 1)) {
                         playersInOrder += piece;
                     } else {
                         playersInOrder += piece + ";";
                     }
                 }
-                getServer().sendToHandler(handler, "GI", card, handView, playersInOrder, yourTurn);
+                getServer().sendToHandler(handler, "BGI", card, handView, playersInOrder, yourTurn);
             } // TODO: Check if the player exists, if the socket disconnected, we need the appropriate validation here.
         }
     }

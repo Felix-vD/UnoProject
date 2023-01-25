@@ -237,6 +237,7 @@ public class NetworkServer implements Runnable, PackageActions {
             return false;
         }
         GameType gameType = null;
+        System.out.println(gameMode);
         try {
             gameType = GameType.valueOf(gameMode);
         } catch (IllegalArgumentException e) {
@@ -244,6 +245,7 @@ public class NetworkServer implements Runnable, PackageActions {
         }
         // TODO:
         if(gameType == GameType.NORMAL){
+            setNetworkedGameLogic(getGameController().getNetworkedGameLogic());
             getGameController().createGame(GameType.NORMAL);
         } else if (gameType == GameType.PROGRESSIVE) {
             getGameController().createGame(GameType.PROGRESSIVE);
@@ -362,6 +364,9 @@ public class NetworkServer implements Runnable, PackageActions {
         // TODO: Refactor to shorten where possible.
         if (command == null) {
             System.out.println("Error in parsing.");
+            for (String argument: args) { // TODO: Remove, after testing completed.
+                System.out.println(argument);
+            }
         } else {
             for (NetworkServerHandler handler: handlers) {
                 if (handler == null) {
@@ -390,8 +395,8 @@ public class NetworkServer implements Runnable, PackageActions {
                             }
                             break;
                         case RST:
-                            if (args.length == 2) {
-                                handler.doRoundEnded(args[1]);
+                            if (args.length == 1) {
+                                handler.doRoundStarted();
                             } else {
                                 System.out.println("Error arguments RST");
                             }

@@ -18,24 +18,24 @@ public interface StateRepresentation {
     default String cardRepresentation(Card card) {
         String output = "";
         String writing = card.getColor() + " " + card.getValue();
-        switch(card.getColor()) {
-            case BLUE:
-                output += ColorSequences.BLUE_BOLD + writing;
-                break;
-            case RED:
-                output += ColorSequences.RED_BOLD + writing;
-                break;
-            case GREEN:
-                output += ColorSequences.GREEN_BOLD + writing;
-                break;
-            case YELLOW:
-                output += ColorSequences.YELLOW_BOLD + writing;
-                break;
-            case SPECIAL:
-                output += ColorSequences.PURPLE_BOLD + writing;
-                break;
-        }
-        return output + "" + ColorSequences.RESET;
+//        switch(card.getColor()) {
+//            case BLUE:
+//                output += ColorSequences.BLUE_BOLD + writing;
+//                break;
+//            case RED:
+//                output += ColorSequences.RED_BOLD + writing;
+//                break;
+//            case GREEN:
+//                output += ColorSequences.GREEN_BOLD + writing;
+//                break;
+//            case YELLOW:
+//                output += ColorSequences.YELLOW_BOLD + writing;
+//                break;
+//            case SPECIAL:
+//                output += ColorSequences.PURPLE_BOLD + writing;
+//                break;
+//        } // TODO: COMMENTED OUT BECAUSE COLOR RUINS IT.
+        return writing; // // TODO: ADD RESET  + "" + ColorSequences.RESET
     }
 
     /**
