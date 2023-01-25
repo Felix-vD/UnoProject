@@ -181,16 +181,11 @@ public class NetworkServer implements Runnable, PackageActions {
             System.out.println("Could not start server.");
             System.exit(0);
         }
-//        try {
-            System.out.println("Initializing Server...");
-//            TimeUnit.MILLISECONDS.sleep(2500);
-            System.out.println("Preparing game resources...");
-//            TimeUnit.MILLISECONDS.sleep(3500);
-            System.out.println("Listening for connections...");
-//        } catch (InterruptedException e) {
-//
-//        }
-        while (PlayersList.getInstance().getList().size() < 4 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
+        System.out.println("Initializing Server...");
+        System.out.println("Preparing game resources...");
+        System.out.println("Listening for connections...");
+//        } //  && !isGameReady()
+        while (getHandlers().size() < 2) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
@@ -202,6 +197,8 @@ public class NetworkServer implements Runnable, PackageActions {
                 System.out.println("Could not create connection.");
             }
         }
+        System.out.println("Reached the end of while-loop");
+        getHandlers().get(0).doInformAdmin();
     }
     /**
      * This method is called by the handlers to deduce whether the name that the player sent is indeed valid.
@@ -211,7 +208,6 @@ public class NetworkServer implements Runnable, PackageActions {
     public synchronized boolean validName(String playerName, String playerType, NetworkServerHandler testingHandler) {
         if (getHandlers().size() == 1) { // Case for ADMIN:
             createPlayer(playerName, playerType, "BASIC");
-            getHandlers().get(0).doInformAdmin();
             return true;
         } else {
             for (NetworkServerHandler handler: getHandlers()) {
@@ -227,6 +223,7 @@ public class NetworkServer implements Runnable, PackageActions {
         }
         // TODO: at this stage, create the player in the game.
         createPlayer(playerName, playerType, "BASIC");
+        System.out.println("The size of the players list is: " + PlayersList.getInstance().getList().size());
         return true;
     }
 
@@ -503,7 +500,7 @@ public class NetworkServer implements Runnable, PackageActions {
     @Override
     public void run() {
         listenForConnections();
-        while (getNetworkedGameLogic().getGame().getGlobalWinner() == null) {
+        while (true) {
 
         }
     }
