@@ -9,6 +9,7 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 import java.util.ArrayList;
@@ -80,7 +81,7 @@ public class NetworkedGameLogic {
      * @return of type <>Player</> return current player
      */
     public Player getCurrentPlayer(){
-        return getGame().getActivePlayers().get(getCurrentIndex());
+        return PlayersList.getInstance().getList().get(getCurrentIndex());
     }
 
     //SETTERS
@@ -242,7 +243,7 @@ public class NetworkedGameLogic {
             setIndex(newIndex);
             setColor(topCard.getColor());
         }
-        ServerMessageManager.getInstance ().gameInformation (getTopCard (), getGame ().getActivePlayers ());
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
 
     /**
@@ -268,7 +269,7 @@ public class NetworkedGameLogic {
      */
     public void applySkip() {
         cyclePlayers(); // now gets to the player that needs to be skipped.
-        ServerMessageManager.getInstance ().turnSkipped (getCurrentPlayer ());
+        ServerMessageManager.getInstance().turnSkipped(getCurrentPlayer());
         cyclePlayers(); // turn given to this player now.
     }
 

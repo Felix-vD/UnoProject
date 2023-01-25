@@ -88,6 +88,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
             String result = readInputFromSocket();
             if (result.equals("BREAK")) {
                 keepRunning = false;
+                getClient().getNcTUI().regularMessage("Disconnecting");
             }
         }
     }
@@ -298,6 +299,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         output += "The current top card is: " + topCard + "\nThe player order is: ";
         String[] tcParts = topCard.split(" ");
         NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
+        getClient().setTopCard(tc);
         // PLAYER-ORDER:
         String[] players = playersList.split(";");
         for (int i = 0; i < players.length; i++) {
@@ -310,7 +312,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         }
         output += "\n";
         // HAND:
-        String[] cards = playerHand.split(";");
+        String[] cards = playerHand.split(":");
         int counter = 1;
         for (int i = 0; i < cards.length; i++) {
             String[] cardParts = cards[i].split(" ");

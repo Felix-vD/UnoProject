@@ -42,4 +42,13 @@ public class NetworkCard {
     public NCValue getValue() {
         return value;
     }
+
+    /**
+     * This method creates the string that needs to be processed.
+     * @return of type String.
+     */
+    @Override
+    public String toString() {
+        return getColor().toString() + " " + getValue();
+    }
 }
