@@ -31,6 +31,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
         this.socket = socket;
         this.server = server;
         this.strikes = 0;
+        this.playerName = "";
     }
 
     // GETTERS:
@@ -89,7 +90,8 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     /**
      * This method will read from the input stream of the socket, and then call the appropriate do-method.
      */
-    public void readInputFromSocket() {
+    public String readInputFromSocket() {
+        String result = "";
         try {
             in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
             String input = "";
@@ -150,7 +152,9 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
             }
         } catch (IOException e) {
             System.out.println("Invalid response from socket of player "); // TODO: ADD player name.
+            result = "BREAK";
         }
+        return result;
     }
 
     // UNIVERSAL SEND METHOD:
@@ -194,8 +198,12 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      */
     @Override
     public void handleHandshake(String playerName, String playerType) {
-        if (!getServer().validName(playerName, playerType)) {
+        setPlayerName(playerName);
+        System.out.println(getPlayerName());
+        if (!getServer().validName(getPlayerName(), playerType, this)) {
             doSendErrorCode(Errors.E002);
+//            System.out.println(getPlayerName());
+            setPlayerName("");
         } else {
             sendThroughSocket("AH");
         }
@@ -557,10 +565,17 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
 
     }
 
+    /**
+     * This is the run method for the socket which keeps running until it sees that the socket breaks, to which is disconnects.
+     */
     @Override
     public void run() {
-        while (getSocket() != null && getSocket().isConnected()) {
-            readInputFromSocket();
+        boolean keepRunning = true;
+        while (getSocket() != null && getSocket().isConnected() && keepRunning) {
+            String result = readInputFromSocket();
+            if (result.equals("BREAK")) {
+                keepRunning = false;
+            }
         }
     }
 }

@@ -10,7 +10,6 @@ import java.util.List;
 public class PlayersList implements PlayerListCommands {
     // FIELD VARIABLE(S):
     private static PlayersList instance = null;
-
     private ArrayList<Player> activePlayers = new ArrayList<>();
 
     // CONSTRUCTOR(S):
