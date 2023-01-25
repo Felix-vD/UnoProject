@@ -2,7 +2,7 @@ package NetworkServer.Contract;
 
 public interface PackageActions {
     // CONSTANT(S):
-    public static final String DELIMITER = "|";
+    public static final String DELIMITER = "&";
 
     /**
      * This method simply creates the dataPackage from the arguments that are passed to it.
@@ -32,6 +32,6 @@ public interface PackageActions {
      * @return of type String[], representing all the arguments received.
      */
     default String[] dataUnpacker(String receivedInput) {
-        return receivedInput.split("|");
+        return receivedInput.split(DELIMITER);
     }
 }

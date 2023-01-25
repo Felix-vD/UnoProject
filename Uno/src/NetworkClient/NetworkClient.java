@@ -320,6 +320,7 @@ public class NetworkClient implements Runnable {
                validInput = true;
             }
         }
+        setName(name);
         return name;
     }
 
@@ -434,9 +435,9 @@ public class NetworkClient implements Runnable {
      * This method is called to create the connection to the Uno Server.
      */
     public void createConnection() {
-        Scanner scanner = new Scanner(System.in);
         // declare useful variables.
-        String name = createPlayerName();
+        createPlayerName();
+        System.out.println(getName());
         InetAddress address = createIPAddress();
         int port = createPort();
         Socket socket = null;

@@ -113,7 +113,7 @@ public class ServerMessageManager implements StateRepresentation {
                     }
                 }
                 // arg[3]
-                ArrayList<Player> players = getServer().getGameController().getGame().getActivePlayers();
+                ArrayList<Player> players = PlayersList.getInstance().getList();
                 for (int i = 0; i < players.size(); i++) {
                     Player pl = players.get(i);
                     String piece;
@@ -177,7 +177,7 @@ public class ServerMessageManager implements StateRepresentation {
         if (direction) {
             dir = "clockwise -->";
         } else {
-            dir = "<--- counter-clockwise";
+            dir = "<-- counter-clockwise";
         }
         getServer().sendToHandlers(getServer().getHandlers(), "BPJ", dir);
     }

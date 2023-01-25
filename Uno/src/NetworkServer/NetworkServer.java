@@ -24,13 +24,11 @@ public class NetworkServer implements Runnable, PackageActions {
     // CONSTANTS:
     public static final int portNumber = 8080;
     private ArrayList<NetworkServerHandler> handlers;
-
     private GameTUI gameTUI;
-
     private GameController gameController;
-
     private ArrayList<Player> players;
     private NetworkedGameLogic networkedGameLogic;
+    private boolean gameReady;
 
     // CONSTRUCTOR:
     public NetworkServer(GameTUI gameTUI) {
@@ -41,6 +39,7 @@ public class NetworkServer implements Runnable, PackageActions {
         ForfeitedList.getInstance(); // to initialize.
         this.gameController = new GameController (this.gameTUI);
         ServerMessageManager.setInstance(this);
+        this.gameReady = false;
     }
 
     // GETTER:
@@ -85,6 +84,14 @@ public class NetworkServer implements Runnable, PackageActions {
         return this.players;
     }
 
+    /**
+     * This method returns whether or not the game is ready.
+     * @return of type boolean, true if it is ready, false if still listening for connections.
+     */
+    public boolean isGameReady() {
+        return this.gameReady;
+    }
+
     // SETTERS:
 
     /**
@@ -93,6 +100,13 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     private void setNetworkedGameLogic(NetworkedGameLogic networkedGameLogic) {
         this.networkedGameLogic = networkedGameLogic;
+    }
+
+    /**
+     * This method will make the game ready to terminate listening for connections.
+     */
+    public void gameIsReady() {
+        this.gameReady = true;
     }
 
     /**
@@ -167,24 +181,21 @@ public class NetworkServer implements Runnable, PackageActions {
             System.out.println("Could not start server.");
             System.exit(0);
         }
-        try {
+//        try {
             System.out.println("Initializing Server...");
-            TimeUnit.MILLISECONDS.sleep(2500);
+//            TimeUnit.MILLISECONDS.sleep(2500);
             System.out.println("Preparing game resources...");
-            TimeUnit.MILLISECONDS.sleep(3500);
+//            TimeUnit.MILLISECONDS.sleep(3500);
             System.out.println("Listening for connections...");
-        } catch (InterruptedException e) {
-
-        }
-        while (PlayersList.getInstance().getList().size() <= 10) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
+//        } catch (InterruptedException e) {
+//
+//        }
+        while (PlayersList.getInstance().getList().size() < 4 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
                 Thread handler = new Thread(nsH);
                 handler.start();
-                if (getHandlers().size() == 0) {
-                    nsH.doInformAdmin(); // TODO: if admin leaves, needs to be set.
-                }
                 getHandlers().add(nsH);
                 System.out.println("Client " + getHandlers().size() + " has joined.");
             } catch (IOException e) {
@@ -197,10 +208,21 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name.
      * @return of type boolean; false if name not unique, true if name is unique.
      */
-    public synchronized boolean validName(String playerName, String playerType) {
-        for (NetworkServerHandler handler: getHandlers()) {
-            if (handler.getPlayerName().equals(playerName)) {
-                return false;
+    public synchronized boolean validName(String playerName, String playerType, NetworkServerHandler testingHandler) {
+        if (getHandlers().size() == 1) { // Case for ADMIN:
+            createPlayer(playerName, playerType, "BASIC");
+            getHandlers().get(0).doInformAdmin();
+            return true;
+        } else {
+            for (NetworkServerHandler handler: getHandlers()) {
+                if (handler == null) {
+                    System.out.println("Handler is null"); // TODO: For testing purposes.
+                } else { // // TODO: Handler is possibly null.
+//                    System.out.println(handler.getPlayerName());
+                    if (!testingHandler.equals(handler) && handler.getPlayerName().equals(playerName)) {
+                        return false;
+                    }
+                }
             }
         }
         // TODO: at this stage, create the player in the game.
@@ -481,6 +503,9 @@ public class NetworkServer implements Runnable, PackageActions {
     @Override
     public void run() {
         listenForConnections();
+        while (getNetworkedGameLogic().getGame().getGlobalWinner() == null) {
+
+        }
     }
 
     public static void main(String[] args) {;
