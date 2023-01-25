@@ -247,11 +247,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         for (Map.Entry<String, String> pair: mapOfBots.entrySet()) {
             doAddComputerPlayer(pair.getKey(), pair.getValue());
         }
-        try {
-            TimeUnit.SECONDS.sleep(120);
-        } catch (InterruptedException e) {
-
-        }
         String gameMode = getClient().startGame();
         doStartGame(gameMode);
     }

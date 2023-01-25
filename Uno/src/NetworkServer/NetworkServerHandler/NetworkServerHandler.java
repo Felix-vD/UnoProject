@@ -32,6 +32,12 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
         this.server = server;
         this.strikes = 0;
         this.playerName = "";
+        try {
+            in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
+            out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // GETTERS:
@@ -93,7 +99,6 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     public String readInputFromSocket() {
         String result = "";
         try {
-            in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
             String input = "";
             while (getSocket() != null && getSocket().isConnected()) {
                 input = in.readLine();
@@ -165,7 +170,6 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      */
     public void sendThroughSocket(String input) {
         try {
-            out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream())); // TODO: BufferedWriter can be global instead of creating new one.
             out.write(input);
             out.newLine();
             out.flush();
@@ -329,7 +333,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      */
     @Override
     public void doInformAdmin() {
-        String message = dataPackager(ServerCommands.IAD.toString(), "Congratulations, you are the admin.");
+        String message = dataPackager(ServerCommands.IAD.toString());
         sendThroughSocket(message);
     }
 
