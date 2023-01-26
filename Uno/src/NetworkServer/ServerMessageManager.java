@@ -139,7 +139,7 @@ public class ServerMessageManager implements StateRepresentation {
      * @param card of type <>Card<>, representing the card.
      */
     public void cardPlayed(Player player, Card card) {
-        getServer().sendToHandlers(getServer().getHandlers(), "BCP", player.getName(), card.toString());
+        getServer().sendToHandlers(getServer().getHandlers(), "BCP", player.getName(), cardRepresentation(card));
     }
 
     /**

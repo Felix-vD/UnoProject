@@ -19,7 +19,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     private Socket socket;
     private NetworkClient client;
     BufferedReader in;
-    BufferedWriter out;
+    PrintWriter out;
 
     // CONSTRUCTOR:
 
@@ -37,7 +37,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         // Initialize streams:
         try {
             this.in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
-            this.out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream()));
+            this.out = new PrintWriter(getSocket().getOutputStream(), true);
         } catch (IOException e) {
 
         }
@@ -102,93 +102,93 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         String result = "";
         try {
             String input = "";
-            while (getSocket() != null && getSocket().isConnected()) {
-                input = in.readLine(); // TODO: Fix breaking up by checking if single value.
-                String[] args = dataUnpacker(input);
-                if (args.length == 0) {
-                    System.out.println(ServerProtocol.Errors.E003.getMessage());
-                }
-                if (args[0].startsWith("E0")) {
-                    handleSendErrorCode(args[0]);
-                } else {
-                    ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
-                    switch(args.length) {
-                        case 1:
-                            switch(command) {
-                                case AH:
-                                    handleAcceptHandshake();
-                                    break;
-                                case IAD:
-                                    handleInformAdmin();
-                                    break;
-                                case RST:
-                                    handleRoundStarted();
-                                    break;
-                            }
-                            break;
-                        case 2:
-                            switch(command) {
-                                case BPJ:
-                                    handleBroadcastPlayerJoined(args[1]);
-                                    break;
-                                case GST:
-                                    handleGameStarted(args[1]);
-                                    break;
-                                case BDC:
-                                    handleBroadcastDrewCard(args[1]);
-                                    break;
-                                case BTS:
-                                    handleBroadcastTurnSkipped(args[1]);
-                                    break;
-                                case BRS:
-                                    handleBroadcastReverse(args[1]);
-                                    break;
-                                case BLG:
-                                    handleBroadcastLeftGame(args[1]);
-                                    break;
-                                case RP:
-                                    handleRemindPlay(args[1]);
-                                    break;
-                                case RE:
-                                    handleRoundEnded(args[1]);
-                                    break;
-                                case GE:
-                                    handleGameEnded(args[1]);
-                                    break;
-                                case LOL:
-                                    handleBroadcastListOfLobbies(args[1]);
-                                    break;
-                                case BCL:
-                                    handleBroadcastCreatedLobby(args[1]);
-                                    break;
-                                case BJL:
-                                    handleBroadcastPlayerJoinedLobby(args[1]);
-                                    break;
-                                case BM:
-                                    handleBroadcastMessage(args[1]);
-                                    break;
-                                case BUNO:
-                                    handleBroadcastSayUNO();
-                                    break;
-                            }
-                            break;
-                        case 3:
-                            switch(command) {
-                                case BCP:
-                                    handleBroadcastCardPlayed(args[1], args[2]);
-                                    break;
-                                case PPC:
-                                    handlePickedPlayableCard(args[1], args[2]);
-                                    break;
-                            }
-                            break;
-                        case 5:
-                            if (command == ServerProtocol.ServerCommands.BGI) {
-                                handleBroadcastGameInformation(args[1], args[2], args[3], args[4]);
-                            }
-                        default:
-                            System.out.println(ServerProtocol.Errors.E003.getMessage());
-                    }
+            input = in.readLine(); // TODO: Fix breaking up by checking if single value.
+            String[] args = dataUnpacker(input);
+            System.out.println("Client Handler for " + getClientName() + ": " + input);
+            if (args.length == 0) {
+                System.out.println(ServerProtocol.Errors.E003.getMessage()); //
+            }
+            if (args[0].startsWith("E0")) {
+                handleSendErrorCode(args[0]);
+            } else {
+                ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
+                switch(args.length) {
+                    case 1:
+                        switch(command) {
+                            case AH:
+                                handleAcceptHandshake();
+                                break;
+                            case IAD:
+                                handleInformAdmin();
+                                break;
+                            case RST:
+                                handleRoundStarted();
+                                break;
+                        }
+                        break;
+                    case 2:
+                        switch(command) {
+                            case BPJ:
+                                handleBroadcastPlayerJoined(args[1]);
+                                break;
+                            case GST:
+                                handleGameStarted(args[1]);
+                                break;
+                            case BDC:
+                                handleBroadcastDrewCard(args[1]);
+                                break;
+                            case BTS:
+                                handleBroadcastTurnSkipped(args[1]);
+                                break;
+                            case BRS:
+                                handleBroadcastReverse(args[1]);
+                                break;
+                            case BLG:
+                                handleBroadcastLeftGame(args[1]);
+                                break;
+                            case RP:
+                                handleRemindPlay(args[1]);
+                                break;
+                            case RE:
+                                handleRoundEnded(args[1]);
+                                break;
+                            case GE:
+                                handleGameEnded(args[1]);
+                                break;
+                            case LOL:
+                                handleBroadcastListOfLobbies(args[1]);
+                                break;
+                            case BCL:
+                                handleBroadcastCreatedLobby(args[1]);
+                                break;
+                            case BJL:
+                                handleBroadcastPlayerJoinedLobby(args[1]);
+                                break;
+                            case BM:
+                                handleBroadcastMessage(args[1]);
+                                break;
+                            case BUNO:
+                                handleBroadcastSayUNO();
+                                break;
+                        }
+                        break;
+                    case 3:
+                        switch(command) {
+                            case BCP:
+                                handleBroadcastCardPlayed(args[1], args[2]);
+                                break;
+                            case PPC:
+                                handlePickedPlayableCard(args[1], args[2]);
+                                break;
+                        }
+                        break;
+                    case 5:
+                        if (command == ServerProtocol.ServerCommands.BGI) {
+                            handleBroadcastGameInformation(args[1], args[2], args[3], args[4]);
+                        }
+                        break;
+                    default:
+                        System.out.println(ServerProtocol.Errors.E003.getMessage());
                 }
             }
         } catch (IOException e) {
@@ -206,13 +206,12 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * @param input of type String, representing the data packet to be sent.
      */
     public void sendThroughSocket(String input) {
-        try {
-            out.write(input);
-            out.newLine();
-            out.flush();
-        } catch (IOException e) {
-            System.out.println("Error in sending through the output stream.");
-        }
+//        try {
+            out.println(input);
+//            out.flush();
+//        } catch (IOException e) {
+            System.out.println("ClientHandler for " + getClientName() + " Sent: " + input);
+//        }
     }
 
     // HANDLE METHODS -----------------------------------------------------------------
@@ -229,6 +228,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
             doRetainCard(card);
         }
     }
+
     /**
      * This method informs the client that the handshake was accepted (AH).
      */
@@ -300,6 +300,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         String[] tcParts = topCard.split(" ");
         NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
         getClient().setTopCard(tc);
+        getClient().setTopColor(tc.getColor());
         // PLAYER-ORDER:
         String[] players = playersList.split(";");
         for (int i = 0; i < players.length; i++) {
@@ -308,7 +309,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
             if (i == 0) {
                 output += "(DEALER) ";
             }
-            output += playerComponents[0] + " (" + playerComponents[1] + ", " + playerComponents[2] + ")" + "  ";
+            output += playerComponents[0] + " (" + playerComponents[1] + " cards, " + playerComponents[2] + " points)" + "  ";
         }
         output += "\n";
         // HAND:
@@ -325,7 +326,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         output += "\n";
         if (isYourTurn.equals("true")) {
             getClient().setTurn(true);
-            output += "It is your turn! You have 30 seconds.\n> ";
+            output += "It is your turn! You have 30 seconds.\n";
             getClient().getNcTUI().messageScanner(output);
             String decision = getClient().readTurnInput();
             switch(decision) {

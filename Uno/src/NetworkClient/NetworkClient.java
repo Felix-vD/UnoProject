@@ -200,32 +200,50 @@ public class NetworkClient implements Runnable {
      * @return of type String, representing the valid input.
      */
     public String readTurnInput() {
+        Scanner scanner = new Scanner(System.in);
         boolean validInput = false;
         int number = 0;
         NetworkCard card = null;
+        String result = ""; // use variable to make wild output the current topcolor property appended with the value of the wild card. / TODO: cross check validator if the card works.
         while (!validInput) {
-            String input = getScanner().nextLine();
+            getNcTUI().regularMessage("Please type a valid number for the card, or D (draw), or Q (quit)\n");
+            String input = scanner.nextLine();
             if (input.equals("D")) {
-                return "D";
+                result = "D";
+                validInput = true;
             } else if (input.equals("Q")) {
-                return "Q";
-            }
-            try {
-                number = Integer.parseInt(input);
-            } catch (NumberFormatException e) {
-            }
-            if (number > 0 && number <= getHand().size()) {
-                card = getHand().get(number - 1);
-                if (validSelection(card.toString())) {
-                    if (card.getColor().equals(NCColor.SPECIAL)) {
-                        NCColor newColor = wildChoice();
-                        setTopColor(newColor);
-                        validInput = true;
+                result = "Q";
+                validInput = true;
+            } else {
+                try {
+                    number = Integer.parseInt(input);
+                } catch (NumberFormatException e) {
+                    getNcTUI().regularMessage("Invalid command.");
+                }
+                if (number > 0 && number <= getHand().size()) {
+                    card = getHand().get(number - 1);
+                    if (validSelection(card)) {
+                        if (card.getColor().equals(NCColor.SPECIAL)) {
+                            NCColor newColor = wildChoice();
+                            setTopColor(newColor);
+                            validInput = true;
+                        } else {
+                            validInput = true;
+                        }
                     }
                 }
             }
         }
-        return getHand().get(number - 1).toString(); // for index.
+        if (card == null) {
+            return result;
+        } else {
+            if (card.getColor().equals(NCColor.SPECIAL)) {
+                result = getTopColor() + " " + card.getValue().toString();
+            } else {
+                result = card.toString();
+            }
+        }
+        return result;
     }
 
     /**
@@ -233,11 +251,8 @@ public class NetworkClient implements Runnable {
      * @return If the move is valid, then true is returned. Otherwise, false.
      * TODO: GAME INFORMATION NEEDS TO PASS THE WILD COLOR!
      */
-    public boolean validSelection(String cardString) {
-        String[] args = cardString.split(" ");
-        NetworkCard card = new NetworkCard(args[0], args[1]);
+    public boolean validSelection(NetworkCard card) {
         if (!card.getColor().equals(NCColor.SPECIAL)) {
-            // TODO: NEED TO CHECK TOP COLOR!
             if (card.getColor().equals(getTopColor())) {
                 return true;
             } else {
@@ -246,7 +261,7 @@ public class NetworkClient implements Runnable {
         } else if (card.getValue().equals(NCValue.WILD_FOUR)) {
             boolean colorFound = false;
             for (NetworkCard c: getHand()) {
-                if (c.getColor().equals(getTopColor())) { // TODO: Need to call the wild scanner here in case card is wild!
+                if (c.getColor().equals(getTopColor())) {
                     colorFound = true;
                     break;
                 }

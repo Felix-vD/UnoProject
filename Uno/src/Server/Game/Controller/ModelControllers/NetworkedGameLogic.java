@@ -148,6 +148,7 @@ public class NetworkedGameLogic {
                 ServerMessageManager.getInstance ().cardDrawn (player);
             }
         }
+        ServerMessageManager.getInstance().gameInformation(getTableController().getTable().getDeck().getTopCardPlayingStack(), getGame().getActivePlayers());
     }
 
     /**
@@ -156,21 +157,20 @@ public class NetworkedGameLogic {
      * @param card the card that Client chose to play
      */
     public void applyChoice(Player player, Card card) {
-        if(card == null){
+        if (card == null){
             pickNotPlay (player);
-
-        }else {
-            player.getPlayerHand ().getCards ().remove (card);
+        } else {
+            player.getPlayerHand().getCards().remove(card);
             getGame().getTable().getDeck().getPlayingStack().add(card);
             switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
                     if (player instanceof ComputerPlayer) {
                         computerPlayerApplyWild(getCurrentPlayer ());
                     } else {
-                        getTableController().applyWild(getCurrentIndex ());
+                        getTableController().applyWild(getCurrentIndex());
                         cyclePlayers();
-                        ServerMessageManager.getInstance ().cardPlayed (player, card);
                     }
+                    ServerMessageManager.getInstance().cardPlayed(player, card);
                     break;
                 case WILD_FOUR:
                     if (getCurrentPlayer () instanceof ComputerPlayer) {
@@ -180,8 +180,8 @@ public class NetworkedGameLogic {
                         cyclePlayers();
                     } else {
                         applyDrawFour();
-                        ServerMessageManager.getInstance ().cardPlayed (player, card);
                     }
+                    ServerMessageManager.getInstance().cardPlayed(player, card);
                     break;
                 case SKIP:
                     getGame().getTable().setCurrentColor(card.getColor());
@@ -204,7 +204,7 @@ public class NetworkedGameLogic {
                     ServerMessageManager.getInstance ().cardPlayed (player, card);
             }
         }
-        ServerMessageManager.getInstance ().gameInformation (getTopCard (), getGame ().getActivePlayers ());
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
 
     /**

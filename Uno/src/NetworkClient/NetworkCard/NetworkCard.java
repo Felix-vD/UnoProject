@@ -51,4 +51,10 @@ public class NetworkCard {
     public String toString() {
         return getColor().toString() + " " + getValue();
     }
+
+    public static void main(String[] args) {
+        NetworkCard nC = new NetworkCard("BLUE", "WILD");
+        System.out.println(nC.getColor());
+        System.out.println(nC.getValue());
+    }
 }

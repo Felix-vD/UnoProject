@@ -15,7 +15,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     // FIELD VARIABLES:
     private Socket socket;
     private BufferedReader in;
-    private BufferedWriter out;
+    private PrintWriter out;
     private String latestClientInformation;
     private String playerName;
     private NetworkServer server;
@@ -34,7 +34,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
         this.playerName = "";
         try {
             in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
-            out = new BufferedWriter(new PrintWriter(getSocket().getOutputStream()));
+            out = new PrintWriter(getSocket().getOutputStream(), true);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -92,7 +92,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
         this.playerName = playerName;
     }
 
-    // UNIVERSAL READ METHOD:
+    // UNIVERSAL READ METHOD -
     /**
      * This method will read from the input stream of the socket, and then call the appropriate do-method.
      */
@@ -100,60 +100,60 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
         String result = "";
         try {
             String input = "";
-            while (getSocket() != null && getSocket().isConnected()) {
-                input = in.readLine();
-                // TODO: Switch case for the protocol code.
-                String[] args = dataUnpacker(input);
-                ClientProtocol.ClientCommand command = ClientProtocol.ClientCommand.valueOf(args[0]);
-                switch(args.length) {
-                    case 1:
-                        switch(command) {
-                            case DC:
-                                handleDrawCard();
-                                break;
-                            case LG:
-                                handleLeaveGame();
-                                break;
-                            case UNO:
-                                handleSayUno();
-                                break;
-                        }
-                        break;
-                    case 2:
-                        switch(command) {
-                            case SG:
-                                handleStartGame(args[1]);
-                                break;
-                            case PC:
-                                handlePlayCard(args[1]);
-                                break;
-                            case CL:
-                                handleCreateLobby(args[1]);
-                                break;
-                            case JL:
-                                handleJoinLobby(args[1]);
-                                break;
-                            case SM:
-                                handleSendMessage(args[1]);
-                                break;
-                            case RC:
-                                handleRetainedCard(args[1]);
-                                break;
-                        }
-                        break;
-                    case 3:
-                        switch(command) {
-                            case MH:
-                                handleHandshake(args[1], args[2]);
-                                break;
-                            case ACP:
-                                handleAddComputerPlayer(args[1], args[2]);
-                                break;
-                        }
-                        break;
-                    default:
-                        doSendErrorCode(Errors.E003);
-                }
+            input = in.readLine();
+            getServer().printToMain(getPlayerName() + "'s Server Handler received: " + input);
+            // TODO: Switch case for the protocol code.
+            String[] args = dataUnpacker(input);
+            ClientProtocol.ClientCommand command = ClientProtocol.ClientCommand.valueOf(args[0]);
+            switch(args.length) {
+                case 1:
+                    switch(command) {
+                        case DC:
+                            handleDrawCard();
+                            break;
+                        case LG:
+                            handleLeaveGame();
+                            break;
+                        case UNO:
+                            handleSayUno();
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch(command) {
+                        case SG:
+                            handleStartGame(args[1]);
+                            break;
+                        case PC:
+                            handlePlayCard(args[1]);
+                            break;
+                        case CL:
+                            handleCreateLobby(args[1]);
+                            break;
+                        case JL:
+                            handleJoinLobby(args[1]);
+                            break;
+                        case SM:
+                            handleSendMessage(args[1]);
+                            break;
+                        case RC:
+                            handleRetainedCard(args[1]);
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch(command) {
+                        case MH:
+                            handleHandshake(args[1], args[2]);
+                            break;
+                        case ACP:
+                            handleAddComputerPlayer(args[1], args[2]);
+                            break;
+                    }
+                    break;
+                default:
+                    System.out.println("Server Handler fault."); // TODO: REMOVE
+                    doSendErrorCode(Errors.E003);
             }
         } catch (IOException e) {
             System.out.println("Invalid response from socket of player "); // TODO: ADD player name.
@@ -169,13 +169,12 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
      * @requires input contains appropriate delimiters (with the dataPackager()) method.
      */
     public void sendThroughSocket(String input) {
-        try {
-            out.write(input);
-            out.newLine();
-            out.flush();
-        } catch (IOException e) {
-            System.out.println("Error in sending through the output stream.");
-        }
+//        try {
+            out.println(input);
+//            out.flush();
+//        } catch (IOException e) {
+        System.out.println("ServerHandler for " + getPlayerName() + " Sent: " + input);
+//        }
     }
 
     // HANDLE METHODS:
@@ -248,6 +247,8 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
     @Override
     public void handlePlayCard(String card) {
         String playerName = getPlayerName();
+        System.out.println(card);
+        System.out.println("Server Handler");
         if (!getServer().applyCardPlayed(card, playerName, true)) {
             doSendErrorCode(Errors.E010);
         }
@@ -579,6 +580,7 @@ public class NetworkServerHandler implements ServerProtocol, PackageActions, Run
             String result = readInputFromSocket();
             if (result.equals("BREAK")) {
                 keepRunning = false;
+                getServer().printToMain(getPlayerName() + "'s Server Handler is disconnecting.");
             }
         }
     }
