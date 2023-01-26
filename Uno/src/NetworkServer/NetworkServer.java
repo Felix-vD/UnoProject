@@ -13,7 +13,6 @@ import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
-
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -22,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 
 public class NetworkServer implements Runnable, PackageActions {
     // CONSTANTS:
-    public static final int portNumber = 8080;
+    public static final int portNumber = 7000;
     private ArrayList<NetworkServerHandler> handlers;
     private GameTUI gameTUI;
     private GameController gameController;
@@ -40,6 +39,12 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameController = new GameController (this.gameTUI);
         ServerMessageManager.setInstance(this);
         this.gameReady = false;
+    }
+
+    // Debugging Tool:
+
+    public void printToMain(String input) {
+        System.out.println(input);
     }
 
     // GETTER:
@@ -85,7 +90,7 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method returns whether or not the game is ready.
+     * This method returns whether the game is ready.
      * @return of type boolean, true if it is ready, false if still listening for connections.
      */
     public boolean isGameReady() {
@@ -264,26 +269,23 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean, true if all processes successful, false if there was an error.
      */
     public boolean applyCardPlayed(String card, String playerName, boolean playing) {
-        // TODO: have a method called isTurn():
-        // find card in player's hand:
+        // Find Player from Game:
         Player player = getGameController().findPlayerFromName(playerName);
+        // Verify that variable player has the turn:
         if (!isTurn(player)) {
             return false;
         }
+        // In the event that a player is playing a card:
         if (playing) {
+            // Split on whitespace:
             String[] colorValue = card.split(" ");
             Card cardToPlay = new Card(colorValue[0], colorValue[1]);
-            int playerIndex = 0;
             if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
-                if (isTurn(player)) {
-                    if (player != null) {
-                        getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
-                        // TODO: Account for different GameModes accessing different applyChoice Methods
-                    }
-                }
+                getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
+                // TODO: Account for different GameModes accessing different applyChoice Methods
             }
         } else {
-            gameController.getNetworkedGameLogic ().pickNotPlay(player);
+            getGameController().getNetworkedGameLogic().pickNotPlay(player);
             //TODO: Account for different GameModes accessing the right GameLogic
         }
         return true;
@@ -327,7 +329,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean; true if it is their turn, false if not.
      */
     private boolean isTurn(Player player) {
-        return getNetworkedGameLogic().getCurrentPlayer().equals(player);
+        return getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(player);
     }
 
     /**
