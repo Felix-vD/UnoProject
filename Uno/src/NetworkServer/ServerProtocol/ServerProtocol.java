@@ -3,10 +3,12 @@ package NetworkServer.ServerProtocol;
 /**
  * This interface includes all relevant protocol codes, and methods that the server of Uno Game will need to use in order to ensure
  * secure integration with the network protocol that was designed.
- *
- * Relevant JavaDocs are added.
+ * This protocol is implemented by the handler closest to the server!
+ * Relevant JavaDocs are added
  */
 public interface ServerProtocol {
+
+    char DELIMITER = '|';
 
     /**
      * This enum class contains all the relevant protocol error codes and associated messages that will be used.
@@ -46,8 +48,8 @@ public interface ServerProtocol {
         AH("Accept handshake"),
         IAD("Inform Admin"),
         BPJ("Broadcast player joined"),
-        GST("Game started"),
-        RST("Round started"),
+        GST("Broadcast game started"),
+        RST("Broadcast round started"),
         BGI("Broadcast game information"),
         BCP("Broadcast card played"),
         BDC("Broadcast drew card"),
@@ -58,13 +60,16 @@ public interface ServerProtocol {
         RE("Round ended"),
         GE("Game ended"),
         ERR("Send error code"),
+        DPC("Player drew a playable card"),
+        AC("Ask for colour"),
+        BCC("Broadcast colour change"),
+        BGM("Broadcast game message"),
         /* This command is one that can be used by both, but to avoid duplication, it was placed inside the server protocol. */
         LOL("List of Lobbies"),
         BCL("Broadcast Created Lobby"),
         BJL("Player joined lobby"),
         BM("Broadcast Chat Message"),
-        BUNO("Broadcast Say UNO"),
-        PPC("Picked Playable Card");
+        BUNO("Broadcast Say UNO");
 
         private final String action;
 
@@ -153,8 +158,32 @@ public interface ServerProtocol {
      */
     void handleSayUno();
 
+    /**
+     * This method is intended to handle the client's choice whether to play the picked card or not.
+     * @param choice of type String, representing false if they do not want to play, true if they want to play it.
+     */
+    void handleRetainCard(String choice);
+
+    /**
+     * This method is intended to handle the client's choice in changing the color (ONLY IN THE INSTANCE THAT THE FIRST CARD DRAWN FROM THE DECK TO THE PLAYING SPACE IS A WILD).
+     * @param color of type String, representing the color.
+     */
+    void handleColorChoice(String color);
+
+    /**
+     * This method is intended to handle the client's choice for the player they want to swap hands with.
+     * @param playerName of type String, representing the name of the player.
+     * @param card of type String, representing the SEVEN that was played.
+     */
+    void handleMakeChoiceSeven(String playerName, String card);
+
 
     /* Sending Methods */
+
+    /**
+     * This method sends a protocol to the client to inform them that the handshake was successfully made (AH).
+     */
+    void doAcceptHandshake();
 
     /**
      * This method creates the appropriate tag and message corresponding to the player being informed that they are the admin (IAD).
@@ -174,13 +203,13 @@ public interface ServerProtocol {
      * Once the data packet is produced, it is sent.
      * @param gameMode of type GameMode, referring to the gameMode of this particular game (normal, progressive, seven_o, jump)in).
      */
-    void doGameStarted(String gameMode);
+    void doBroadcastGameStarted(String gameMode);
 
     /**
      * This method creates the appropriate tag and message corresponding to the round beginning (RST).
      * Once the data packet is produced, it is sent.
      */
-    void doRoundStarted();
+    void doBroadcastRoundStarted();
 
     /**
      * This method creates the appropriate tag and message corresponding to the game information being sent to clients (BGI).
@@ -256,18 +285,37 @@ public interface ServerProtocol {
      */
     void doSendErrorCode(Errors errorCode);
 
-
-    /* Network-Related Handling */
+    /**
+     * This method creates the appropriate tag and message corresponding to a player drawing a card that can be played directly (DPC).
+     * Once the data packet is produced, it is sent.
+     * @param card of type String, representing the card that the player drew.
+     */
+    void doDrewPlayableCard(String card);
 
     /**
-     * This method exists so that the server can implement a mechanism to handle an inactive player (RP can be used).
+     * This method creates the appropriate tag and message corresponding to a player playing a wild card (AC).
+     * Once the data packet is produced, it is sent.
      */
-    void doHandleInactivePlayer();
+    void doAskColour();
+
+    /**
+     * This method creates the appropriate tag and message corresponding to a player changing the colour that is current played (BCC).
+     * Once the data packet is produced, it is sent.
+     * @param colour of type String, representing the colour that the player chose to switch to.
+     */
+    void doBroadcastColourChange(String colour);
+
+    /**
+     * This method creates the appropriate tag and message corresponding to the server sending messages relating to the game (BGM).
+     * Once the data packet is produced, it is sent.
+     * @param message of type String, representing the message that needs to be sent.
+     */
+    void doBroadcastGameMessage(String... message);
 
     /**
      * This method exists so that the server can handle a client that disconnected (by terminating the socket and adjusting the game).
      */
-    void doHandleClientDisconnected();
+    void handleClientDisconnected();
 
 
     /* Additional features */
@@ -301,5 +349,12 @@ public interface ServerProtocol {
      * @param message of type String, representing the chat message.
      */
     void doBroadcastMessage(String message);
+
+    /**
+     * This method creates the appropriate tag and message corresponding to player joining a lobby (BJL).
+     * Once the data packet is produced, it is sent.
+     * @param playerName of type {@code String} representing the unique name of the player who
+     */
+    void doBroadcastSayUNO(String playerName);
 
 }

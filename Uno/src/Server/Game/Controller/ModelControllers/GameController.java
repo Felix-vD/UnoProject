@@ -222,15 +222,15 @@ public class GameController {
                 // Set up the game with the first turn:
                 this.networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
-                while (getGame().getGlobalWinner() == null) {
-                    // Turn is over, check for winner:
-                    getGame().findWinnerInGame();
-                    if (getGame().getRoundWinner() != null) {
-                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-                        game.setup();
-                        this.networkedGameLogic.firstTurn();
-                    }
-                }
+//                while (getGame().getGlobalWinner() == null) {
+//                // Turn is over, check for winner:
+//                getGame().findWinnerInGame();
+//                if (getGame().getRoundWinner() != null) {
+//                    ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
+//                    game.setup();
+//                    this.networkedGameLogic.firstTurn();
+//                }
+//            }
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
@@ -267,7 +267,5 @@ public class GameController {
                 }
                 break;
         }
-        ServerMessageManager.getInstance().gameEnded(getGame().getGlobalWinner());
-        System.exit(0);
     }
 }

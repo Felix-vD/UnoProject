@@ -132,23 +132,27 @@ public class NetworkedGameLogic {
      * @param player The player who decided to pick up a card.
      */
     public void pickNotPlay(Player player) {
+        // TESTING CODE:
+        ServerMessageManager.getInstance().printToServer(player.getName() + " had " + player.getPlayerHand().getCards().size() + " cards.");
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-            if(getTableController ().validMove (card)){
-                if(player instanceof ComputerPlayer){
-                    applyChoice(player, card);
-
-                }else{
-                    ServerMessageManager.getInstance ().playableCardPicked (card, player);
-                    //todo: add call to ServerMessageManager
-                }
-            }else{
-                cyclePlayers ();
-                ServerMessageManager.getInstance ().cardDrawn (player);
-            }
         }
-        ServerMessageManager.getInstance().gameInformation(getTableController().getTable().getDeck().getTopCardPlayingStack(), getGame().getActivePlayers());
+        ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
+        cyclePlayers();
+        ServerMessageManager.getInstance().cardDrawn(player);
+//            if(getTableController ().validMove (card)){
+//                if(player instanceof ComputerPlayer){
+//                    applyChoice(player, card);
+//                } else {
+//                    ServerMessageManager.getInstance ().playableCardPicked (card, player);
+//                    //todo: add call to ServerMessageManager and implement protoocl
+//                }
+//            }else{
+//                cyclePlayers ();
+//                ServerMessageManager.getInstance ().cardDrawn (player);
+//            }
+//        }
     }
 
     /**
@@ -157,54 +161,44 @@ public class NetworkedGameLogic {
      * @param card the card that Client chose to play
      */
     public void applyChoice(Player player, Card card) {
-        if (card == null){
-            pickNotPlay (player);
-        } else {
-            player.getPlayerHand().getCards().remove(card);
-            getGame().getTable().getDeck().getPlayingStack().add(card);
-            switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
-                case WILD:
-                    if (player instanceof ComputerPlayer) {
-                        computerPlayerApplyWild(getCurrentPlayer ());
-                    } else {
-                        getTableController().applyWild(getCurrentIndex());
-                        cyclePlayers();
-                    }
-                    ServerMessageManager.getInstance().cardPlayed(player, card);
-                    break;
-                case WILD_FOUR:
-                    if (getCurrentPlayer () instanceof ComputerPlayer) {
-                        computerPlayerApplyWild(getCurrentPlayer ());
-                        pickFourCards ();
-                        getGameTUI().pickedCards(4, getCurrentPlayer ());
-                        cyclePlayers();
-                    } else {
-                        applyDrawFour();
-                    }
-                    ServerMessageManager.getInstance().cardPlayed(player, card);
-                    break;
-                case SKIP:
-                    getGame().getTable().setCurrentColor(card.getColor());
-                    applySkip();
-                    ServerMessageManager.getInstance ().cardPlayed (player, card);
-                    break;
-                case REVERSE:
-                    getGame().getTable().setCurrentColor(card.getColor());
-                    applyReverse();
-                    ServerMessageManager.getInstance ().cardPlayed (player, card);
-                    break;
-                case DRAW_TWO:
-                    getGame().getTable().setCurrentColor(card.getColor());
-                    applyDrawTwo();
-                    ServerMessageManager.getInstance ().cardPlayed (player, card);
-                    break;
-                default:
-                    getGame().getTable().setCurrentColor(card.getColor());
+        removeCard(card);
+        getGame().getTable().getDeck().getPlayingStack().add(card);
+        switch (card.getValue()) {
+            case WILD:
+                if (player instanceof ComputerPlayer) {
+                    computerPlayerApplyWild(getCurrentPlayer ());
+                } else {
+                    getTableController().applyWild(getCurrentIndex());
                     cyclePlayers();
-                    ServerMessageManager.getInstance ().cardPlayed (player, card);
-            }
+                }
+                break;
+            case WILD_FOUR:
+                if (getCurrentPlayer () instanceof ComputerPlayer) {
+                    computerPlayerApplyWild(getCurrentPlayer ());
+                    pickFourCards ();
+                    getGameTUI().pickedCards(4, getCurrentPlayer ());
+                    cyclePlayers();
+                } else {
+                    applyDrawFour();
+                }
+                break;
+            case SKIP:
+                getGame().getTable().setCurrentColor(card.getColor());
+                applySkip();
+                break;
+            case REVERSE:
+                getGame().getTable().setCurrentColor(card.getColor());
+                applyReverse();
+                break;
+            case DRAW_TWO:
+                getGame().getTable().setCurrentColor(card.getColor());
+                applyDrawTwo();
+                break;
+            default:
+                getGame().getTable().setCurrentColor(card.getColor());
+                cyclePlayers();
         }
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+        ServerMessageManager.getInstance().cardPlayed(player, card);
     }
 
     /**
@@ -383,5 +377,17 @@ public class NetworkedGameLogic {
      */
     public Card getTopCard(){
         return getTableController ().getTable ().getDeck ().getTopCardPlayingStack ();
+    }
+
+    public void removeCard(Card card) {
+        String color = card.getColor().toString();
+        String value = card.getValue().toString();
+        ArrayList<Card> cards = getCurrentPlayer().getPlayerHand().getCards();
+        for (Card cardInHand : cards) {
+            if (cardInHand.getValue().toString().equals(value) && cardInHand.getColor().toString().equals(color)) {
+                getCurrentPlayer().getPlayerHand().getCards().remove(cardInHand);
+                return;
+            }
+        }
     }
 }

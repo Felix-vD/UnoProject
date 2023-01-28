@@ -1,9 +1,11 @@
 package NetworkClient;
 
+
 import NetworkClient.NetworkCard.NCColor;
 import NetworkClient.NetworkCard.NCValue;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClientHandler.NetworkClientHandler;
+import NetworkClient.NetworkClientTUI.NetworkClientTUI;
 import NetworkClient.NetworkClientTUI.NetworkClientTUI;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import java.io.IOException;
@@ -29,9 +31,11 @@ public class NetworkClient implements Runnable {
 
     private NCColor topColor;
 
-    ArrayList<NetworkCard> hand;
+    private ArrayList<NetworkCard> hand;
     private HashMap<String, NCColor> wildOptions;
-    private Scanner scanner;
+    private NetworkClientHandler handler;
+
+    private boolean canTerminate;
 
     // CONSTRUCTOR:
 
@@ -46,12 +50,12 @@ public class NetworkClient implements Runnable {
         this.topCard = null;
         this.topColor = null;
         this.hand = new ArrayList<>();
+        this.canTerminate = false;
         this.wildOptions = new HashMap<>();
         wildOptions.put("B", NCColor.BLUE);
         wildOptions.put("G", NCColor.GREEN);
         wildOptions.put("Y", NCColor.YELLOW);
         wildOptions.put("R", NCColor.RED);
-        scanner = new Scanner(System.in);
     }
 
     // GETTER:
@@ -120,14 +124,6 @@ public class NetworkClient implements Runnable {
         return this.wildOptions;
     }
 
-    /**
-     * Returns the scanner so that it can be used in methods that require textual input.
-     * @return of type <>Scanner<>
-     */
-    public Scanner getScanner() {
-        return this.scanner;
-    }
-
     // SETTERS:
 
     /**
@@ -169,6 +165,10 @@ public class NetworkClient implements Runnable {
         this.topColor = color;
     }
 
+    public void setCanTerminate(boolean canTerminate) {
+        this.canTerminate = canTerminate;
+    }
+
     // METHODS:
 
     /**
@@ -199,44 +199,36 @@ public class NetworkClient implements Runnable {
      * The method that reads input from the user in terms of whether the user plays, picks, or sends information to the server.
      * @return of type String, representing the valid input.
      */
-    public String readTurnInput() {
-        Scanner scanner = new Scanner(System.in);
-        boolean validInput = false;
-        int number = 0;
+    public String handleTerminalInputFromClient(String input) {
+        // Declare useful variables:
+        int number = -1;
         NetworkCard card = null;
-        String result = ""; // use variable to make wild output the current topcolor property appended with the value of the wild card. / TODO: cross check validator if the card works.
-        while (!validInput) {
-            getNcTUI().regularMessage("Please type a valid number for the card, or D (draw), or Q (quit)\n");
-            String input = scanner.nextLine();
-            if (input.equals("D")) {
-                result = "D";
-                validInput = true;
-            } else if (input.equals("Q")) {
-                result = "Q";
-                validInput = true;
-            } else {
-                try {
-                    number = Integer.parseInt(input);
-                } catch (NumberFormatException e) {
-                    getNcTUI().regularMessage("Invalid command.");
-                }
+        String result = "";
+        // Checking for Draw or Quit:
+        if (input.equals("D")) {
+            return input;
+        } else if (input.equals("Q")) {
+            return input;
+        } else {
+            // Try parsing to an integer instead:
+            try {
+                number = Integer.parseInt(input);
                 if (number > 0 && number <= getHand().size()) {
                     card = getHand().get(number - 1);
                     if (validSelection(card)) {
                         if (card.getColor().equals(NCColor.SPECIAL)) {
                             NCColor newColor = wildChoice();
                             setTopColor(newColor);
-                            validInput = true;
-                        } else {
-                            validInput = true;
                         }
                     }
                 }
+            } catch (NumberFormatException e) {
+                getNcTUI().regularMessage("Invalid command.");
+                return "INVALID";
             }
         }
-        if (card == null) {
-            return result;
-        } else {
+        // If card chosen:
+        if (card != null) {
             if (card.getColor().equals(NCColor.SPECIAL)) {
                 result = getTopColor() + " " + card.getValue().toString();
             } else {
@@ -280,9 +272,10 @@ public class NetworkClient implements Runnable {
         boolean validInput = false;
         String input = "";
         boolean result = false;
+        Scanner scanner = new Scanner(System.in);
         while (!validInput) {
             getNcTUI().playableCardPicked(card);
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             if (input.equals("Y")) {
                 result = true;
                 validInput = true;
@@ -303,10 +296,11 @@ public class NetworkClient implements Runnable {
         boolean validSelection = false;
         String input = "";
         NCColor color = null;
+        Scanner scanner = new Scanner(System.in);
         while (!validSelection) {
             getNcTUI().regularMessage("A wild has been played.");
             getNcTUI().messageScanner("Please type: \nB for BLUE\nG for GREEN\nY for YELLOW\nR for RED\n(Note that the input is case sensitive!)\n> ");
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             if (getWildOptions().containsKey(input)) {
                 validSelection = true;
                 color = getWildOptions().get(input);
@@ -323,9 +317,10 @@ public class NetworkClient implements Runnable {
     public String createPlayerName() {
         boolean validInput = false;
         String name = "";
+        Scanner scanner = new Scanner(System.in);
         while (!validInput) {
             getNcTUI().requestName();
-            name = getScanner().nextLine();
+            name = scanner.nextLine();
             if (name.equals("Q")) {
                 System.exit(0);
             } else if (name.contains("|")) {
@@ -348,9 +343,10 @@ public class NetworkClient implements Runnable {
         boolean validInput = false;
         String input = "";
         int number = 0;
+        Scanner scanner = new Scanner(System.in);
         while (!validInput) {
             getNcTUI().addingComputerPlayers();
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             try {
                 number = Integer.parseInt(input);
             } catch (NumberFormatException e) {
@@ -380,8 +376,9 @@ public class NetworkClient implements Runnable {
         String input = "";
         String result = "";
         boolean validInput = false;
+        Scanner scanner = new Scanner(System.in);
         while (!validInput) {
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             if (input.equals("P")) {
                 validInput = true;
                 result = "PROGRESSIVE";
@@ -406,9 +403,10 @@ public class NetworkClient implements Runnable {
         boolean inetSuccess = false;
         String input = "";
         InetAddress address = null;
+        Scanner scanner = new Scanner(System.in);
         while (!inetSuccess) {
             ncTUI.requestIPAddress(); // initializing IP address.
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             if (input.equals("Q")) {
                 System.exit(0);
             }
@@ -430,9 +428,10 @@ public class NetworkClient implements Runnable {
         boolean portSuccess = false;
         String input = "";
         int port = 0;
+        Scanner scanner = new Scanner(System.in);
         while (!portSuccess) {
             ncTUI.requestPortNumber();
-            input = getScanner().nextLine();
+            input = scanner.nextLine();
             if (input.equals("Q")) {
                 System.exit(0);
             }
@@ -460,7 +459,8 @@ public class NetworkClient implements Runnable {
         try {
             socket = new Socket(address, port);
             this.socket = socket;
-            NetworkClientHandler clh = new NetworkClientHandler(getName(), getSocket(), this);
+            NetworkClientHandler clh = new NetworkClientHandler(getName(), this.socket, this);
+            this.handler = clh;
             Thread cHandler = new Thread(clh);
             cHandler.start();
         } catch (IOException e) {
@@ -472,6 +472,34 @@ public class NetworkClient implements Runnable {
     @Override
     public void run() {
         createConnection();
+        Scanner scanner = new Scanner(System.in);
+        while (!canTerminate) {
+            // Need to read if their turn:
+            String input1 = scanner.nextLine();
+            if (!isTurn) { // If not turn, then send chat messages:
+                handler.doSendMessage(input1);
+            } else { // Otherwise, process the turn:
+                String decision = handleTerminalInputFromClient(input1);
+                while (decision.equals("INVALID")) {
+                    input1 = scanner.nextLine();
+                    decision = handleTerminalInputFromClient(input1);
+                }
+                switch(decision) {
+                    case "D":
+                        System.out.println("Drawing Card");
+                        handler.doDrawCard();
+                        break;
+                    case "Q":
+                        System.out.println("Quitting Game");
+                        handler.doLeaveGame();
+                        break;
+                    default:
+                        System.out.println("Playing card " + decision);
+                        handler.doPlayCard(decision);
+                }
+            }
+        }
+        getNcTUI().regularMessage("Shutting down.");
     }
 
     public static void main(String[] args) {
@@ -479,7 +507,4 @@ public class NetworkClient implements Runnable {
         Thread t1 = new Thread(nc);
         t1.start();
     }
-
-
-
 }

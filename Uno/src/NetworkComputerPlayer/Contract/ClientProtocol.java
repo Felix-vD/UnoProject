@@ -1,9 +1,9 @@
-package NetworkClient.ClientProtocol;
+package NetworkComputerPlayer.Contract;
 
 /**
  * This interface includes all relevant protocol codes, and methods that the client of Uno Game will need to use in order to ensure
  * secure integration with the network protocol that was designed.
- *
+ * This protocol is to be implemented by the handler closest to the client.
  * Relevant JavaDocs are added.
  */
 public interface ClientProtocol {
@@ -26,7 +26,9 @@ public interface ClientProtocol {
         JL("Join Lobby"),
         SM("Send Chat Message"),
         UNO("Say Uno"),
-        RC("Retain Card (do not play card that was picked");
+        RC("Retain Picked Card"),
+        CC("Color Choice"),
+        MC7("Make Choice 7");
 
         private final String action;
 
@@ -61,17 +63,17 @@ public interface ClientProtocol {
      * This method handles the message being sent by the game started (GST).
      * @param gameMode of type {@code String} representing the type/mode of the game
      */
-    void handleGameStarted(String gameMode);
+    void handleBroadcastGameStarted(String gameMode);
 
     /**
      * This method handles the message being sent by the round started (RST).
      */
-    void handleRoundStarted();
+    void handleBroadcastRoundStarted();
 
     /**
      * This method handles the message being sent by the broadcast game information method (BGI).
      * @param topCard of type {@code String} representing the top card on the pile visible to players
-     * @param playerHand of type {@code String} representing the corresponding player's hand
+     * @param playerHand of type {@code String} representing the corresponding playre's hand
      * @param playersList of type {@code String} representing the list of players of the game sorted by the order of turn
      * @param isYourTurn of type {@code String} indicates if it is the player’s turn
      */
@@ -164,6 +166,30 @@ public interface ClientProtocol {
      */
     void handleBroadcastSayUNO();
 
+    /**
+     * This method is intended to handle the possibility when a player picks up a playable card, and is requested whether they want to play it.
+     * @param playableCard of type String, representing the playable card.
+     */
+    void handleDrewPlayableCard(String playableCard);
+
+    /**
+     * This method is intended to handle the request for the player to the left of the dealer for the color of the card.
+     * THIS METHOD IS ONLY HANDLED IN THE EVENT THAT THE FIRST CARD DRAWN FROM THE PILE ONTO THE PLAYING AREA (FROM THE DECK) IS A WILD!
+     */
+    void handleAskColor();
+
+    /**
+     * This method is intended to display to the client when a color is changed.
+     * @param color of type String, representing the new color.
+     */
+    void handleBroadcastColorChange(String color);
+
+    /**
+     * This is a free method: use it to your advantage to display specific information from the server as you would like.
+     * This method will handle the displaying to the client.
+     * @param args of type String, representing multiple arguments of your choice.
+     */
+    void handleBroadcastGameMessage(String... args);
 
     /* Methods implementing protocols from Client to Server */
 
@@ -256,5 +282,25 @@ public interface ClientProtocol {
      * Once the data packet is produced, the sender() method is invoked.
      */
     void doSayUno();
+
+    /**
+     * This method creates an appropriate tag and message corresponding to the choice made by a player whether to retain the Card that they picked.
+     * @param choice of type String, true if they want to play, false if they do not want to play the card.
+     */
+    void doRetainCard(String choice);
+
+    /**
+     * This method creates the appropriate tag and message corresponding to the choice made by the player to the left of the dealer about what color to be played.
+     * This happens under the event that the first card of play (pulled from the deck onto the playing space) is a WILD, meaning the player to the left of the dealer chooses the color.
+     * @param color of type String, representation of color.
+     */
+    void doColorChoice(String color);
+
+    /**
+     * This method creates the appropriate tag and message corresponding to the choice regarding the player to switch cards with in the Seven-0 game-mode.
+     * @param playerName of type String, representing the player with whom they want to change cards with.
+     * @param card of type String, representing the seven that was played and needs to be sent to the server.
+     */
+    void doMakeChoiceSeven(String playerName, String card);
 }
 

@@ -66,6 +66,11 @@ public class ServerMessageManager implements StateRepresentation {
         getServer().sendToHandlers(getServer().getHandlers(), "BPJ", player.getName());
     }
 
+    // TESTING ONLY:
+    public void printToServer(String input) {
+        getServer().printToMain(input);
+    }
+
     /**
      * This method is used to inform when a round has started.
      */
@@ -85,7 +90,7 @@ public class ServerMessageManager implements StateRepresentation {
             // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
             // arg[4] in GI:
             String yourTurn = "";
-            Player playerFound = getServer().getGameController().findPlayerFromName(handler.getPlayerName());
+            Player playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
             int index = PlayersList.getInstance().getList().indexOf(playerFound);
             if (getServer().getGameController().getNetworkedGameLogic() == null) {
 //                getServer().sendToHandlers(getServer().getHandlers(), "CHINESE");
@@ -106,7 +111,7 @@ public class ServerMessageManager implements StateRepresentation {
             String playersInOrder = ""; // TODO: Can be null at some point
             if (playerFound != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
                 // arg[2] in GI
-                playerFound = getServer().getGameController().findPlayerFromName(handler.getPlayerName());
+                playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
                 Hand hand = playerFound.getPlayerHand();
                 for (int i = 0; i < hand.getCards().size(); i++) { // TODO: can be made into a method.
                     Card currentCard = hand.getCards().get(i);
@@ -179,7 +184,7 @@ public class ServerMessageManager implements StateRepresentation {
         } else {
             dir = "<-- counter-clockwise";
         }
-        getServer().sendToHandlers(getServer().getHandlers(), "BPJ", dir);
+        getServer().sendToHandlers(getServer().getHandlers(), "BRS", dir);
     }
 
     /**

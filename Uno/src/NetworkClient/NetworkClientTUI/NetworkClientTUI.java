@@ -1,7 +1,6 @@
 package NetworkClient.NetworkClientTUI;
 
 import NetworkClient.NetworkCard.NetworkCard;
-import Server.Game.Model.ColorSequences;
 import Server.Game.View.Contract.UI;
 
 import java.util.ArrayList;

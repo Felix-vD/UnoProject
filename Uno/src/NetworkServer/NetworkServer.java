@@ -28,10 +28,11 @@ public class NetworkServer implements Runnable, PackageActions {
     private ArrayList<Player> players;
     private NetworkedGameLogic networkedGameLogic;
     private boolean gameReady;
+    private boolean gameOver;
 
     // CONSTRUCTOR:
     public NetworkServer(GameTUI gameTUI) {
-        handlers = new ArrayList<>();
+        this.handlers = new ArrayList<>();
         this.gameTUI = gameTUI;
         PlayersList.getInstance();
         this.players = PlayersList.getInstance().getList();
@@ -39,11 +40,12 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameController = new GameController (this.gameTUI);
         ServerMessageManager.setInstance(this);
         this.gameReady = false;
+        this.gameOver = false;
     }
 
     // Debugging Tool:
 
-    public void printToMain(String input) {
+    public synchronized void printToMain(String input) {
         System.out.println(input);
     }
 
@@ -89,6 +91,10 @@ public class NetworkServer implements Runnable, PackageActions {
         return this.players;
     }
 
+    public ServerMessageManager getManager() {
+        return ServerMessageManager.getInstance();
+    }
+
     /**
      * This method returns whether the game is ready.
      * @return of type boolean, true if it is ready, false if still listening for connections.
@@ -114,6 +120,10 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameReady = true;
     }
 
+    public void gameCompleted() {
+        this.gameOver = true;
+    }
+
     /**
      * This method will create the game using the appropriate controllers.
      */
@@ -128,7 +138,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param name of type String, representing the name.
      * @param playerType of type String, representing the playerName.
      */
-    public boolean createPlayer(String name, String playerType, String strategy) { // TODO: Check for spaces.
+    public synchronized boolean createPlayer(String name, String playerType, String strategy) { // TODO: Check for spaces.
         if (playerType.equals("Human")) {
             // TODO: create the player.
             Player player = new Human(name);
@@ -146,7 +156,7 @@ public class NetworkServer implements Runnable, PackageActions {
     /**
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
-    public void moveToNextPlayer() {
+    public synchronized void moveToNextPlayer() {
         getNetworkedGameLogic().cyclePlayers();
     }
 
@@ -158,7 +168,7 @@ public class NetworkServer implements Runnable, PackageActions {
         // Initialize list of names that we have:
         ArrayList<String> playerNames = new ArrayList<>();
         for (NetworkServerHandler handler: getHandlers()) {
-            playerNames.add(handler.getPlayerName());
+            playerNames.add(handler.getClientName());
         }
         // List of invalid players:
         ArrayList<Player> invalidPlayers = new ArrayList<>();
@@ -195,14 +205,13 @@ public class NetworkServer implements Runnable, PackageActions {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
                 Thread handler = new Thread(nsH);
-                handler.start();
                 getHandlers().add(nsH);
+                handler.start();
                 System.out.println("Client " + getHandlers().size() + " has joined.");
             } catch (IOException e) {
                 System.out.println("Could not create connection.");
             }
         }
-        System.out.println("Reached the end of while-loop");
         getHandlers().get(0).doInformAdmin();
     }
     /**
@@ -220,7 +229,7 @@ public class NetworkServer implements Runnable, PackageActions {
                     System.out.println("Handler is null"); // TODO: For testing purposes.
                 } else { // // TODO: Handler is possibly null.
 //                    System.out.println(handler.getPlayerName());
-                    if (!testingHandler.equals(handler) && handler.getPlayerName().equals(playerName)) {
+                    if (!testingHandler.equals(handler) && handler.getClientName().equals(playerName)) {
                         return false;
                     }
                 }
@@ -237,7 +246,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param gameMode of type GameType, representing the gamemode to be played.
      * @return of type boolean: false if not sufficient players or invalid type, true if start successful.
      */
-    public boolean startGame(String gameMode) {
+    public synchronized boolean startGame(String gameMode) {
         if (!(getGameController().getGame().getActivePlayers().size() >= 2)) {
             return false;
         }
@@ -257,7 +266,10 @@ public class NetworkServer implements Runnable, PackageActions {
         }else {
             getGameController().createGame(GameType.SEVEN_O);
         }
+        System.out.println("Creating Game Now");
         getGameController().gameStart();
+        System.out.println("Game Created Successfully");
+        gameIsReady();
         return true;
     }
 
@@ -268,7 +280,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playing of type boolean, true if playing, false if picking.
      * @return of type boolean, true if all processes successful, false if there was an error.
      */
-    public boolean applyCardPlayed(String card, String playerName, boolean playing) {
+    public synchronized boolean applyCardPlayed(String card, String playerName, boolean playing) {
         // Find Player from Game:
         Player player = getGameController().findPlayerFromName(playerName);
         // Verify that variable player has the turn:
@@ -277,10 +289,12 @@ public class NetworkServer implements Runnable, PackageActions {
         }
         // In the event that a player is playing a card:
         if (playing) {
-            // Split on whitespace:
+            // Split on whitespace to create card:
             String[] colorValue = card.split(" ");
             Card cardToPlay = new Card(colorValue[0], colorValue[1]);
+            // Double-check if the choice is a valid card:
             if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
+                // Apply Choice must use SMM to: display the type of card played.
                 getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
                 // TODO: Account for different GameModes accessing different applyChoice Methods
             }
@@ -288,8 +302,8 @@ public class NetworkServer implements Runnable, PackageActions {
             getGameController().getNetworkedGameLogic().pickNotPlay(player);
             //TODO: Account for different GameModes accessing the right GameLogic
         }
+        ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
         return true;
-        // if valid move, then apply and return true, otherwise return false.
     }
 
     /**
@@ -297,7 +311,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name.
      * @return of type boolean, true if removal successful, false if player could not be found.
      */
-    public boolean removePlayer(String playerName) {
+    public synchronized boolean removePlayer(String playerName) {
         Player playerToRemove = getGameController().findPlayerFromName(playerName);
         if (playerToRemove != null) {
             PlayersList.getInstance().removePlayer(playerToRemove);
@@ -312,11 +326,11 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name of the player.
      * @return of type <>NetworkServerHandler<>.
      */
-    public NetworkServerHandler findHandlerFromName(String playerName) {
+    public synchronized NetworkServerHandler findHandlerFromName(String playerName) {
         checkPlayers();
         NetworkServerHandler sH = null;
         for (NetworkServerHandler handler: getHandlers()) {
-            if (handler.getPlayerName().equals(playerName)) {
+            if (handler.getClientName().equals(playerName)) {
                 sH = handler;
             }
         }
@@ -328,7 +342,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param player of type <>Player<>.
      * @return of type boolean; true if it is their turn, false if not.
      */
-    private boolean isTurn(Player player) {
+    private synchronized boolean isTurn(Player player) {
         return getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(player);
     }
 
@@ -345,7 +359,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method will terminate the handler thread from the game.
      * @param handler of type NetworkServerHandler.
      */
-    public void terminateHandler(NetworkServerHandler handler) {
+    public synchronized void terminateHandler(NetworkServerHandler handler) {
         try {
             handler.getSocket().close();
         } catch (IOException e) {
@@ -376,7 +390,7 @@ public class NetworkServer implements Runnable, PackageActions {
                     System.out.println("Handler was null.");
                 } else if (!handler.getSocket().isConnected()) {
                     getHandlers().remove(handler);
-                    System.out.println(handler.getPlayerName() + " handler was disconnected");
+                    System.out.println(handler.getClientName() + " handler was disconnected");
                 } else {
                     switch(command) {
                         case IAD:
@@ -391,18 +405,22 @@ public class NetworkServer implements Runnable, PackageActions {
                             break;
                         case GST:
                             if (args.length == 2) {
-                                handler.doGameStarted(args[1]);
+                                handler.doBroadcastGameStarted(args[1]);
                             } else {
                                 System.out.println("Error arguments GST");
                             }
                             break;
                         case RST:
                             if (args.length == 1) {
-                                handler.doRoundStarted();
+                                handler.doBroadcastRoundStarted();
                             } else {
                                 System.out.println("Error arguments RST");
                             }
                             break;
+                        case BM:
+                            if (args.length == 2) {
+                                handler.doBroadcastMessage(args[1]);
+                            }
                         case BGI:
                             if (args.length == 5) {
                                 handler.doBroadcastGameInformation(args[1], args[2], args[3], args[4]);
@@ -502,13 +520,52 @@ public class NetworkServer implements Runnable, PackageActions {
         }
     }
 
+    /**
+     * For the purpose of the chat, this method will send the message to all other handlers.
+     * @param handler of type NetworkServerHandler, representing the handler that we do not want the message to be sent to.
+     * @param args of type String, representing the message.
+     */
+    public synchronized void sendToOtherHandlers(NetworkServerHandler handler, String... args) {
+        ArrayList<NetworkServerHandler> handlersList = new ArrayList<>();
+        if (handler != null) {
+            for (NetworkServerHandler nsh: getHandlers()) {
+                if (!nsh.equals(handler)) {
+                    handlersList.add(handler);
+                }
+            }
+            sendToHandlers(handlersList, args);
+        } else {
+            printToMain("Received invalid chat command from a handler that is potentially null.");
+        }
+    }
+
+    public void colorDecisionFW(String choice) {
+
+    }
+
+    public void makeChoiceSeven(String playerName, String card) {
+
+    }
+
     // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or
 
     @Override
     public void run() {
         listenForConnections();
-        while (true) {
-
+        // check for winner and round winner!
+        while (!gameOver) {
+            if (gameReady) {
+                getGameController().getGame().findWinnerInGame();
+                if (getGameController().getGame().getGlobalWinner() != null) {
+                    gameCompleted();
+                    ServerMessageManager.getInstance().gameEnded(getGameController().getGame().getGlobalWinner());
+                }
+                if (getGameController().getGame().getRoundWinner() != null) {
+                    ServerMessageManager.getInstance().roundEnded(getGameController().getGame().getRoundWinner());
+                    getGameController().getGame().setup();
+                    getGameController().getNetworkedGameLogic().firstTurn();
+                }
+            }
         }
     }
 
