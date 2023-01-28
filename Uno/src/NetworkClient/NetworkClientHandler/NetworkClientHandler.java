@@ -1,8 +1,7 @@
 package NetworkClient.NetworkClientHandler;
-
-import NetworkClient.ClientProtocol.ClientProtocol;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
+import NetworkComputerPlayer.Contract.ClientProtocol;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.ServerProtocol.ServerProtocol;
 
@@ -10,10 +9,8 @@ import java.io.*;
 import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 public class NetworkClientHandler implements ClientProtocol, PackageActions, Runnable {
-
     // FIELD VARIABLES:
     private String clientName;
     private Socket socket;
@@ -37,7 +34,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         // Initialize streams:
         try {
             this.in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
-            this.out = new PrintWriter(getSocket().getOutputStream(), true);
+            this.out = new PrintWriter(new OutputStreamWriter(getSocket().getOutputStream()), true);
         } catch (IOException e) {
 
         }
@@ -79,30 +76,13 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         this.clientName = clientName;
     }
 
-    @Override
-    public void run() {
-        // TODO: It is throwing an overflow!
-        doMakeHandshake(getClient().getName(), "Human");
-        boolean keepRunning = true;
-        while (getSocket() != null && getSocket().isConnected() && keepRunning) {
-            String result = readInputFromSocket();
-            if (result.equals("BREAK")) {
-                keepRunning = false;
-                getClient().getNcTUI().regularMessage("Disconnecting");
-            }
-        }
-    }
-
     // READING INPUT FROM SOCKET ------------------------------------------------------
 
     /**
      * This method reads input from the socket connection to determine what information needs to be broadcasted or provided.
      */
-    public String readInputFromSocket() {
-        String result = "";
+    public void readInputFromSocket(String input) {
         try {
-            String input = "";
-            input = in.readLine(); // TODO: Fix breaking up by checking if single value.
             String[] args = dataUnpacker(input);
             System.out.println("Client Handler for " + getClientName() + ": " + input);
             if (args.length == 0) {
@@ -122,7 +102,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                                 handleInformAdmin();
                                 break;
                             case RST:
-                                handleRoundStarted();
+                                handleBroadcastRoundStarted();
                                 break;
                         }
                         break;
@@ -132,7 +112,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                                 handleBroadcastPlayerJoined(args[1]);
                                 break;
                             case GST:
-                                handleGameStarted(args[1]);
+                                handleBroadcastGameStarted(args[1]);
                                 break;
                             case BDC:
                                 handleBroadcastDrewCard(args[1]);
@@ -177,9 +157,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                             case BCP:
                                 handleBroadcastCardPlayed(args[1], args[2]);
                                 break;
-                            case PPC:
-                                handlePickedPlayableCard(args[1], args[2]);
-                                break;
                         }
                         break;
                     case 5:
@@ -191,11 +168,9 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                         System.out.println(ServerProtocol.Errors.E003.getMessage());
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Invalid response from socket of player " + getClient().getName()); // TODO: ADD player name.
-            result = "BREAK";
+        } catch (IllegalArgumentException e) {
+
         }
-        return result;
     }
 
     // SENDING OUTPUT TO SOCKET ------------------------------------------------------
@@ -206,9 +181,10 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * @param input of type String, representing the data packet to be sent.
      */
     public void sendThroughSocket(String input) {
+
 //        try {
-            out.println(input);
-//            out.flush();
+        out.println(input);
+        System.out.println(out.checkError());
 //        } catch (IOException e) {
             System.out.println("ClientHandler for " + getClientName() + " Sent: " + input);
 //        }
@@ -216,6 +192,9 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     // HANDLE METHODS -----------------------------------------------------------------
 
+    public void handleAnyMessage(String input) {
+        getClient().getNcTUI().message(input);
+    }
     /**
      * This method handles the request for user decision regarding the instance where they pick up a playable card.
      * @param card of type String, representing the playable card that was picked.
@@ -268,7 +247,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * @param gameMode of type {@code String} representing the type/mode of the game
      */
     @Override
-    public void handleGameStarted(String gameMode) {
+    public void handleBroadcastGameStarted(String gameMode) {
         getClient().getNcTUI().message(gameMode + " Uno is the selected game mode. Preparing game...");
     }
 
@@ -276,7 +255,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * This method handles the message being sent by the round started (RST).
      */
     @Override
-    public void handleRoundStarted() {
+    public void handleBroadcastRoundStarted() {
         getClient().getNcTUI().message("The round begins... NOW");
     }
 
@@ -325,20 +304,10 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         }
         output += "\n";
         if (isYourTurn.equals("true")) {
+            getClient().getNcTUI().regularMessage("Info: " +isYourTurn);
             getClient().setTurn(true);
             output += "It is your turn! You have 30 seconds.\n";
             getClient().getNcTUI().messageScanner(output);
-            String decision = getClient().readTurnInput();
-            switch(decision) {
-                case "D":
-                    doDrawCard();
-                    break;
-                case "Q":
-                    doLeaveGame();
-                    break;
-                default:
-                    doPlayCard(decision);
-            }
         } else {
             getClient().setTurn(false);
             output += "Waiting for player to make move...";
@@ -481,7 +450,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     @Override
     public void handleBroadcastMessage(String message) {
-
+        getClient().getNcTUI().regularMessage(message);
     }
 
     /**
@@ -493,16 +462,28 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     }
 
+    @Override
+    public void handleDrewPlayableCard(String playableCard) {
+
+    }
+
+    @Override
+    public void handleAskColor() {
+
+    }
+
+    @Override
+    public void handleBroadcastColorChange(String color) {
+
+    }
+
+    @Override
+    public void handleBroadcastGameMessage(String... args) {
+
+    }
+
     // SEND METHODS -------------------------------------------------------
 
-    /**
-     * This method is called when the Client wants to retain a card that they picked (not play a picked card).
-     * @param card of type String, representing the card.
-     */
-    public void doRetainCard(String card) {
-        String message = dataPackager(ClientCommand.RC.toString(), card);
-        sendThroughSocket(message);
-    }
     /**
      * This method creates the appropriate tag and message corresponding to the make handshake (MH)..
      * The method initializes the handshake of the client and the server with the parameters provided.
@@ -556,6 +537,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doPlayCard(String card) {
         String message = dataPackager(ClientCommand.PC.toString(), card);
+        System.out.println("Before package");
+        getClient().setTurn(false);
         sendThroughSocket(message);
     }
 
@@ -567,6 +550,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doDrawCard() {
         String message = dataPackager(ClientCommand.DC.toString());
+        getClient().setTurn(false);
         sendThroughSocket(message);
     }
 
@@ -615,7 +599,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     @Override
     public void doSendMessage(String message) {
-
+        String output = dataPackager("SM", getClientName() + " said: " + message);
+        sendThroughSocket(output);
     }
 
     /**
@@ -627,6 +612,39 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doSayUno() {
 
+    }
+
+    /**
+     * This method is called when the Client wants to retain a card that they picked (not play a picked card).
+     * @param card of type String, representing the card.
+     */
+    @Override
+    public void doRetainCard(String card) {
+        String message = dataPackager(ClientCommand.RC.toString(), card);
+        sendThroughSocket(message);
+    }
+
+    @Override
+    public void doColorChoice(String color) {
+
+    }
+
+    @Override // Must be treated as combination of playcard and with choice of whom to switch with.
+    public void doMakeChoiceSeven(String playerName, String card) {
+
+    }
+
+    @Override
+    public void run() {
+        doMakeHandshake(getClient().getName(), "Human");
+        while (getSocket() != null && getSocket().isConnected()) {
+            try {
+                readInputFromSocket(in.readLine());
+            } catch (IOException e) {
+
+            }
+        }
+        getClient().setCanTerminate(true);
     }
 
 }

@@ -1,9 +1,5 @@
 package NetworkClient.NetworkCard;
 
-import Server.Game.Model.Card.Card;
-import Server.Game.Model.Card.Color;
-import Server.Game.Model.Card.Value;
-
 public class NetworkCard {
     // FIELD VARIABLES:
 
