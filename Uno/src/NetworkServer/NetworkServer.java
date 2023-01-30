@@ -8,6 +8,8 @@ import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import Server.Game.Controller.ModelControllers.GameController;
 import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
+import Server.Game.Controller.ModelControllers.NetworkedProgressiveGameLogic;
+import Server.Game.Controller.ModelControllers.NetworkedSeven0GameLogic;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
@@ -27,6 +29,8 @@ public class NetworkServer implements Runnable, PackageActions {
     private GameController gameController;
     private ArrayList<Player> players;
     private NetworkedGameLogic networkedGameLogic;
+    private NetworkedSeven0GameLogic networkedSeven0GameLogic;
+    private NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
     private boolean gameReady;
     private boolean gameOver;
 
@@ -76,6 +80,22 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
+     * This method returns the NetworkedProgressiveGameLogic that is being used in the game.
+     * @return of type <>NetworkedProgressiveGameLogic<>
+     */
+    public NetworkedProgressiveGameLogic getNetworkedProgressiveGameLogic() {
+        return networkedProgressiveGameLogic;
+    }
+
+    /**
+     * This method returns the NetworkedSeven0GameLogic that is being used in the game.
+     * @return of type <>NetworkedSeven0GameLogic<>
+     */
+    public NetworkedSeven0GameLogic getNetworkedSeven0GameLogic() {
+        return networkedSeven0GameLogic;
+    }
+
+    /**
      * Returns the GameController managed by the server.
      * @return of type <>GameController<>.
      */
@@ -114,6 +134,21 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
+     * This method sets the GameLogic once the admin has decided.
+     * @param networkedProgressiveGameLogic of type <>NetworkedProgressiveGameLogic<>, representing the GameLogic.
+     */
+    public void setNetworkedProgressiveGameLogic(NetworkedProgressiveGameLogic networkedProgressiveGameLogic) {
+        this.networkedProgressiveGameLogic = networkedProgressiveGameLogic;
+    }
+    /**
+     * This method sets the GameLogic once the admin has decided.
+     * @param networkedSeven0GameLogic of type <>NetworkedSeven0GameLogic<>, representing the GameLogic.
+     */
+    public void setNetworkedSeven0GameLogic(NetworkedSeven0GameLogic networkedSeven0GameLogic) {
+        this.networkedSeven0GameLogic = networkedSeven0GameLogic;
+    }
+
+    /**
      * This method will make the game ready to terminate listening for connections.
      */
     public void gameIsReady() {
@@ -139,12 +174,12 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerType of type String, representing the playerName.
      */
     public synchronized boolean createPlayer(String name, String playerType, String strategy) { // TODO: Check for spaces.
-        if (playerType.equals("Human")) {
+        if (playerType.equals("human_player")) {
             // TODO: create the player.
             Player player = new Human(name);
             PlayersList.getInstance().getList().add(player);
             return true;
-        } else if (playerType.equals("Computer")) {
+        } else if (playerType.equals("computer_player")) {
             // TODO: create the strategy for the player.
             Player player = new ComputerPlayer(name);
             PlayersList.getInstance().getList().add(player);
@@ -251,7 +286,7 @@ public class NetworkServer implements Runnable, PackageActions {
             return false;
         }
         GameType gameType = null;
-        System.out.println(gameMode);
+        System.out.println("\nGameMode is: " + gameMode);
         try {
             gameType = GameType.valueOf(gameMode);
         } catch (IllegalArgumentException e) {
@@ -261,12 +296,17 @@ public class NetworkServer implements Runnable, PackageActions {
         if(gameType == GameType.NORMAL){
             setNetworkedGameLogic(getGameController().getNetworkedGameLogic());
             getGameController().createGame(GameType.NORMAL);
+            getGameController().setGameType(GameType.NORMAL);
         } else if (gameType == GameType.PROGRESSIVE) {
+            setNetworkedProgressiveGameLogic(getGameController().getNetworkedProgressiveGameLogic());
             getGameController().createGame(GameType.PROGRESSIVE);
+            getGameController().setGameType(GameType.PROGRESSIVE);
         }else {
+            setNetworkedSeven0GameLogic(getGameController().getNetworkedSeven0GameLogic());
             getGameController().createGame(GameType.SEVEN_O);
+            getGameController().setGameType(GameType.SEVEN_O);
         }
-        System.out.println("Creating Game Now");
+        System.out.println("Creating Game Now\n");
         getGameController().gameStart();
         System.out.println("Game Created Successfully");
         gameIsReady();
@@ -284,7 +324,7 @@ public class NetworkServer implements Runnable, PackageActions {
         // Find Player from Game:
         Player player = getGameController().findPlayerFromName(playerName);
         // Verify that variable player has the turn:
-        if (!isTurn(player)) {
+        if (!isTurn(player) && playing) {
             return false;
         }
         // In the event that a player is playing a card:
@@ -293,16 +333,38 @@ public class NetworkServer implements Runnable, PackageActions {
             String[] colorValue = card.split(" ");
             Card cardToPlay = new Card(colorValue[0], colorValue[1]);
             // Double-check if the choice is a valid card:
-            if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
-                // Apply Choice must use SMM to: display the type of card played.
-                getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
-                // TODO: Account for different GameModes accessing different applyChoice Methods
+            if(getGameController().getGameType() == GameType.NORMAL){
+                if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
+                    getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
+                }
+            } else if (getGameController().getGameType() == GameType.SEVEN_O) {
+                if(getGameController().getNetworkedSeven0GameLogic().getTableController().validMove(cardToPlay)){
+                    getGameController().getNetworkedSeven0GameLogic().applyChoiceSeven0(player, cardToPlay);
+                }
+            }else{
+                if(getGameController().getNetworkedProgressiveGameLogic().getTableController().validMove(cardToPlay)){
+                    getGameController().getNetworkedProgressiveGameLogic().applyChoiceProgressive(player, cardToPlay);
+                }
             }
+
+
+//            if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
+//                // Apply Choice must use SMM to: display the type of card played.
+//                // TODO: Account for different GameModes accessing different applyChoice Methods
+//                if(getGameController().getGameType() == GameType.NORMAL){
+//                    getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
+//                } else if (getGameController().getGameType() == GameType.PROGRESSIVE) {
+//                    getGameController().getNetworkedProgressiveGameLogic().applyChoiceProgressive(player, cardToPlay);
+//                }else{
+//                    getGameController().getNetworkedSeven0GameLogic().applyChoiceSeven0(player, cardToPlay);
+//                }
+//            }
+            ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
         } else {
             getGameController().getNetworkedGameLogic().pickNotPlay(player);
             //TODO: Account for different GameModes accessing the right GameLogic
         }
-        ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+
         return true;
     }
 
@@ -343,7 +405,14 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean; true if it is their turn, false if not.
      */
     private synchronized boolean isTurn(Player player) {
-        return getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(player);
+        if(getGameController ().getGameType ()==GameType.NORMAL){
+            return getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(player);
+        } else if (getGameController ().getGameType () == GameType.SEVEN_O) {
+            return getGameController ().getNetworkedSeven0GameLogic ().getCurrentPlayer ().equals (player);
+        }else{
+            return getGameController ().getNetworkedProgressiveGameLogic ().getCurrentPlayer ().equals (player);
+        }
+
     }
 
     /**
@@ -543,8 +612,17 @@ public class NetworkServer implements Runnable, PackageActions {
 
     }
 
+    /**
+     * This is used in the Seven 0 game mode. When a player plays a seven he has to chooce one other player to switch
+     * hands with, this method will switch their hands.
+     * @param playerName other player who has been chosen to switch hands with
+     * @param card the seven that was played
+     */
     public void makeChoiceSeven(String playerName, String card) {
-
+        Player otherPlayer = getGameController().findPlayerFromName(playerName);
+        getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer);
+        applyCardPlayed(card, getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
+        ServerMessageManager.getInstance().handsSwapped(playerName, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName());
     }
 
     // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or

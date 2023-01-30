@@ -6,6 +6,7 @@ import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.ColorSequences;
+import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.Contract.StateRepresentation;
 
@@ -95,17 +96,46 @@ public class ServerMessageManager implements StateRepresentation {
             if (getServer().getGameController().getNetworkedGameLogic() == null) {
 //                getServer().sendToHandlers(getServer().getHandlers(), "CHINESE");
             }
-            if (index == getServer().getGameController().getNetworkedGameLogic().getCurrentIndex()) {
-                yourTurn = "true";
-            } else {
-                yourTurn = "false";
+            if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
+                if (index == getServer().getGameController().getNetworkedGameLogic().getCurrentIndex()) {
+                    yourTurn = "true";
+                } else {
+                    yourTurn = "false";
+                }
+            } else if (getServer ().getGameController ().getGameType () == GameType.SEVEN_O) {
+                if (index == getServer().getGameController().getNetworkedSeven0GameLogic ().getCurrentIndex()) {
+                    yourTurn = "true";
+                } else {
+                    yourTurn = "false";
+                }
+            }else{
+                if (index == getServer().getGameController().getNetworkedProgressiveGameLogic ().getCurrentIndex ()) {
+                    yourTurn = "true";
+                } else {
+                    yourTurn = "false";
+                }
             }
+
             // arg[1] in GI
             String card = "";
-            if (topCard.getColor().equals(Color.SPECIAL)) {
-                card = getServer().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
-            } else {
-                card = cardRepresentation(topCard);
+            if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
+                if (topCard.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                } else {
+                    card = cardRepresentation(topCard);
+                }
+            }else if (getServer ().getGameController ().getGameType () == GameType.SEVEN_O) {
+                if (topCard.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getNetworkedSeven0GameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                } else {
+                    card = cardRepresentation(topCard);
+                }
+            }else{
+                if (topCard.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getNetworkedProgressiveGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                } else {
+                    card = cardRepresentation(topCard);
+                }
             }
             String handView = "";
             String playersInOrder = ""; // TODO: Can be null at some point
@@ -118,7 +148,7 @@ public class ServerMessageManager implements StateRepresentation {
                     if (i == (hand.getCards().size() - 1)) {
                         handView += cardRepresentation(currentCard);
                     } else {
-                        handView += cardRepresentation(currentCard) + ":";
+                        handView += cardRepresentation(currentCard) + ";";
                     }
                 }
                 // arg[3]
@@ -126,7 +156,7 @@ public class ServerMessageManager implements StateRepresentation {
                 for (int i = 0; i < players.size(); i++) {
                     Player pl = players.get(i);
                     String piece;
-                    piece =  pl.getName() + ":" + pl.getPlayerHand().getCards().size() + ":" + pl.getScore();
+                    piece =  pl.getName() + ":" + pl.getScore() + ":" + pl.getPlayerHand().getCards().size();
                     if (i == (players.size() - 1)) {
                         playersInOrder += piece;
                     } else {
@@ -162,7 +192,7 @@ public class ServerMessageManager implements StateRepresentation {
     public void playableCardPicked(Card card, Player player) {
         NetworkServerHandler sH = getServer().findHandlerFromName(player.getName());
         // TODO: Implement one-way methods for the case where the player picked up a valid card.
-        getServer().sendToHandler(sH, card.toString(), player.getName());
+        getServer().sendToHandler(sH,"DPC", card.toString());
     }
 
     /**
@@ -209,5 +239,29 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void gameEnded(Player winnerGame) {
         getServer().sendToHandlers(getServer().getHandlers(), "BPJ", winnerGame.getName());
+    }
+    /**
+     * This method sends the information regarding which players swapped their Hands.
+     * @param otherPLayer the player whose hand got switched with the hand of the player who played a seven
+     * @param thisPlayer the player who played a seven to switch hands
+     */
+    public void handsSwapped(String otherPLayer, String thisPlayer){
+        String message = "Player" + otherPLayer + " and " + thisPlayer + " swapped their hands.";
+        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
+    }
+    /**
+     * This method sends the information regarding how many cards were picked up by a player during progressive game
+     * mode.
+     * @param cardsPickedUp amount of cards picked up
+     * @param playerNameWhoPickedCards String name of player who picked up the cards
+     */
+    public void cardsPickedUp(int cardsPickedUp, String playerNameWhoPickedCards){
+        String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp;
+        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
+    }
+
+    public void canPlayDrawTwoWildFour(String onlyPossibleChoice, int amountOfCardToBePickedUp){
+        String message = "You can play a " + onlyPossibleChoice + " otherwise you will have to pick up " + amountOfCardToBePickedUp + " cards.";
+        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
     }
 }

@@ -16,6 +16,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     private int strikes;
     private BufferedReader in;
     private PrintWriter out;
+    private boolean canTerminate;
 
     // CONSTRUCTOR:
     public NetworkServerHandler(Socket socket, NetworkServer server) {
@@ -40,13 +41,16 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     public void run() {
         setUpConnection();
         server.printToMain("Server Handler activated.");
-        while (socket != null && socket.isConnected()) {
+        while (!canTerminate) {
             try {
                 readInputFromSocket(in.readLine());
             } catch (IOException e) {
                 server.printToMain("Socket Crashed!");
+                handleClientDisconnected();
+                this.canTerminate = true;
             }
         }
+        server.printToMain("\nHandler for " + getClientName() + " has disconnected.");
     }
 
     // READ METHOD FROM CLIENT -----------------------------------------------------------------
@@ -65,9 +69,11 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
                 if (command.equals(ClientProtocol.ClientCommand.DC)) {
                     server.printToMain("\nDrawing Card.");
                     handleDrawCard();
+
                 } else if (command.equals(ClientProtocol.ClientCommand.LG)) {
                     server.printToMain("\nLeaving.");
                     handleLeaveGame();
+
                 } else if (command.equals(ClientProtocol.ClientCommand.UNO)) {
                     server.printToMain("\nSaid Uno.");
                     handleSayUno();
@@ -76,21 +82,27 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
                 if (command.equals(ClientProtocol.ClientCommand.SG)) {
                     server.printToMain("\n" + command.toString());
                     handleStartGame(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.PC)) {
                     server.printToMain("\n" + command.toString());
                     handlePlayCard(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.CL)) {
                     server.printToMain("\n" + command.toString());
                     handleCreateLobby(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.JL)) {
                     server.printToMain("\n" + command.toString());
                     handleJoinLobby(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.SM)) {
                     server.printToMain("\n" + command.toString());
                     handleSendMessage(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.RC)) {
                     server.printToMain("\n" + command.toString());
                     handleRetainCard(args[1]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.CC)) {
                     server.printToMain("\n" + command.toString());
                     handleColorChoice(args[1]);
@@ -99,9 +111,11 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
                 if (command.equals(ClientProtocol.ClientCommand.MH)) {
                     server.printToMain("\n" + command.toString());
                     handleHandshake(args[1], args[2]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.ACP)) {
                     server.printToMain("\n" + command.toString());
                     handleAddComputerPlayer(args[1], args[2]);
+
                 } else if (command.equals(ClientProtocol.ClientCommand.MC7)) {
                     server.printToMain("\n" + command.toString());
                     handleMakeChoiceSeven(args[1], args[2]);
@@ -152,7 +166,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     @Override
     public void handleHandshake(String playerName, String playerType) {
         setClientName(playerName);
-        System.out.println("Received Player Name: " + playerName);
+        System.out.println("\nReceived Player Name: " + playerName);
         if (!server.validName(playerName, playerType, this)) {
             doSendErrorCode(Errors.E002);
             System.out.println("Invalid name: " + playerName);
@@ -178,7 +192,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void handlePlayCard(String card) {
-        System.out.println("Card to be played by " + getClientName() + " is: " + card);
+        System.out.println("\nCard to be played by " + getClientName() + " is: " + card);
         if (!server.applyCardPlayed(card, getClientName(), true)) {
             doSendErrorCode(Errors.E010);
         }
@@ -353,7 +367,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void handleClientDisconnected() {
-        server.printToMain(getClientName() + " disconnected.");
+        server.printToMain("\n" + getClientName() + " disconnected.");
         server.removePlayer(getClientName());
         server.terminateHandler(this);
     }
