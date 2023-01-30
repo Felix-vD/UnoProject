@@ -81,18 +81,33 @@ public class NetworkClientTUI implements UI {
         messageScanner("The card you picked (" + card + ") is playable. Would you like to play it? Type Y/N:\n> ");
     }
 
+    /**
+     * This method is used to display the chat field area.
+     */
     public void chatPrompt() {
         messageScanner("Send Chat > ");
     }
 
+    /**
+     * Method for requesting decision regarding picking a playable card.
+     * @param card of type String, representing the card.
+     */
     public void pickedCard(String card) {
         messageScanner("You picked the playable card: " + card + ". Would you like to play it? Type Y/N.");
     }
 
+    /**
+     * Method for requesting color choice.
+     */
     public void colorChoice() {
         messageScanner("A wild is the first card of play. You are asked to choose a color. Please choose between B, G, Y, R:");
     }
 
+    /**
+     * Method used to display players for MC7 call.
+     * @param cardSelected of type String, representing selected card.
+     * @param players of type String[], representing all players.
+     */
     public void displayPlayers(String cardSelected, String[] players) {
         String output = "You chose the card: " + cardSelected;
         for (int i = 0; i < players.length; i++) {
@@ -106,6 +121,13 @@ public class NetworkClientTUI implements UI {
         output += "\n";
         output += "Please type the number corresponding to the player's position.";
         messageScanner(output);
+    }
+
+    /**
+     * Method to print out text area.
+     */
+    public void yourTurn() {
+        System.out.print("\nEnter Turn (Number of card or D for Draw) > ");
     }
 
 

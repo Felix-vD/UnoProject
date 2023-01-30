@@ -115,7 +115,6 @@ public class ServerMessageManager implements StateRepresentation {
                     yourTurn = "false";
                 }
             }
-
             // arg[1] in GI
             String card = "";
             if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {

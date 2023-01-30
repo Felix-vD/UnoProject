@@ -613,7 +613,7 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This is used in the Seven 0 game mode. When a player plays a seven he has to chooce one other player to switch
+     * This is used in the Seven 0 game mode. When a player plays a seven he has to choose one other player to switch
      * hands with, this method will switch their hands.
      * @param playerName other player who has been chosen to switch hands with
      * @param card the seven that was played

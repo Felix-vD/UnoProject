@@ -5,7 +5,7 @@ import NetworkClient.NetworkCard.NCValue;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClientHandler.NetworkClientHandler;
 import NetworkClient.NetworkClientTUI.NetworkClientTUI;
-import NetworkServer.ServerProtocol.ServerProtocol;
+
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
@@ -62,80 +62,117 @@ public class NetworkClient implements Runnable {
     public void run() {
         createConnection();
         Scanner scanner = new Scanner(System.in);
-        while (!canTerminate && (getPlayerState() != PlayerStates.SETUP)) {
-            boolean validInput = false;
-            String text = scanner.nextLine();
-            switch (getPlayerState()) {
-                case CHAT:
-                    getNcTUI().chatPrompt(); // must validate chat message
-                    handler.doSendMessage(text);
-                    break;
-                case DREW_PLAYABLE_CARD:
-                    boolean dpp = decidePlayOrPick(text); // if valid, method calls the corresponding do-method.
-                    if (!dpp) {
-                        getNcTUI().playableCardPicked(pickedCard);
-                    } else {
-                        setPlayerState(PlayerStates.CHAT);
+        while (!canTerminate && (getPlayerState() != PlayerStates.SETUP)) { // might be worthwhile to put TUI statement here and then enter switches...
+            String text = ""; // try moving this into the methods...
+            synchronized(this) {
+                while (getPlayerState().equals(PlayerStates.WAITING)) {
+                    try {
+                        wait();
+                    } catch (InterruptedException e) {
+                        System.out.println("\nDecision to be made...");
                     }
-                    break;
-                case INFORM_ADMIN:
-                    boolean acp = adminAddComputerPlayers(9, text);
-                    if (!acp) { // if valid, method deals with adding CPU with handler do-methods.
+                }
+                switch (getPlayerState()) {
+                    case DREW_PLAYABLE_CARD:
+                        getNcTUI().playableCardPicked(this.pickedCard);
+                        text = scanner.nextLine();
+                        boolean dpp = decidePlayOrPick(text); // if valid, then the corresponding do-methods are called within decidePlayOrPick().
+                        while (!dpp) {
+                            getNcTUI().playableCardPicked(pickedCard);
+                            text = scanner.nextLine();
+                            dpp = decidePlayOrPick(text);
+                        }
+                        setPlayerState(PlayerStates.WAITING);
+                        break;
+                    case INFORM_ADMIN:
+                        System.out.println("Got here.");
                         getNcTUI().addingComputerPlayers();
-                    } else {
+                        text = scanner.nextLine();
+                        boolean acp = adminAddComputerPlayers(9, text); // if valid, then the corresponding do-methods are called.
+                        while (!acp) {
+                            getNcTUI().addingComputerPlayers();
+                            text = scanner.nextLine();
+                            acp = adminAddComputerPlayers(9, text);
+                        }
                         setPlayerState(PlayerStates.AWAITING_START);
-                    }
-                    break;
-                case AWAITING_START:
-                    boolean as = startGame(text);
-                    if (!as) {
+                        break;
+                    case AWAITING_START:
                         getNcTUI().gameStart();
-                    } else {
-                        setPlayerState(PlayerStates.CHAT);
-                    }
-                    break;
-                case COLOR_CHOICE:
-                    boolean cc = requestColorChoice(text);
-                    if (!cc) {
+                        text = scanner.nextLine();
+                        boolean as = startGame(text);
+                        while (!as) {
+                            getNcTUI().gameStart();
+                            text = scanner.nextLine();
+                            as = startGame(text);
+                        }
+                        setPlayerState(PlayerStates.WAITING);
+                        break;
+                    case COLOR_CHOICE:
                         getNcTUI().colorChoice();
-                    } else {
-                        setPlayerState(PlayerStates.CHAT);
-                    }
-                    break;
-                case TURN:
-
+                        text = scanner.nextLine();
+                        boolean cc = requestColorChoice(text);
+                        while (!cc) {
+                            getNcTUI().colorChoice();
+                            text = scanner.nextLine();
+                            cc = requestColorChoice(text);
+                        }
+                        setPlayerState(PlayerStates.WAITING);
+                        break;
+                    case TURN:
+                        getNcTUI().yourTurn();
+                        text = scanner.nextLine();
                         String turn = turnChoice(text);
-                        if (turn.equals("D")) {
-                            handler.doDrawCard();
-                            setPlayerState(PlayerStates.CHAT);
-                        } else if (turn.equals("Q")) {
-                            handler.doLeaveGame();
-                            setPlayerState(PlayerStates.CHAT); // a state for leaving?
-                        } else if (turn.equals("INVALID")) {
-                            getNcTUI().regularMessage("\n");
-                        } else if (turn.equals("MC7")) {
-                            System.out.println("You must make a choice of a player with whom to switch hands with.");
-                            setPlayerState(PlayerStates.MAKE_CHOICE_7);
-                        } else {
-                            handler.doPlayCard(turn);
-                            setPlayerState(PlayerStates.CHAT);
+                        boolean validInput = false;
+                        while (!validInput) {
+                            if (turn.equals("D")) {
+                                handler.doDrawCard();
+                                setPlayerState(PlayerStates.WAITING);
+                                validInput = true;
+                            } else if (turn.equals("Q")) {
+                                handler.doLeaveGame();
+                                setPlayerState(PlayerStates.WAITING); // a state for leaving?
+                                validInput = true;
+                            } else if (turn.equals("INVALID")) {
+                                getNcTUI().regularMessage("\nInvalid command. Please try again.\n");
+                                getNcTUI().yourTurn();
+                                text = scanner.nextLine();
+                                turn = turnChoice(text);
+                            } else if (turn.equals("MC7") && gameType.equals("SEVEN-O")) {
+                                System.out.println("You must make a choice of a player with whom to switch hands with.");
+                                setPlayerState(PlayerStates.MAKE_CHOICE_7);
+                                validInput = true;
+                            } else {
+                                handler.doPlayCard(turn);
+                                setPlayerState(PlayerStates.WAITING);
+                                validInput = true;
+                            }
                         }
                         break;
-
-
-                case MAKE_CHOICE_7:
-                    String pChoice = requestSwapChoice(getTopCard().toString(), text);
-                    if (pChoice.equals("INVALID")) {
-                        System.out.println("Please type a valid name.");
-                    } else {
-                        handler.doMakeChoiceSeven(pChoice, getTopCard().toString());
-                        setPlayerState(PlayerStates.CHAT);
+                    case MAKE_CHOICE_7:
+                        getNcTUI().displayPlayers(getTopCard().toString(), getGamePlayers());
+                        text = scanner.nextLine();
+                        String pChoice = requestSwapChoice(getTopCard().toString(), text);
+                        boolean validSelection = false;
+                        while (!validSelection) {
+                            if (pChoice.equals("INVALID")) {
+                                System.out.println("Please type a valid name.");
+                                text = scanner.nextLine();
+                                pChoice = requestSwapChoice(getTopCard().toString(), text);
+                            } else {
+                                handler.doMakeChoiceSeven(pChoice, getTopCard().toString());
+                                validSelection = true;
+                            }
+                        }
+                        setPlayerState(PlayerStates.WAITING);
+                        break;
+                    case DISCONNECTING:
+                        getNcTUI().regularMessage("Shutting down. Thank you for playing.");
+                        System.exit(0);
+                        break;
                     }
-                    break;
+                }
             }
         }
-        getNcTUI().regularMessage("Shutting down. Thank you for playing.");
-    }
 
     // GETTERS ---------------------------------------------------------------------------------------------------------
 
@@ -334,7 +371,6 @@ public class NetworkClient implements Runnable {
                     }
                 }
             } catch (NumberFormatException e) {
-                getNcTUI().regularMessage("Invalid command. Please try again.");
                 return "INVALID";
             }
         }
@@ -343,7 +379,6 @@ public class NetworkClient implements Runnable {
             if (card.getColor().equals(NCColor.SPECIAL)) {
                 result = getTopColor() + " " + card.getValue().toString();
             } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("SEVEN_O")) { // FIX Seven-0
-                setPlayerState(PlayerStates.MAKE_CHOICE_7);
                 result = "MC7";
             } else {
                 result = card.toString();
@@ -396,6 +431,7 @@ public class NetworkClient implements Runnable {
 
     /**
      * This method is called when the player chooses a wild-card.
+     * // TODO: Change scanner.
      * @return of type NCColor.
      */
     public NCColor wildChoice() {
@@ -458,7 +494,6 @@ public class NetworkClient implements Runnable {
                 for (Map.Entry<String, String> pair: result.entrySet()) {
                     handler.doAddComputerPlayer(pair.getKey(), pair.getValue());
                 }
-                setPlayerState(PlayerStates.AWAITING_START);
                 return true;
             } else {
                 getNcTUI().regularMessage("Please make sure you enter a valid number of players.");
@@ -474,7 +509,6 @@ public class NetworkClient implements Runnable {
      * @return of type String, representing the game-type.
      */
     public boolean startGame(String input) {
-        getNcTUI().gameStart();
         String result = "";
         if (input.equals("P")) {
             handler.doStartGame("PROGRESSIVE");
@@ -496,7 +530,6 @@ public class NetworkClient implements Runnable {
      * @return of type boolean; true if successful, false if validations failed.
      */
     public boolean requestColorChoice(String input) {
-        getNcTUI().colorChoice();
         if (wildOptions.containsKey(input)) {
             String color = wildOptions.get(input).toString();
             handler.doColorChoice(color);
@@ -513,7 +546,6 @@ public class NetworkClient implements Runnable {
      * @return of type String, representing either the name of the player selected, or INVALID in case it was not a valid command.
      */
     public String requestSwapChoice(String cardSelected, String input) {
-        getNcTUI().displayPlayers(cardSelected, getGamePlayers());
         int number;
         try {
             number = Integer.parseInt(input);
@@ -540,6 +572,7 @@ public class NetworkClient implements Runnable {
         while (!inetSuccess) {
             ncTUI.requestIPAddress(); // initializing IP address.
             input = scanner.nextLine();
+            System.out.println("Please wait momentarily...");
             if (input.equals("Q")) {
                 System.exit(0);
             }
@@ -547,7 +580,8 @@ public class NetworkClient implements Runnable {
                 address = InetAddress.getByName(input);
                 inetSuccess = true;
             } catch (UnknownHostException e) {
-                ncTUI.message("Could not open connection. Please try again.\n");
+                System.out.println("\n");
+                ncTUI.message("Could not open connection. Please try again.");
             }
         }
         return address;
@@ -572,6 +606,7 @@ public class NetworkClient implements Runnable {
                 port = Integer.parseInt(input);
                 portSuccess = true;
             } catch (NumberFormatException e) {
+                System.out.println("\n");
                 ncTUI.message("Invalid input, please try again.\n");
             }
         }
@@ -584,7 +619,6 @@ public class NetworkClient implements Runnable {
     public void createConnection() {
         // declare useful variables.
         createPlayerName();
-        System.out.println(getName());
         InetAddress address = createIPAddress();
         int port = createPort();
         Socket socket = null;
@@ -596,7 +630,7 @@ public class NetworkClient implements Runnable {
             this.handler = clh;
             Thread cHandler = new Thread(clh);
             cHandler.start();
-            setPlayerState(PlayerStates.CHAT);
+            setPlayerState(PlayerStates.WAITING);
         } catch (IOException e) {
             ncTUI.message("The socket could not be created. Please re-run.");
             System.exit(0);

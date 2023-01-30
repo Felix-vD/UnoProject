@@ -8,8 +8,6 @@ import NetworkClient.PlayerStates;
 
 import java.io.*;
 import java.net.Socket;
-import java.util.HashMap;
-import java.util.Map;
 
 public class NetworkClientHandler implements ClientProtocol, PackageActions, Runnable {
     // FIELD VARIABLES --------------------------------------------------------------------------
@@ -47,15 +45,17 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void run() {
         doMakeHandshake(getClient().getName(), "human_player");
-        while (getSocket() != null && getSocket().isConnected() && !isTerminated()) {
+        while ((getSocket() != null && getSocket().isConnected()) && !isTerminated()) {
             try {
                 readInputFromSocket(in.readLine());
             } catch (IOException e) {
                 System.out.println("\nCommunication with the server has been compromised. Terminating connection...");
                 setTerminated(true);
+                getClient().setCanTerminate(true);
+                setDisconnecting();
             }
         }
-        getClient().setCanTerminate(true);
+        System.out.println("Terminated connection.");
     }
 
     // GETTER -----------------------------------------------------------------------------------------------------
@@ -118,7 +118,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     public void readInputFromSocket(String input) {
         try {
             String[] args = dataUnpacker(input);
-            System.out.println("Client Handler for " + getClientName() + ": " + input);
             if (args.length == 0) {
                 System.out.println(ServerProtocol.Errors.E003.getMessage()); //
             }
@@ -131,7 +130,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                         handleAcceptHandshake();
                     } else if (command.equals(ServerProtocol.ServerCommands.IAD)) {
                         handleInformAdmin();
-                    } else if (command.equals(ServerProtocol.ServerCommands.BRS)) {
+                    } else if (command.equals(ServerProtocol.ServerCommands.RST)) {
                         handleBroadcastRoundStarted();
                     } else if (command.equals(ServerProtocol.ServerCommands.AC)) {
                         handleAskColor();
@@ -199,7 +198,58 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     public void sendThroughSocket(String input) {
         out.println(input);
-        System.out.println("\n" + "Decision sent. Errors in sending: " + out.checkError());
+    }
+
+    // SYNCHRONIZED UPDATE-STATE METHODS:
+
+    /**
+     * This method is used to set the PlayerState to INFORM_ADMIN and notify the client.
+     */
+    public void setAdmin() {
+        getClient().setPlayerState(PlayerStates.INFORM_ADMIN);
+        synchronized(getClient()) {
+            getClient().notifyAll();
+        }
+    }
+
+    /**
+     * This method is used to set the PlayerState to DISCONNECTING and notify the client.
+     */
+    public void setDisconnecting() {
+        getClient().setPlayerState(PlayerStates.DISCONNECTING);
+        synchronized(getClient()) {
+            getClient().notifyAll();
+        }
+    }
+
+    /**
+     * This method is used to set the PlayerState to TURN and notify the client.
+     */
+    public void setTurn() {
+        getClient().setPlayerState(PlayerStates.TURN);
+        synchronized(getClient()) {
+            getClient().notifyAll();
+        }
+    }
+
+    /**
+     * This method is used to set the PlayerState to DREW_PLAYABLE_CARD and notify the client.
+     */
+    public void setDecisionPlayableCard() {
+        getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
+        synchronized(getClient()) {
+            getClient().notifyAll();
+        }
+    }
+
+    /**
+     * This method is used to set the PlayerState to COLOR_CHOICE and notify the client.
+     */
+    public void setDecisionColor() {
+        getClient().setPlayerState(PlayerStates.COLOR_CHOICE);
+        synchronized(getClient()) {
+            getClient().notifyAll();
+        }
     }
 
     // HANDLE METHODS -----------------------------------------------------------------
@@ -219,8 +269,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void handleInformAdmin() {
         getClient().getNcTUI().message("You are the admin for this game.");
-        getClient().setPlayerState(PlayerStates.INFORM_ADMIN);
-        getClient().getNcTUI().addingComputerPlayers();
+        setAdmin();
     }
 
     /**
@@ -299,12 +348,11 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         }
         output += "\n";
         if (isYourTurn.equals("true")) {
-            getClient().getNcTUI().regularMessage("Info: " +isYourTurn);
-            getClient().setPlayerState(PlayerStates.TURN);
+            setTurn();
             output += "It is your turn! You have 30 seconds.\n";
             getClient().getNcTUI().messageScanner(output);
         } else {
-            getClient().setPlayerState(PlayerStates.CHAT);
+            getClient().setPlayerState(PlayerStates.WAITING);
             output += "Waiting for player to make move...";
             getClient().getNcTUI().message(output);
         }
@@ -459,15 +507,13 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     @Override
     public void handleDrewPlayableCard(String playableCard) {
-        getClient().getNcTUI().pickedCard(playableCard);
         getClient().setPickedCard(playableCard);
-        getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
+        setDecisionPlayableCard();
     }
 
     @Override
     public void handleAskColor() {
-        getClient().getNcTUI().regularMessage("Awaiting color decision; first-card was wild...");
-        getClient().setPlayerState(PlayerStates.COLOR_CHOICE);
+        setDecisionColor();
     }
 
     @Override
@@ -538,7 +584,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doPlayCard(String card) {
         String message = dataPackager(ClientCommand.PC.toString(), card);
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
@@ -550,7 +595,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doDrawCard() {
         String message = dataPackager(ClientCommand.DC.toString());
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
@@ -562,7 +606,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doLeaveGame() {
         String message = dataPackager(ClientCommand.LG.toString());
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
         this.setTerminated(true);
         // TODO: terminate connection?
@@ -623,21 +666,18 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doRetainCard(String card) {
         String message = dataPackager(ClientCommand.RC.toString(), card);
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
     @Override
     public void doColorChoice(String color) {
         String message = dataPackager(ClientCommand.CC.toString(), color);
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
     @Override
     public void doMakeChoiceSeven(String playerName, String card) {
         String message = dataPackager(ClientCommand.MC7.toString(), playerName, card);
-        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
