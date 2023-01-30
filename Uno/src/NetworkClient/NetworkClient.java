@@ -1,11 +1,9 @@
 package NetworkClient;
 
-
 import NetworkClient.NetworkCard.NCColor;
 import NetworkClient.NetworkCard.NCValue;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClientHandler.NetworkClientHandler;
-import NetworkClient.NetworkClientTUI.NetworkClientTUI;
 import NetworkClient.NetworkClientTUI.NetworkClientTUI;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import java.io.IOException;
@@ -14,37 +12,31 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 public class NetworkClient implements Runnable {
-    // FIELD VARIABLES:
-    private boolean isTurn;
-    private String latestGameInformation;
-
+    // FIELD VARIABLES ---------------------------------------------------------------------------------------------------------
     private Socket socket;
-
     private String name;
-
     private NetworkClientTUI ncTUI;
-
     private NetworkCard topCard;
-
     private NCColor topColor;
-
     private ArrayList<NetworkCard> hand;
     private HashMap<String, NCColor> wildOptions;
     private NetworkClientHandler handler;
-
     private boolean canTerminate;
+    private PlayerStates playerState;
+    private String pickedCard;
+    private String[] gamePlayers;
+    private String gameType;
 
-    // CONSTRUCTOR:
+    // CONSTRUCTOR ---------------------------------------------------------------------------------------------------------
 
     /**
      * The constructor to create a NetworkClient thread that reads from System.in when asked.
      */
     public NetworkClient() {
-        this.isTurn = false;
-        this.latestGameInformation = "";
         this.name = "";
         ncTUI = new NetworkClientTUI();
         this.topCard = null;
@@ -56,17 +48,96 @@ public class NetworkClient implements Runnable {
         wildOptions.put("G", NCColor.GREEN);
         wildOptions.put("Y", NCColor.YELLOW);
         wildOptions.put("R", NCColor.RED);
+        this.playerState = PlayerStates.SETUP;
+        this.gameType = "";
     }
 
-    // GETTER:
+    // RUN() METHOD ---------------------------------------------------------------------------------------------------------
 
     /**
-     * This method will return the latest game information.
-     * @return of type String, representing the latest game information.
+     * This method is responsible for the execution of the game using the PlayerStates enum where applicable to give the
+     * user chances of doing different things when the handler sets the case to that.
      */
-    public String getLatestGameInformation() {
-        return this.latestGameInformation;
+    @Override
+    public void run() {
+        createConnection();
+        Scanner scanner = new Scanner(System.in);
+        while (!canTerminate && (getPlayerState() != PlayerStates.SETUP)) {
+            boolean validInput = false;
+            String text = scanner.nextLine();
+            switch (getPlayerState()) {
+                case CHAT:
+                    getNcTUI().chatPrompt(); // must validate chat message
+                    handler.doSendMessage(text);
+                    break;
+                case DREW_PLAYABLE_CARD:
+                    boolean dpp = decidePlayOrPick(text); // if valid, method calls the corresponding do-method.
+                    if (!dpp) {
+                        getNcTUI().playableCardPicked(pickedCard);
+                    } else {
+                        setPlayerState(PlayerStates.CHAT);
+                    }
+                    break;
+                case INFORM_ADMIN:
+                    boolean acp = adminAddComputerPlayers(9, text);
+                    if (!acp) { // if valid, method deals with adding CPU with handler do-methods.
+                        getNcTUI().addingComputerPlayers();
+                    } else {
+                        setPlayerState(PlayerStates.AWAITING_START);
+                    }
+                    break;
+                case AWAITING_START:
+                    boolean as = startGame(text);
+                    if (!as) {
+                        getNcTUI().gameStart();
+                    } else {
+                        setPlayerState(PlayerStates.CHAT);
+                    }
+                    break;
+                case COLOR_CHOICE:
+                    boolean cc = requestColorChoice(text);
+                    if (!cc) {
+                        getNcTUI().colorChoice();
+                    } else {
+                        setPlayerState(PlayerStates.CHAT);
+                    }
+                    break;
+                case TURN:
+
+                        String turn = turnChoice(text);
+                        if (turn.equals("D")) {
+                            handler.doDrawCard();
+                            setPlayerState(PlayerStates.CHAT);
+                        } else if (turn.equals("Q")) {
+                            handler.doLeaveGame();
+                            setPlayerState(PlayerStates.CHAT); // a state for leaving?
+                        } else if (turn.equals("INVALID")) {
+                            getNcTUI().regularMessage("\n");
+                        } else if (turn.equals("MC7")) {
+                            System.out.println("You must make a choice of a player with whom to switch hands with.");
+                            setPlayerState(PlayerStates.MAKE_CHOICE_7);
+                        } else {
+                            handler.doPlayCard(turn);
+                            setPlayerState(PlayerStates.CHAT);
+                        }
+                        break;
+
+
+                case MAKE_CHOICE_7:
+                    String pChoice = requestSwapChoice(getTopCard().toString(), text);
+                    if (pChoice.equals("INVALID")) {
+                        System.out.println("Please type a valid name.");
+                    } else {
+                        handler.doMakeChoiceSeven(pChoice, getTopCard().toString());
+                        setPlayerState(PlayerStates.CHAT);
+                    }
+                    break;
+            }
+        }
+        getNcTUI().regularMessage("Shutting down. Thank you for playing.");
     }
+
+    // GETTERS ---------------------------------------------------------------------------------------------------------
 
     /**
      * This method returns the socket that will be used for the connection.
@@ -124,7 +195,39 @@ public class NetworkClient implements Runnable {
         return this.wildOptions;
     }
 
-    // SETTERS:
+    /**
+     * Returns the current PlayerState.
+     * @return of type <>PlayerStates<>.
+     */
+    public PlayerStates getPlayerState() {
+        return this.playerState;
+    }
+
+    /**
+     * Returns the current list of players within the game.
+     * @return of type String[].
+     */
+    public String[] getGamePlayers() {
+        return this.gamePlayers;
+    }
+
+    /**
+     * This method returns the playable card that was picked (must be called after updated by ClientHandler).
+     * @return of type String, representing the picked card.
+     */
+    public String getPickedCard() {
+        return this.pickedCard;
+    }
+
+    /**
+     * This method is used to retrieve the game type.
+     * @return of type String, representing the game type.
+     */
+    public String getGameType() {
+        return this.gameType;
+    }
+
+    // SETTERS ---------------------------------------------------------------------------------------------------------
 
     /**
      * This method sets the topCard when the ClientHandler receives new information.
@@ -132,21 +235,6 @@ public class NetworkClient implements Runnable {
      */
     public void setTopCard(NetworkCard topCard) {
         this.topCard = topCard;
-    }
-
-    /**
-     * This method allows the ClientHandler to set whether it is the NetworkClient's turn.
-     */
-    public void setTurn(boolean turn) {
-        this.isTurn = turn;
-    }
-
-    /**
-     * The method takes the latest game information from the NetworkClientHandler and then sets it to the field variable.
-     * @param latestGameInformation of type String, representing the unprocessed data packet from the NetworkClientHandler.
-     */
-    public void setLatestGameInformation(String latestGameInformation) {
-        this.latestGameInformation = latestGameInformation;
     }
 
     /**
@@ -165,8 +253,44 @@ public class NetworkClient implements Runnable {
         this.topColor = color;
     }
 
+    /**
+     * This method sets the termination status of the player.
+     * @param canTerminate of type boolean, representing the termination status.
+     */
     public void setCanTerminate(boolean canTerminate) {
         this.canTerminate = canTerminate;
+    }
+
+    /**
+     * This method sets the state of the player.
+     * @param playerState of type <>PlayerStates<>, representing the state of the player.
+     */
+    public void setPlayerState(PlayerStates playerState) {
+        this.playerState = playerState;
+    }
+
+    /**
+     * This method is used to set the playable card that was picked.
+     * @param card of type String, representing the picked card.
+     */
+    public void setPickedCard(String card) {
+        this.pickedCard = card;
+    }
+
+    /**
+     * This method is used to set the array of game players.
+     * @param gamePlayers of type String, representing the game players.
+     */
+    public void setGamePlayers(String[] gamePlayers) {
+        this.gamePlayers = gamePlayers;
+    }
+
+    /**
+     * This method sets the game type as started by the server.
+     * @param gameType of type String, representing the game-type.
+     */
+    public void setGameType(String gameType) {
+        this.gameType = gameType.toLowerCase();
     }
 
     // METHODS:
@@ -179,27 +303,11 @@ public class NetworkClient implements Runnable {
     }
 
     /**
-     * The method that determines whether the client is allowed to use the System.in to any good effect (only when it is their turn).
-     * @return True if the can type, and if so, readInput() can be called. Else, returns false.
+     * The method that processes input from the user in terms of whether the user plays or picks.
+     * @param input of type String, representing the typed input from the scanner.
+     * @return of type String, representing the output to be assessed based on the processing.
      */
-    public boolean canType() {
-        return isTurn;
-    }
-
-    /**
-     * The method that enables the ClientHandler to pass the necessary broadcasting information to the
-     * @param protocolCode represents the ProtocolCode so that the NetworkClientTUI can format the messages accordingly.
-     * @param message represents the information that was passed to be displayed to the NetworkClient.
-     */
-    public void display(ServerProtocol.ServerCommands protocolCode, String message) {
-
-    }
-
-    /**
-     * The method that reads input from the user in terms of whether the user plays, picks, or sends information to the server.
-     * @return of type String, representing the valid input.
-     */
-    public String handleTerminalInputFromClient(String input) {
+    public String turnChoice(String input) {
         // Declare useful variables:
         int number = -1;
         NetworkCard card = null;
@@ -216,14 +324,17 @@ public class NetworkClient implements Runnable {
                 if (number > 0 && number <= getHand().size()) {
                     card = getHand().get(number - 1);
                     if (validSelection(card)) {
+                        setTopCard(card);
                         if (card.getColor().equals(NCColor.SPECIAL)) {
                             NCColor newColor = wildChoice();
                             setTopColor(newColor);
+                        } else {
+                            setTopColor(card.getColor());
                         }
                     }
                 }
             } catch (NumberFormatException e) {
-                getNcTUI().regularMessage("Invalid command.");
+                getNcTUI().regularMessage("Invalid command. Please try again.");
                 return "INVALID";
             }
         }
@@ -231,6 +342,9 @@ public class NetworkClient implements Runnable {
         if (card != null) {
             if (card.getColor().equals(NCColor.SPECIAL)) {
                 result = getTopColor() + " " + card.getValue().toString();
+            } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("SEVEN_O")) { // FIX Seven-0
+                setPlayerState(PlayerStates.MAKE_CHOICE_7);
+                result = "MC7";
             } else {
                 result = card.toString();
             }
@@ -240,8 +354,8 @@ public class NetworkClient implements Runnable {
 
     /**
      * This method, in tandem with NetworkClientTUI, will check whether the chosen card is valid.
+     * @param card of type <>NetworkCard<>, representing the card.
      * @return If the move is valid, then true is returned. Otherwise, false.
-     * TODO: GAME INFORMATION NEEDS TO PASS THE WILD COLOR!
      */
     public boolean validSelection(NetworkCard card) {
         if (!card.getColor().equals(NCColor.SPECIAL)) {
@@ -265,31 +379,23 @@ public class NetworkClient implements Runnable {
 
     /**
      * This method is used to request the client if they would like to play the card that they picked.
-     * @param card of type String, representing the card.
-     * @return of type boolean: true if they are playing the card, false if not. In the event of false, the server needs to be informed to cycle. // TODO
+     * @return of type boolean: true if the decision was successfully handled, false if it wasn't.
      */
-    public boolean decidePlayOrPick(String card) {
-        boolean validInput = false;
-        String input = "";
-        boolean result = false;
-        Scanner scanner = new Scanner(System.in);
-        while (!validInput) {
-            getNcTUI().playableCardPicked(card);
-            input = scanner.nextLine();
-            if (input.equals("Y")) {
-                result = true;
-                validInput = true;
-            } else if (input.equals("N")) {
-                validInput = true;
-            } else {
-                getNcTUI().regularMessage("Please type Y/N!");
-            }
+    public boolean decidePlayOrPick(String input) {
+        if (input.equals("Y")) {
+            handler.doPlayCard(this.pickedCard);
+            return true;
+        } else if (input.equals("N")) {
+            handler.doRetainCard(this.pickedCard);
+            return true;
+        } else {
+            getNcTUI().regularMessage("Please type Y/N!");
+            return false;
         }
-        return result;
     }
 
     /**
-     * This method is called when the player plays a wild.
+     * This method is called when the player chooses a wild-card.
      * @return of type NCColor.
      */
     public NCColor wildChoice() {
@@ -314,7 +420,7 @@ public class NetworkClient implements Runnable {
      * the name is requested again.
      * @return of type String, representing the name of the client.
      */
-    public String createPlayerName() {
+    public void createPlayerName() {
         boolean validInput = false;
         String name = "";
         Scanner scanner = new Scanner(System.in);
@@ -331,7 +437,6 @@ public class NetworkClient implements Runnable {
             }
         }
         setName(name);
-        return name;
     }
 
     /**
@@ -339,61 +444,89 @@ public class NetworkClient implements Runnable {
      * @param spaces of type int, representing the number of spaces.
      * @return of type HashMap<String, String>, representing the CPU names and their strategies. // TODO: change method after adding more strategies.
      */
-    public HashMap<String, String> adminAddComputerPlayers(int spaces) {
-        boolean validInput = false;
-        String input = "";
+    public boolean adminAddComputerPlayers(int spaces, String input) {
         int number = 0;
-        Scanner scanner = new Scanner(System.in);
-        while (!validInput) {
-            getNcTUI().addingComputerPlayers();
-            input = scanner.nextLine();
-            try {
-                number = Integer.parseInt(input);
-            } catch (NumberFormatException e) {
-
-            }
+        try {
+            number = Integer.parseInt(input);
             if (number <= spaces) {
-                validInput = true;
+                HashMap<String, String> result = new HashMap<>();
+                String strategy = "BASIC";
+                for (int i = 0; i < number; i++) {
+                    String name = "BOT" + (i+1);
+                    result.put(name, strategy);
+                }
+                for (Map.Entry<String, String> pair: result.entrySet()) {
+                    handler.doAddComputerPlayer(pair.getKey(), pair.getValue());
+                }
+                setPlayerState(PlayerStates.AWAITING_START);
+                return true;
             } else {
                 getNcTUI().regularMessage("Please make sure you enter a valid number of players.");
             }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number entered.");
         }
-        HashMap<String, String> result = new HashMap<>();
-        String strategy = "BASIC";
-        for (int i = 0; i < number; i++) {
-            String name = "BOT" + (i+1);
-            result.put(name, strategy);
-        }
-        return result;
+        return false;
     }
 
     /**
      * This method is invoked to essentially request the game type and then begin the game.
      * @return of type String, representing the game-type.
      */
-    public String startGame() {
+    public boolean startGame(String input) {
         getNcTUI().gameStart();
-        String input = "";
         String result = "";
-        boolean validInput = false;
-        Scanner scanner = new Scanner(System.in);
-        while (!validInput) {
-            input = scanner.nextLine();
-            if (input.equals("P")) {
-                validInput = true;
-                result = "PROGRESSIVE";
-            } else if (input.equals("S")) {
-                validInput = true;
-                result = "SEVEN-0";
-            } else if (input.equals("R")) {
-                validInput = true;
-                result = "NORMAL";
-            } else {
-                getNcTUI().regularMessage("Please enter either P, S, or R.");
-            }
+        if (input.equals("P")) {
+            handler.doStartGame("PROGRESSIVE");
+            return true;
+        } else if (input.equals("S")) {
+            handler.doStartGame("SEVEN_O");
+            return true;
+        } else if (input.equals("R")) {
+            handler.doStartGame("NORMAL");
+            return true;
+        } else {
+            return false;
         }
-        return result;
     }
+
+    /**
+     * This method is used to request the color choice when a WILD card is unveiled from the deck from the outset.
+     * @param input of type String, representing the user's decision.
+     * @return of type boolean; true if successful, false if validations failed.
+     */
+    public boolean requestColorChoice(String input) {
+        getNcTUI().colorChoice();
+        if (wildOptions.containsKey(input)) {
+            String color = wildOptions.get(input).toString();
+            handler.doColorChoice(color);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * This method is used to request the hands being swapped in the SEVEN-0 version of a game.
+     * @param cardSelected of type String, representing the card that was selected. (A Seven).
+     * @param input of type String, representing the user's decision.
+     * @return of type String, representing either the name of the player selected, or INVALID in case it was not a valid command.
+     */
+    public String requestSwapChoice(String cardSelected, String input) {
+        getNcTUI().displayPlayers(cardSelected, getGamePlayers());
+        int number;
+        try {
+            number = Integer.parseInt(input);
+            if (number > 0 && number < getGamePlayers().length) {
+                return getGamePlayers()[number - 1];
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("INVALID");
+        }
+        return "INVALID";
+    }
+
+    // NETWORK CREATION METHODS ---------------------------------------------------------------------------------------
 
     /**
      * This method uses a scanner to create the InetAddress that the server occupies.
@@ -463,43 +596,11 @@ public class NetworkClient implements Runnable {
             this.handler = clh;
             Thread cHandler = new Thread(clh);
             cHandler.start();
+            setPlayerState(PlayerStates.CHAT);
         } catch (IOException e) {
             ncTUI.message("The socket could not be created. Please re-run.");
             System.exit(0);
         }
-    }
-
-    @Override
-    public void run() {
-        createConnection();
-        Scanner scanner = new Scanner(System.in);
-        while (!canTerminate) {
-            // Need to read if their turn:
-            String input1 = scanner.nextLine();
-            if (!isTurn) { // If not turn, then send chat messages:
-                handler.doSendMessage(input1);
-            } else { // Otherwise, process the turn:
-                String decision = handleTerminalInputFromClient(input1);
-                while (decision.equals("INVALID")) {
-                    input1 = scanner.nextLine();
-                    decision = handleTerminalInputFromClient(input1);
-                }
-                switch(decision) {
-                    case "D":
-                        System.out.println("Drawing Card");
-                        handler.doDrawCard();
-                        break;
-                    case "Q":
-                        System.out.println("Quitting Game");
-                        handler.doLeaveGame();
-                        break;
-                    default:
-                        System.out.println("Playing card " + decision);
-                        handler.doPlayCard(decision);
-                }
-            }
-        }
-        getNcTUI().regularMessage("Shutting down.");
     }
 
     public static void main(String[] args) {
@@ -508,3 +609,5 @@ public class NetworkClient implements Runnable {
         t1.start();
     }
 }
+
+

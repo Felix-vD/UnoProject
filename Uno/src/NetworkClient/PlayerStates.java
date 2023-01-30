@@ -1,0 +1,5 @@
+package NetworkClient;
+
+public enum PlayerStates {
+    SETUP, CHAT, DREW_PLAYABLE_CARD, INFORM_ADMIN, MAKE_CHOICE_7, COLOR_CHOICE, TURN, AWAITING_START
+}

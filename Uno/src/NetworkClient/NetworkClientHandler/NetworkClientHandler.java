@@ -4,6 +4,7 @@ import NetworkClient.NetworkClient;
 import NetworkComputerPlayer.Contract.ClientProtocol;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.ServerProtocol.ServerProtocol;
+import NetworkClient.PlayerStates;
 
 import java.io.*;
 import java.net.Socket;
@@ -11,14 +12,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class NetworkClientHandler implements ClientProtocol, PackageActions, Runnable {
-    // FIELD VARIABLES:
+    // FIELD VARIABLES --------------------------------------------------------------------------
     private String clientName;
     private Socket socket;
     private NetworkClient client;
-    BufferedReader in;
-    PrintWriter out;
+    private BufferedReader in;
+    private PrintWriter out;
+    private boolean terminated;
 
-    // CONSTRUCTOR:
+    // CONSTRUCTOR -----------------------------------------------------------------------------------------------------
 
     /**
      * The socket created after the handshake between NetworkClient and NetworkServer is used to create a thread NetworkClientHandler.
@@ -29,18 +31,34 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         this.clientName = clientName;
         this.socket = socket;
         this.client = client;
-        System.out.println("Connected.");
         this.clientName = "";
+        this.terminated = false;
         // Initialize streams:
         try {
             this.in = new BufferedReader(new InputStreamReader(getSocket().getInputStream()));
             this.out = new PrintWriter(new OutputStreamWriter(getSocket().getOutputStream()), true);
         } catch (IOException e) {
-
+            getClient().getNcTUI().regularMessage("Error in connecting to Server.");
+            getClient().setCanTerminate(true);
         }
     }
 
-    // GETTER:
+    // RUN() METHOD: -----------------------------------------------------------------------------------------------------
+    @Override
+    public void run() {
+        doMakeHandshake(getClient().getName(), "human_player");
+        while (getSocket() != null && getSocket().isConnected() && !isTerminated()) {
+            try {
+                readInputFromSocket(in.readLine());
+            } catch (IOException e) {
+                System.out.println("\nCommunication with the server has been compromised. Terminating connection...");
+                setTerminated(true);
+            }
+        }
+        getClient().setCanTerminate(true);
+    }
+
+    // GETTER -----------------------------------------------------------------------------------------------------
 
     /**
      * Returns the socket monitored by the handler.
@@ -66,7 +84,15 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         return this.clientName;
     }
 
-    // SETTER:
+    /**
+     * This method returns the termination status of this Client Handler.
+     * @return of type boolean, true if it can terminate, false if it must stay alive.
+     */
+    public boolean isTerminated() {
+        return terminated;
+    }
+
+    // SETTER -----------------------------------------------------------------------------------------------------
 
     /**
      * This method sets the client name.
@@ -76,7 +102,15 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         this.clientName = clientName;
     }
 
-    // READING INPUT FROM SOCKET ------------------------------------------------------
+    /**
+     * This method is used to set the termination status of the client.
+     * @param terminated of type boolean, representing the termination status.
+     */
+    public void setTerminated(boolean terminated) {
+        this.terminated = terminated;
+    }
+
+    // READING INPUT FROM SOCKET ----------------------------------------------------------------------------
 
     /**
      * This method reads input from the socket connection to determine what information needs to be broadcasted or provided.
@@ -92,88 +126,71 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                 handleSendErrorCode(args[0]);
             } else {
                 ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
-                switch(args.length) {
-                    case 1:
-                        switch(command) {
-                            case AH:
-                                handleAcceptHandshake();
-                                break;
-                            case IAD:
-                                handleInformAdmin();
-                                break;
-                            case RST:
-                                handleBroadcastRoundStarted();
-                                break;
-                        }
-                        break;
-                    case 2:
-                        switch(command) {
-                            case BPJ:
-                                handleBroadcastPlayerJoined(args[1]);
-                                break;
-                            case GST:
-                                handleBroadcastGameStarted(args[1]);
-                                break;
-                            case BDC:
-                                handleBroadcastDrewCard(args[1]);
-                                break;
-                            case BTS:
-                                handleBroadcastTurnSkipped(args[1]);
-                                break;
-                            case BRS:
-                                handleBroadcastReverse(args[1]);
-                                break;
-                            case BLG:
-                                handleBroadcastLeftGame(args[1]);
-                                break;
-                            case RP:
-                                handleRemindPlay(args[1]);
-                                break;
-                            case RE:
-                                handleRoundEnded(args[1]);
-                                break;
-                            case GE:
-                                handleGameEnded(args[1]);
-                                break;
-                            case LOL:
-                                handleBroadcastListOfLobbies(args[1]);
-                                break;
-                            case BCL:
-                                handleBroadcastCreatedLobby(args[1]);
-                                break;
-                            case BJL:
-                                handleBroadcastPlayerJoinedLobby(args[1]);
-                                break;
-                            case BM:
-                                handleBroadcastMessage(args[1]);
-                                break;
-                            case BUNO:
-                                handleBroadcastSayUNO();
-                                break;
-                        }
-                        break;
-                    case 3:
-                        switch(command) {
-                            case BCP:
-                                handleBroadcastCardPlayed(args[1], args[2]);
-                                break;
-                        }
-                        break;
-                    case 5:
-                        if (command == ServerProtocol.ServerCommands.BGI) {
-                            handleBroadcastGameInformation(args[1], args[2], args[3], args[4]);
-                        }
-                        break;
-                    default:
-                        System.out.println(ServerProtocol.Errors.E003.getMessage());
+                if (args.length == 1) {
+                    if (command.equals(ServerProtocol.ServerCommands.AH)) {
+                        handleAcceptHandshake();
+                    } else if (command.equals(ServerProtocol.ServerCommands.IAD)) {
+                        handleInformAdmin();
+                    } else if (command.equals(ServerProtocol.ServerCommands.BRS)) {
+                        handleBroadcastRoundStarted();
+                    } else if (command.equals(ServerProtocol.ServerCommands.AC)) {
+                        handleAskColor();
+                    } else {
+                        handleSendErrorCode("E006");
+                    }
+                } else if (args.length == 2) {
+                    if (command.equals(ServerProtocol.ServerCommands.BPJ)) {
+                        handleBroadcastPlayerJoined(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.GST)) {
+                        handleBroadcastGameStarted(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BDC)) {
+                        handleBroadcastDrewCard(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BTS)) {
+                        handleBroadcastTurnSkipped(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BRS)) {
+                        handleBroadcastReverse(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BLG)) {
+                        handleBroadcastLeftGame(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.RP)) {
+                        handleRemindPlay(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.RE)) {
+                        handleRoundEnded(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.GE)) {
+                        handleGameEnded(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.ERR)) {
+                        handleSendErrorCode(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.DPC)) {
+                        getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
+                        handleDrewPlayableCard(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BCC)) {
+                        handleBroadcastColorChange(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.LOL)) {
+                        handleBroadcastListOfLobbies(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BJL)) {
+                        handleBroadcastPlayerJoinedLobby(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BM)) {
+                        handleBroadcastMessage(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.BUNO)) {
+                        handleBroadcastSayUNO();
+                    } else {
+                        handleSendErrorCode("E006");
+                    }
+                } else if (args.length == 3) {
+                    if (command.equals(ServerProtocol.ServerCommands.BCP)) {
+                        handleBroadcastCardPlayed(args[1], args[2]);
+                    }
+                } else if (args.length == 5) {
+                    if (command.equals(ServerProtocol.ServerCommands.BGI)) {
+                        handleBroadcastGameInformation(args[1], args[2], args[3], args[4]);
+                    }
                 }
             }
         } catch (IllegalArgumentException e) {
-
+            getClient().getNcTUI().regularMessage(getClientName() + "'s Client Handler: Invalid argument detected.");
         }
     }
 
-    // SENDING OUTPUT TO SOCKET ------------------------------------------------------
+    // SENDING OUTPUT TO SOCKET  -----------------------------------------------------------------------------------------------------
 
     /**
      * This method sends the valid data packet through the socket so that it can be used by the NetworkServer to update the state of the game.
@@ -181,32 +198,11 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * @param input of type String, representing the data packet to be sent.
      */
     public void sendThroughSocket(String input) {
-
-//        try {
         out.println(input);
-        System.out.println(out.checkError());
-//        } catch (IOException e) {
-            System.out.println("ClientHandler for " + getClientName() + " Sent: " + input);
-//        }
+        System.out.println("\n" + "Decision sent. Errors in sending: " + out.checkError());
     }
 
     // HANDLE METHODS -----------------------------------------------------------------
-
-    public void handleAnyMessage(String input) {
-        getClient().getNcTUI().message(input);
-    }
-    /**
-     * This method handles the request for user decision regarding the instance where they pick up a playable card.
-     * @param card of type String, representing the playable card that was picked.
-     * @param playerName of type String, representing the name of the player.
-     */
-    public void handlePickedPlayableCard(String card, String playerName) {
-        if (getClient().decidePlayOrPick(card)) {
-            doPlayCard(card);
-        } else {
-            doRetainCard(card);
-        }
-    }
 
     /**
      * This method informs the client that the handshake was accepted (AH).
@@ -223,12 +219,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void handleInformAdmin() {
         getClient().getNcTUI().message("You are the admin for this game.");
-        HashMap<String, String> mapOfBots = getClient().adminAddComputerPlayers(9); // TODO: Need to be able to update.
-        for (Map.Entry<String, String> pair: mapOfBots.entrySet()) {
-            doAddComputerPlayer(pair.getKey(), pair.getValue());
-        }
-        String gameMode = getClient().startGame();
-        doStartGame(gameMode);
+        getClient().setPlayerState(PlayerStates.INFORM_ADMIN);
+        getClient().getNcTUI().addingComputerPlayers();
     }
 
     /**
@@ -248,6 +240,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     @Override
     public void handleBroadcastGameStarted(String gameMode) {
+        getClient().setGameType(gameMode);
         getClient().getNcTUI().message(gameMode + " Uno is the selected game mode. Preparing game...");
     }
 
@@ -282,17 +275,19 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         getClient().setTopColor(tc.getColor());
         // PLAYER-ORDER:
         String[] players = playersList.split(";");
+        getClient().setGamePlayers(players);
         for (int i = 0; i < players.length; i++) {
             String[] playerComponents = players[i].split(":"); // 0: name, 1: # cards, 2: score
             output += (i+1) + ") ";
             if (i == 0) {
                 output += "(DEALER) ";
             }
-            output += playerComponents[0] + " (" + playerComponents[1] + " cards, " + playerComponents[2] + " points)" + "  ";
+            output += playerComponents[0] + " (" + playerComponents[1] + " points, " + playerComponents[2] + " cards)" + "  ";
         }
         output += "\n";
         // HAND:
-        String[] cards = playerHand.split(":");
+
+        String[] cards = playerHand.split(";");
         int counter = 1;
         for (int i = 0; i < cards.length; i++) {
             String[] cardParts = cards[i].split(" ");
@@ -305,11 +300,11 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
         output += "\n";
         if (isYourTurn.equals("true")) {
             getClient().getNcTUI().regularMessage("Info: " +isYourTurn);
-            getClient().setTurn(true);
+            getClient().setPlayerState(PlayerStates.TURN);
             output += "It is your turn! You have 30 seconds.\n";
             getClient().getNcTUI().messageScanner(output);
         } else {
-            getClient().setTurn(false);
+            getClient().setPlayerState(PlayerStates.CHAT);
             output += "Waiting for player to make move...";
             getClient().getNcTUI().message(output);
         }
@@ -464,22 +459,29 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     @Override
     public void handleDrewPlayableCard(String playableCard) {
-
+        getClient().getNcTUI().pickedCard(playableCard);
+        getClient().setPickedCard(playableCard);
+        getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
     }
 
     @Override
     public void handleAskColor() {
-
+        getClient().getNcTUI().regularMessage("Awaiting color decision; first-card was wild...");
+        getClient().setPlayerState(PlayerStates.COLOR_CHOICE);
     }
 
     @Override
     public void handleBroadcastColorChange(String color) {
-
+        getClient().getNcTUI().regularMessage(color + " is the new color!");
     }
 
     @Override
     public void handleBroadcastGameMessage(String... args) {
-
+        String output = "";
+        for (String mesg: args) {
+            output += mesg;
+        }
+        getClient().getNcTUI().regularMessage("Game Update: " + output);
     }
 
     // SEND METHODS -------------------------------------------------------
@@ -495,7 +497,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doMakeHandshake(String playerName, String playerType) {
         setClientName(playerName); // it is passed the CLient's name in the run method.
-        getClient().getNcTUI().regularMessage("HELLO");
         String message = dataPackager(ClientCommand.MH.toString(), playerName, playerType);
         sendThroughSocket(message);
     }
@@ -537,8 +538,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doPlayCard(String card) {
         String message = dataPackager(ClientCommand.PC.toString(), card);
-        System.out.println("Before package");
-        getClient().setTurn(false);
+        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
@@ -550,7 +550,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doDrawCard() {
         String message = dataPackager(ClientCommand.DC.toString());
-        getClient().setTurn(false);
+        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
@@ -562,7 +562,9 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doLeaveGame() {
         String message = dataPackager(ClientCommand.LG.toString());
+        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
+        this.setTerminated(true);
         // TODO: terminate connection?
     }
 
@@ -621,30 +623,22 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void doRetainCard(String card) {
         String message = dataPackager(ClientCommand.RC.toString(), card);
+        getClient().setPlayerState(PlayerStates.CHAT);
         sendThroughSocket(message);
     }
 
     @Override
     public void doColorChoice(String color) {
-
-    }
-
-    @Override // Must be treated as combination of playcard and with choice of whom to switch with.
-    public void doMakeChoiceSeven(String playerName, String card) {
-
+        String message = dataPackager(ClientCommand.CC.toString(), color);
+        getClient().setPlayerState(PlayerStates.CHAT);
+        sendThroughSocket(message);
     }
 
     @Override
-    public void run() {
-        doMakeHandshake(getClient().getName(), "Human");
-        while (getSocket() != null && getSocket().isConnected()) {
-            try {
-                readInputFromSocket(in.readLine());
-            } catch (IOException e) {
-
-            }
-        }
-        getClient().setCanTerminate(true);
+    public void doMakeChoiceSeven(String playerName, String card) {
+        String message = dataPackager(ClientCommand.MC7.toString(), playerName, card);
+        getClient().setPlayerState(PlayerStates.CHAT);
+        sendThroughSocket(message);
     }
 
 }

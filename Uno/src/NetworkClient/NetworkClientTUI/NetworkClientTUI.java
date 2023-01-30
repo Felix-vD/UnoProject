@@ -81,5 +81,32 @@ public class NetworkClientTUI implements UI {
         messageScanner("The card you picked (" + card + ") is playable. Would you like to play it? Type Y/N:\n> ");
     }
 
+    public void chatPrompt() {
+        messageScanner("Send Chat > ");
+    }
+
+    public void pickedCard(String card) {
+        messageScanner("You picked the playable card: " + card + ". Would you like to play it? Type Y/N.");
+    }
+
+    public void colorChoice() {
+        messageScanner("A wild is the first card of play. You are asked to choose a color. Please choose between B, G, Y, R:");
+    }
+
+    public void displayPlayers(String cardSelected, String[] players) {
+        String output = "You chose the card: " + cardSelected;
+        for (int i = 0; i < players.length; i++) {
+            String[] playerComponents = players[i].split(":"); // 0: name, 1: # cards, 2: score
+            output += (i+1) + ") ";
+            if (i == 0) {
+                output += "(DEALER) ";
+            }
+            output += playerComponents[0] + " (" + playerComponents[1] + " cards, " + playerComponents[2] + " points)" + "  ";
+        }
+        output += "\n";
+        output += "Please type the number corresponding to the player's position.";
+        messageScanner(output);
+    }
+
 
 }

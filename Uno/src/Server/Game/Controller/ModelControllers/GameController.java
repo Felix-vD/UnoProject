@@ -19,7 +19,10 @@ public class GameController {
     // FIELD VARIABLE(S):
     private Game game;
     private GameTUI gameTUI;
+    private GameType gameType;
     private  NetworkedGameLogic networkedGameLogic;
+    private NetworkedSeven0GameLogic networkedSeven0GameLogic;
+    private NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
 
 
     // CONSTRUCTOR(S):
@@ -63,6 +66,29 @@ public class GameController {
         return networkedGameLogic;
     }
 
+    /**
+     * This method returns the NetworkedProgressiveGameLogic that is being used in the game.
+     * @return of type <>NetworkedProgressiveGameLogic<>
+     */
+    public NetworkedProgressiveGameLogic getNetworkedProgressiveGameLogic() {
+        return networkedProgressiveGameLogic;
+    }
+
+    /**
+     * This method returns the NetworkedSeven0GameLogic that is being used in the game.
+     * @return of type <>NetworkedSeven0GameLogic<>
+     */
+    public NetworkedSeven0GameLogic getNetworkedSeven0GameLogic() {
+        return networkedSeven0GameLogic;
+    }
+
+    /**
+     * This method returns the GameType of the current game
+     * @return
+     */
+    public GameType getGameType() {
+        return gameType;
+    }
 
     // SETTER:
 
@@ -74,6 +100,28 @@ public class GameController {
         this.networkedGameLogic = networkedGameLogic;
     }
 
+    /**
+     * This method sets the GameLogic once the admin has decided.
+     * @param networkedProgressiveGameLogic of type <>NetworkedProgressiveGameLogic<>, representing the GameLogic.
+     */
+    public void setNetworkedProgressiveGameLogic(NetworkedProgressiveGameLogic networkedProgressiveGameLogic) {
+        this.networkedProgressiveGameLogic = networkedProgressiveGameLogic;
+    }
+    /**
+     * This method sets the GameLogic once the admin has decided.
+     * @param networkedSeven0GameLogic of type <>NetworkedSeven0GameLogic<>, representing the GameLogic.
+     */
+    public void setNetworkedSeven0GameLogic(NetworkedSeven0GameLogic networkedSeven0GameLogic) {
+        this.networkedSeven0GameLogic = networkedSeven0GameLogic;
+    }
+
+    /**
+     * This method set the GameType according to the choice made by the admin.
+     * @param gameType sets the game type
+     */
+    public void setGameType(GameType gameType) {
+        this.gameType = gameType;
+    }
 
 
 
@@ -201,7 +249,7 @@ public class GameController {
         // Create Game:
         //selectMode();//Todo: connect GameMode selection to client input/network server switch case
         // Set up relevant variables:
-        GameType gameType = getGame().getGameType();
+        GameType gameType = getGameType();
         Game game = getGame();
         Table table = game.getTable();
         PlayerTUI playerTUI = new PlayerTUI();
@@ -209,10 +257,7 @@ public class GameController {
         TableController tableController = new TableController(table, playerTUI, getGameTUI());
         // Set up the game:
         game.setup();
-        // Create appropriate GameLogic depending on Game Type:
-        NetworkedGameLogic networkedGameLogic;
-        NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
-        NetworkedSeven0GameLogic networkedSeven0GameLogic;
+
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
@@ -235,36 +280,38 @@ public class GameController {
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
                 ServerMessageManager.getInstance ().roundStarted ();
-                networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
+                this.networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
-                networkedSeven0GameLogic.firstTurnSeven0();
+                setNetworkedSeven0GameLogic(this.networkedSeven0GameLogic);
+                this.networkedSeven0GameLogic.firstTurnSeven0();
                 // Perform game execution until global winner found:
-                while (getGame().getGlobalWinner() == null) {
-                    // Turn is over, check for winner:
-                    getGame().findWinnerInGame();
-                    if (getGame().getRoundWinner() != null) {
-                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-                        game.setup();
-                        networkedSeven0GameLogic.firstTurnSeven0();
-                    }
-                }
+//                while (getGame().getGlobalWinner() == null) {
+//                    // Turn is over, check for winner:
+//                    getGame().findWinnerInGame();
+//                    if (getGame().getRoundWinner() != null) {
+//                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
+//                        game.setup();
+//                        networkedSeven0GameLogic.firstTurnSeven0();
+//                    }
+//                }
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
                 ServerMessageManager.getInstance ().roundStarted ();
-                networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, getGameTUI(), playerTUI, tableController);
+                this.networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
-                networkedProgressiveGameLogic.firstTurnProgressive();
+                setNetworkedProgressiveGameLogic(this.networkedProgressiveGameLogic);
+                this.networkedProgressiveGameLogic.firstTurnProgressive();
                 // Perform game execution until global winner found:
-                while (getGame().getGlobalWinner() == null) {
-                    // Turn is over, check for winner:
-                    getGame().findWinnerInGame();
-                    if (getGame().getRoundWinner() != null) {
-                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-                        game.setup();
-                        networkedProgressiveGameLogic.firstTurnProgressive();
-                    }
-                }
+//                while (getGame().getGlobalWinner() == null) {
+//                    // Turn is over, check for winner:
+//                    getGame().findWinnerInGame();
+//                    if (getGame().getRoundWinner() != null) {
+//                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
+//                        game.setup();
+//                        networkedProgressiveGameLogic.firstTurnProgressive();
+//                    }
+//                }
                 break;
         }
     }

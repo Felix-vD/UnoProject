@@ -3,9 +3,11 @@ package Server.Game.Controller.ModelControllers;
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Human;
+import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
 import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
 import Server.Game.View.GameTUI;
@@ -72,26 +74,23 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * @param card The card they selected.
      */
     public void applyChoiceProgressive(Player currentPlayer,Card card) {
-        if (card == null) {
-            pickNotPlay (currentPlayer);
-        } else{
-            currentPlayer.getPlayerHand ().getCards ().remove (card);
+
+            removeCard(card);
             getGame ().getTable ().getDeck ().getPlayingStack ().add (card);
             switch (card.getValue ()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
-                    if (currentPlayer instanceof ComputerPlayer) {
-                        computerPlayerApplyWild (currentPlayer);
-                    } else {
-                        getTableController ().applyWild (getCurrentIndex ());
-                        cyclePlayers ();
-                    }
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    Card cardWild = new Card(Color.SPECIAL, Value.WILD);
+                    removeCard(cardWild);
+                    cyclePlayers();
                     break;
                 case WILD_FOUR:
-                    if (currentPlayer instanceof ComputerPlayer) {
-                        computerPlayerApplyWild (currentPlayer);
-                    } else {
-                        getTableController ().applyWild (getCurrentIndex ());
-                    }
+                    Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
+                    removeCard(cardWildFour);
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    cyclePlayers();
+                    pickFourCards ();
+                    cyclePlayers();
                     applyWildFourProgressive ();
                     break;
                 case SKIP:
@@ -109,7 +108,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 default:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     cyclePlayers ();
-            }
+
         }
     }
     /**
@@ -129,8 +128,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         int newIndex = getCurrentIndex() + 1;
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
-            setIndex(newIndex);
-            getTableController().applyWild(getCurrentIndex());
             setIndex(newIndex);
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
@@ -184,38 +181,15 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         cyclePlayers();
         int amountOfCardsToPickUp = getCardsToPickUp() + 2;
         setCardsToPickUp(amountOfCardsToPickUp);
-        getPlayerTUI().displayCards(getCurrentPlayer());
         cardsToPickUp(2);
         if (checkForValue(Value.DRAW_TWO)) {
-            if(getCurrentPlayer () instanceof ComputerPlayer){
-                playDrawTwoCP ();
-            }else{
-                getPlayerTUI().progressiveDrawTwoChoice(getCardsToPickUp());
-
-                int playerChoice = drawTwoHumanChoice();
-                if (playerChoice == 0) {
-                    for (Card card1 : getCardsToPickUpList()) {
-                        getCurrentPlayer().getPlayerHand().getCards().add(card1);
-                    }
-                    getCardsToPickUpList().clear();
-                    getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
-                    setCardsToPickUp(0);
-                    cyclePlayers();
-                } else if (getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1).getValue().equals(Value.DRAW_TWO)) {
-                    Card chosenCard = getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1);
-                    applyChoiceProgressive(getCurrentPlayer(), chosenCard);
-                    cyclePlayers();
-                }
-            }
+            ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Draw Two", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {
                 getCurrentPlayer().getPlayerHand().getCards().add(card2);
             }
-            if(getCardsToPickUp() >= 8){
-                System.out.println("Damn son, looks like it's not your day, you're screwed!");
-            }
             getCardsToPickUpList().clear();
-            getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
+            ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
             setCardsToPickUp(0);
             cyclePlayers();
         }
@@ -249,34 +223,13 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         setCardsToPickUp(amountOfCards);
         cardsToPickUp(4);
         if (checkForValue(Value.WILD_FOUR)) {
-            if(getCurrentPlayer () instanceof ComputerPlayer){
-                playWildFour ();
-            }else{
-                getPlayerTUI().displayCards(getCurrentPlayer());
-                getPlayerTUI().playWildFourHumanChoice();
-                String choice = wildFourHumanChoice();//todo:
-                if (choice.equals ("N")) {
-                    getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
-                    for (Card card1 : getCardsToPickUpList()) {
-                        getCurrentPlayer ().getPlayerHand().getCards().add(card1);
-                    }
-                    getCardsToPickUpList().clear();
-                    setCardsToPickUp(0);
-                    cyclePlayers();
-                } else if (choice.equals ("Y")) {
-                    getTableController().applyWild(getCurrentIndex());
-                    playWildFour ();
-                }
-            }
+            ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Wild Four", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {
                 getCurrentPlayer().getPlayerHand().getCards().add(card2);
             }
-            if(getCardsToPickUp() >= 8){
-                System.out.println("You mad bro? Well you shouldn't be, it's just a game...");
-            }
             getCardsToPickUpList().clear();
-            getGameTUI().pickedCards(getCardsToPickUp(), getCurrentPlayer());
+            ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
             setCardsToPickUp(0);
             cyclePlayers();
         }

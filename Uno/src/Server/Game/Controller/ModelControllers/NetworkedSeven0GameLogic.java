@@ -4,11 +4,13 @@ import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
 import Client.Player.Human;
+import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
 import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 
@@ -36,60 +38,42 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
 
     /**
      * The logic for a player who decided to play a turn.
-     * @param currentPlayer The player playing the turn.
-     * @param cardChoice The card they selected.
+     * @param player The player playing the turn.
+     * @param card The card they selected.
      */
-    public void applyChoiceSeven0(Player currentPlayer, Card cardChoice) {
-        if(cardChoice == null){
-            pickNotPlay (currentPlayer);
-        }else{
-            currentPlayer.getPlayerHand().getCards().remove(cardChoice);
-            getGame().getTable().getDeck().getPlayingStack().add(cardChoice);
-            switch (cardChoice.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
+    public void applyChoiceSeven0(Player player, Card card) {
+        removeCard (card);
+        getGame().getTable().getDeck().getPlayingStack().add(card);
+            switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
-                    if (currentPlayer instanceof ComputerPlayer) {
-                        computerPlayerApplyWild(currentPlayer);
-                    } else {
-                        getTableController().applyWild(getCurrentIndex ());
                         cyclePlayers();
-                    }
                     break;
                 case WILD_FOUR:
-                    if (currentPlayer instanceof ComputerPlayer) {
-                        computerPlayerApplyWild(currentPlayer);
-                        pickFourCards ();
-                        getGameTUI().pickedCards(4, getCurrentPlayer ());
-                        cyclePlayers();
-                    } else {
-                        applyDrawFour();
-                    }
+                    pickFourCards ();
+                    cyclePlayers();
                     break;
                 case SKIP:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
+                    getGame().getTable().setCurrentColor(card.getColor());
                     applySkip();
                     break;
                 case REVERSE:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
+                    getGame().getTable().setCurrentColor(card.getColor());
                     applyReverse();
                     break;
                 case DRAW_TWO:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
+                    getGame().getTable().setCurrentColor(card.getColor());
                     applyDrawTwo();
                     break;
                 case ZERO:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
+                    getGame().getTable().setCurrentColor(card.getColor());
                     passOnPlayerHand0();
                     break;
-                case SEVEN:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
-                    switchHandsSeven0();
-                    cyclePlayers();
-                    break;
                 default:
-                    getGame().getTable().setCurrentColor(cardChoice.getColor());
+                    getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
             }
-        }
+
+        ServerMessageManager.getInstance().cardPlayed(player, card);
     }
     /**
      * This method is responsible for handling occurrences of action cards as first cards after a new game has been set up.
@@ -112,15 +96,9 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setIndex(newIndex);
-            getTableController().applyWild(getCurrentIndex());
-            setIndex(newIndex);
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
-        } else if (topCard.getValue().equals(Value.SEVEN)) {
-            setColor(topCard.getColor());
-            cyclePlayers();
-            switchHandsSeven0();
         } else if (topCard.getValue().equals(Value.ZERO)) {
             setColor(topCard.getColor());
             passOnPlayerHand0();
@@ -137,6 +115,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
             setIndex(newIndex);
             setColor(topCard.getColor());
         }
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
     /**
      * The logic for a player picking up a card instead of playing one.
@@ -147,30 +126,20 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * @param player The player who decided to pick up a card.
      */
     public void pickNotPlay(Player player) {
+        ServerMessageManager.getInstance().printToServer(player.getName() + " had " + player.getPlayerHand().getCards().size() + " cards.");
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-        }
-        boolean pickedOnly = true;
-        int handSize = player.getPlayerHand().getCards().size();
-        Card pickedCard = player.getPlayerHand().getCards().get(handSize - 1);
-        if (!(player instanceof ComputerPlayer)) {
-            if (getTableController().validMove(pickedCard)) {
-                boolean result = getTableController().playPickedCard(pickedCard);
-                if (result) {
-                    applyChoiceSeven0(player,pickedCard);
-                    pickedOnly = false;
-                } // otherwise they only picked
-            }
-        }else {
-            if (getTableController().validMove(pickedCard)) {
-                applyChoiceSeven0(getCurrentPlayer(),  pickedCard);
+            if(getTableController().validMove(card)){
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+                ServerMessageManager.getInstance().playableCardPicked(card, player);
+            }else{
+                cyclePlayers();
+                ServerMessageManager.getInstance().cardDrawn(player);
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }
         }
-        if (pickedOnly) {
-            getGameTUI().pickedCards(1, player);
-            cyclePlayers();
-        }
+        ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
     }
 
     /**
@@ -203,6 +172,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
             }
         }
         cyclePlayers();
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         //todo: add method to SMM letting players know all hands were passed to the next player in direction of play
     }
 
@@ -213,23 +183,12 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * @precondition The player who played the seven has to enter a valid input into the terminal
      * @postcondition Once a valid input has been entered the hands will be swapped in accordance to the rule described above
      */
-    public void switchHandsSeven0(){
-        getPlayerTUI().choosePlayerToSwitchHandsWith();
-        int playerNumber;
-        if(getCurrentPlayer().getPlayerHand().getCards().size() == 1){
-            cyclePlayers();
-        }else {
-            if (getCurrentPlayer() instanceof ComputerPlayer) {
-                playerNumber = chooseHandToSwitchCP();
-            } else {
-                playerNumber = choosePlayerToSwitchHandsWith();
-                //todo: replace choosePlayerToSwitchHandsWith to a method in SMM keeping the current players turn and asking for
-                //todo: user input
-            }
-            Hand temp = getCurrentPlayer().getPlayerHand();
-            getCurrentPlayer().setHand(getGame().getActivePlayers().get(playerNumber - 1).getPlayerHand());
-            getGame().getActivePlayers().get(playerNumber - 1).setHand(temp);
-        }
+    public void switchHandsSeven0(Player otherPlayer){
+        Hand temp = getCurrentPlayer().getPlayerHand();
+        getCurrentPlayer().setHand(otherPlayer.getPlayerHand());
+        otherPlayer.setHand(temp);
+        cyclePlayers();
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
 
     /**

@@ -105,25 +105,6 @@ public class NetworkedGameLogic {
     //METHODS
 
     /**
-     * This method acts as a type of buffer: if the player is a computerPlayer, it initializes the card.
-     * Otherwise, it keeps the cardChoice, as seen in the giveTurn method, as null.
-     * This method is responsible for choosing a valid card for a Computer Player (CP) to play and returns this card.
-     * If the CP does not have any valid cards, the method returns null.
-     * @param player computer player whose turn it is.
-     * @return of type <>Card<>, representing the card of play (can be null if no valid card available).
-     */
-    public Card computerPlayerSelection(ComputerPlayer player) {
-        Card cardChoice = null;
-        int index = getTableController().canPlayMove(player);
-        if (index != -1) {
-            cardChoice = (player).playCard(index);
-        }
-        return cardChoice;
-    }
-
-
-
-    /**
      * The logic for a player picking up a card instead of playing one.
      * If the card that was picked is playable, it means that a menu will be displayed
      * for the user to decide whether they would like to play this card.
@@ -137,10 +118,18 @@ public class NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
+            if(getTableController().validMove(card)){
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+                ServerMessageManager.getInstance().playableCardPicked(card, player);
+            }else{
+                cyclePlayers();
+                ServerMessageManager.getInstance().cardDrawn(player);
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+            }
         }
         ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
-        cyclePlayers();
-        ServerMessageManager.getInstance().cardDrawn(player);
+
+
 //            if(getTableController ().validMove (card)){
 //                if(player instanceof ComputerPlayer){
 //                    applyChoice(player, card);
@@ -165,22 +154,18 @@ public class NetworkedGameLogic {
         getGame().getTable().getDeck().getPlayingStack().add(card);
         switch (card.getValue()) {
             case WILD:
-                if (player instanceof ComputerPlayer) {
-                    computerPlayerApplyWild(getCurrentPlayer ());
-                } else {
-                    getTableController().applyWild(getCurrentIndex());
-                    cyclePlayers();
-                }
+                getGame().getTable().setCurrentColor(card.getColor());
+                Card cardWild = new Card(Color.SPECIAL, Value.WILD);
+                removeCard(cardWild);
+                cyclePlayers();
                 break;
             case WILD_FOUR:
-                if (getCurrentPlayer () instanceof ComputerPlayer) {
-                    computerPlayerApplyWild(getCurrentPlayer ());
-                    pickFourCards ();
-                    getGameTUI().pickedCards(4, getCurrentPlayer ());
-                    cyclePlayers();
-                } else {
-                    applyDrawFour();
-                }
+                Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
+                removeCard(cardWildFour);
+                getGame().getTable().setCurrentColor(card.getColor());
+                cyclePlayers();
+                pickFourCards ();
+                cyclePlayers();
                 break;
             case SKIP:
                 getGame().getTable().setCurrentColor(card.getColor());
@@ -219,8 +204,6 @@ public class NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setIndex(newIndex);
-            getTableController().applyWild(getCurrentIndex());
-            setIndex(newIndex);
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
@@ -248,13 +231,13 @@ public class NetworkedGameLogic {
      */
     public void applyDrawTwo() {
         cyclePlayers();
-        int indexOfApplication = getGame().getTable().getCurrentIndex();
         ArrayList<Card> twoCards = getGame().getTable().getDeck().draw(2);
-        Player player = getGame().getActivePlayers().get(indexOfApplication);
+        Player player = getGame().getActivePlayers().get(getCurrentIndex());
         for (Card card: twoCards) {
             player.getPlayerHand().getCards().add(card);
         }
         cyclePlayers(); // as turn is skipped.
+        ServerMessageManager.getInstance().cardsPickedUp(2, getCurrentPlayer().getName());
     }
 
     /**
@@ -283,24 +266,6 @@ public class NetworkedGameLogic {
 
     }
 
-    /**
-     *This method is called when a WildFour is played. First it gives the player of the WildFour card the opportunity to
-     * change the color of the playing stack. Afterwards it cycles to the next player, draws 4 cards from the picking stack,
-     * adds them to this players hand, and cycles to the next players, thereby effectively skipping the player who picks
-     * up the 4 cards.
-     * @ensures That a color is picked and the next player is skipped and gets 4 cards from the picking stack.
-     */
-    public void applyDrawFour() {
-        getTableController().applyWild(getCurrentIndex());
-        cyclePlayers();
-        ArrayList<Card> fourCards = getGame().getTable().getDeck().draw(4);
-        for(Card card: fourCards) {
-            getCurrentPlayer ().getPlayerHand().getCards().add(card);
-        }
-
-
-        cyclePlayers();
-    }
 
     /**
      * This method sets the index of the current player to the next player according to the direction of play.
