@@ -164,7 +164,7 @@ public class NetworkedGameLogic {
                 removeCard(cardWildFour);
                 getGame().getTable().setCurrentColor(card.getColor());
                 cyclePlayers();
-                pickFourCards ();
+                pickFourCards();
                 cyclePlayers();
                 break;
             case SKIP:
@@ -262,7 +262,7 @@ public class NetworkedGameLogic {
         } else {
             cyclePlayers();
         }
-        ServerMessageManager.getInstance ().reversePlayed (getGame ().getDirection ());
+        ServerMessageManager.getInstance().reversePlayed(getGame().getDirection());
 
     }
 

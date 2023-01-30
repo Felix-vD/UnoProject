@@ -6,10 +6,14 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.ColorSequences;
 import Server.Game.Model.Table.Table;
 
+import java.io.DataInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 
 public interface StateRepresentation {
 
+    public static final String BORDER = ColorSequences.RED_BOLD + "==================================================================================" + ColorSequences.RESET + "\n";
     /**
      * This method creates the String representation (with colors) for the state of a card.
      * @param card of type <>Card<>
@@ -102,6 +106,31 @@ public interface StateRepresentation {
             output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
             counter++;
         }
+        return output;
+    }
+
+    /**
+     * This method creates the ScoreBoard of the list of players.
+     * @param playersList of type ArrayList<>Player<>.
+     * @return of type String, representing the scoreboard.
+     */
+    default String scoreboardRepresentation(ArrayList<Player> playersList) {
+        String output = "";
+        ArrayList<Player> playersInOrder = new ArrayList<>();
+        playersInOrder.addAll(playersList);
+        for (int i = 0; i < playersInOrder.size() - 1; i++) {
+            for (int k = i + 1; k < playersInOrder.size(); k++) {
+                if (playersInOrder.get(i).getScore() < playersInOrder.get(k).getScore()) {
+                    Collections.swap(playersInOrder, i, k);
+                }
+            }
+        }
+        // List Is In Order:
+        output += BORDER;
+        for (int i = 0; i < playersInOrder.size(); i++) {
+            output += ColorSequences.CYAN_UNDERLINED + (i+1) + ") " + playersInOrder.get(i).getName() + " with " + playersInOrder.get(i).getScore() + " points.\n" + ColorSequences.RESET;
+        }
+        output += BORDER;
         return output;
     }
 }
