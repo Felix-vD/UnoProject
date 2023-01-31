@@ -246,7 +246,7 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void handsSwapped(String otherPLayer, String thisPlayer){
         String message = "Player" + otherPLayer + " and " + thisPlayer + " swapped their hands.";
-        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
+        getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
     }
     /**
      * This method sends the information regarding how many cards were picked up by a player during progressive game
@@ -256,11 +256,15 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void cardsPickedUp(int cardsPickedUp, String playerNameWhoPickedCards){
         String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp;
-        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
+        getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
     }
 
     public void canPlayDrawTwoWildFour(String onlyPossibleChoice, int amountOfCardToBePickedUp){
         String message = "You can play a " + onlyPossibleChoice + " otherwise you will have to pick up " + amountOfCardToBePickedUp + " cards.";
-        getServer().sendToHandlers(getServer().getHandlers(), "BGM", message);
+        getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
+    }
+
+    public void playerDisconnected(Card topCard) {
+        gameInformation(topCard, PlayersList.getInstance().getList());
     }
 }
