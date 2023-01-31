@@ -86,7 +86,7 @@ public class NetworkClientTUI implements UI {
      * This method is used to display the chat field area.
      */
     public void typePrompt() {
-        messageScanner("> ");
+        System.out.print("> ");
     }
 
     /**
