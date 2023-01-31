@@ -30,9 +30,6 @@ public class NetworkServer implements Runnable, PackageActions {
     private GameTUI gameTUI;
     private GameController gameController;
     private ArrayList<Player> players;
-    private NetworkedGameLogic networkedGameLogic;
-    private NetworkedSeven0GameLogic networkedSeven0GameLogic;
-    private NetworkedProgressiveGameLogic networkedProgressiveGameLogic;
     private boolean gameReady;
     private boolean gameOver;
 
@@ -100,29 +97,6 @@ public class NetworkServer implements Runnable, PackageActions {
     // SETTERS:
 
     /**
-     * This method sets the GameLogic once the admin has decided.
-     * @param networkedGameLogic of type <>GameLogic<>, representing the GameLogic.
-     */
-    private void setNetworkedGameLogic(NetworkedGameLogic networkedGameLogic) {
-        this.networkedGameLogic = networkedGameLogic;
-    }
-
-    /**
-     * This method sets the GameLogic once the admin has decided.
-     * @param networkedProgressiveGameLogic of type <>NetworkedProgressiveGameLogic<>, representing the GameLogic.
-     */
-    public void setNetworkedProgressiveGameLogic(NetworkedProgressiveGameLogic networkedProgressiveGameLogic) {
-        this.networkedProgressiveGameLogic = networkedProgressiveGameLogic;
-    }
-    /**
-     * This method sets the GameLogic once the admin has decided.
-     * @param networkedSeven0GameLogic of type <>NetworkedSeven0GameLogic<>, representing the GameLogic.
-     */
-    public void setNetworkedSeven0GameLogic(NetworkedSeven0GameLogic networkedSeven0GameLogic) {
-        this.networkedSeven0GameLogic = networkedSeven0GameLogic;
-    }
-
-    /**
      * This method will make the game ready to terminate listening for connections.
      */
     public void gameIsReady() {
@@ -163,8 +137,11 @@ public class NetworkServer implements Runnable, PackageActions {
         ServerMessageManager.getInstance().gameInformation(getGameController().getNetworkedGameLogic().getTopCard(), getPlayers());
     }
 
+    /**
+     * This method is used when the player has disconnected and needs to be removed.
+     * @param playerName of type String, representing the name of the player.
+     */
     public synchronized void processDisconnect(String playerName) {
-        getGameController().getNetworkedGameLogic().cyclePlayers();
         ServerMessageManager.getInstance().playerDisconnected(getGameController().getNetworkedGameLogic().getTopCard());
     }
 
@@ -172,7 +149,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is called to check the integrity of the lists of players that are used. If a player's socket is terminated, or if the name cannot be found,
      * they need to be removed from the game and also from the server.
      */
-    public void checkPlayers() {
+    protected void checkPlayers() {
         ArrayList<NetworkServerHandler> invalidHandlers = new ArrayList<>();
         // Initialize list of names that we have:
         ArrayList<String> playerNames = new ArrayList<>();
@@ -277,15 +254,12 @@ public class NetworkServer implements Runnable, PackageActions {
         }
         // TODO:
         if(gameType == GameType.NORMAL){
-            setNetworkedGameLogic(getGameController().getNetworkedGameLogic());
             getGameController().createGame(GameType.NORMAL);
             getGameController().setGameType(GameType.NORMAL);
         } else if (gameType == GameType.PROGRESSIVE) {
-            setNetworkedProgressiveGameLogic(getGameController().getNetworkedProgressiveGameLogic());
             getGameController().createGame(GameType.PROGRESSIVE);
             getGameController().setGameType(GameType.PROGRESSIVE);
         }else {
-            setNetworkedSeven0GameLogic(getGameController().getNetworkedSeven0GameLogic());
             getGameController().createGame(GameType.SEVEN_O);
             getGameController().setGameType(GameType.SEVEN_O);
         }
@@ -387,7 +361,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name of the player.
      * @return of type <>NetworkServerHandler<>.
      */
-    public synchronized NetworkServerHandler findHandlerFromName(String playerName) {
+    protected synchronized NetworkServerHandler findHandlerFromName(String playerName) {
         checkPlayers();
         NetworkServerHandler sH = null;
         for (NetworkServerHandler handler: getHandlers()) {
@@ -431,7 +405,7 @@ public class NetworkServer implements Runnable, PackageActions {
         try {
             handler.getSocket().close();
         } catch (IOException e) {
-
+            System.out.println();
         }
     }
 

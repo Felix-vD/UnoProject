@@ -2,6 +2,7 @@ package NetworkClient.NetworkClientHandler;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
 import NetworkComputerPlayer.Contract.ClientProtocol;
+import NetworkServer.Contract.HandlerActions;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
 import NetworkServer.ServerProtocol.ServerProtocol;
@@ -10,7 +11,7 @@ import NetworkClient.PlayerStates;
 import java.io.*;
 import java.net.Socket;
 
-public class NetworkClientHandler implements ClientProtocol, PackageActions, Runnable {
+public class NetworkClientHandler implements ClientProtocol, PackageActions, HandlerActions, Runnable {
     // FIELD VARIABLES --------------------------------------------------------------------------
     private String clientName;
     private Socket socket;
@@ -116,6 +117,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method reads input from the socket connection to determine what information needs to be broadcasted or provided.
      */
+    @Override
     public void readInputFromSocket(String input) {
         try {
             String[] args = dataUnpacker(input);
@@ -200,8 +202,12 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * Assumes that delimiters and all are added as needed.
      * @param input of type String, representing the data packet to be sent.
      */
+    @Override
     public void sendThroughSocket(String input) {
         out.println(input);
+        if (out.checkError()) {
+            getClient().getNcTUI().regularMessage("Request could not be sent.");
+        }
     }
 
     // SYNCHRONIZED UPDATE-STATE METHODS:
@@ -209,7 +215,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method is used to set the PlayerState to INFORM_ADMIN and notify the client.
      */
-    public void setAdmin() {
+    private void setAdmin() {
         getClient().setPlayerState(PlayerStates.INFORM_ADMIN);
         synchronized(getClient()) {
             getClient().notifyAll();
@@ -219,7 +225,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method is used to set the PlayerState to DISCONNECTING and notify the client.
      */
-    public void setDisconnecting() {
+    private void setDisconnecting() {
         getClient().setPlayerState(PlayerStates.DISCONNECTING);
         synchronized(getClient()) {
             getClient().notifyAll();
@@ -229,7 +235,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method is used to set the PlayerState to TURN and notify the client.
      */
-    public void setTurn() {
+    private void setTurn() {
         getClient().setPlayerState(PlayerStates.TURN);
         synchronized(getClient()) {
             getClient().notifyAll();
@@ -239,7 +245,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method is used to set the PlayerState to DREW_PLAYABLE_CARD and notify the client.
      */
-    public void setDecisionPlayableCard() {
+    private void setDecisionPlayableCard() {
         getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
         synchronized(getClient()) {
             getClient().notifyAll();
@@ -249,7 +255,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     /**
      * This method is used to set the PlayerState to COLOR_CHOICE and notify the client.
      */
-    public void setDecisionColor() {
+    private void setDecisionColor() {
         getClient().setPlayerState(PlayerStates.COLOR_CHOICE);
         synchronized(getClient()) {
             getClient().notifyAll();
@@ -264,6 +270,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
     @Override
     public void handleAcceptHandshake() {
         getClient().getNcTUI().message("The connection was made successfully. Awaiting other players...");
+        getClient().getNcTUI().typePrompt();
     }
 
     /**
@@ -548,10 +555,9 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      * Method used to handle important game messages. (NOT PART OF ORIGINAL PROTOCOL).
      * @param message of type String.
      */
-    public void handleBroadcastImportantMessage(String message) {
+    private void handleBroadcastImportantMessage(String message) {
         getClient().getNcTUI().message(message);
         getClient().getNcTUI().regularMessage("");
-        getClient().getNcTUI().typePrompt();
     }
 
     // SEND METHODS -------------------------------------------------------

@@ -63,7 +63,7 @@ public class NetworkClient implements Runnable {
         createConnection();
         Scanner scanner = new Scanner(System.in);
         while (!canTerminate && (getPlayerState() != PlayerStates.SETUP)) { // might be worthwhile to put TUI statement here and then enter switches...
-            String text = ""; // try moving this into the methods...
+            String text = "";
             synchronized(this) {
                 while (getPlayerState().equals(PlayerStates.WAITING)) {
                     try {
@@ -344,7 +344,7 @@ public class NetworkClient implements Runnable {
      * @param input of type String, representing the typed input from the scanner.
      * @return of type String, representing the output to be assessed based on the processing.
      */
-    public String turnChoice(String input) {
+    private String turnChoice(String input) {
         // Declare useful variables:
         int number = -1;
         NetworkCard card = null;
@@ -392,7 +392,7 @@ public class NetworkClient implements Runnable {
      * @param card of type <>NetworkCard<>, representing the card.
      * @return If the move is valid, then true is returned. Otherwise, false.
      */
-    public boolean validSelection(NetworkCard card) {
+    private boolean validSelection(NetworkCard card) {
         if (!card.getColor().equals(NCColor.SPECIAL)) {
             if (card.getColor().equals(getTopColor())) {
                 return true;
@@ -416,7 +416,7 @@ public class NetworkClient implements Runnable {
      * This method is used to request the client if they would like to play the card that they picked.
      * @return of type boolean: true if the decision was successfully handled, false if it wasn't.
      */
-    public boolean decidePlayOrPick(String input) {
+    private boolean decidePlayOrPick(String input) {
         if (input.equals("Y")) {
             handler.doPlayCard(this.pickedCard);
             return true;
@@ -434,7 +434,7 @@ public class NetworkClient implements Runnable {
      * // TODO: Change scanner.
      * @return of type NCColor.
      */
-    public NCColor wildChoice() {
+    private NCColor wildChoice() {
         boolean validSelection = false;
         String input = "";
         NCColor color = null;
@@ -456,7 +456,7 @@ public class NetworkClient implements Runnable {
      * the name is requested again.
      * @return of type String, representing the name of the client.
      */
-    public void createPlayerName() {
+    private void createPlayerName() {
         boolean validInput = false;
         String name = "";
         Scanner scanner = new Scanner(System.in);
@@ -480,7 +480,7 @@ public class NetworkClient implements Runnable {
      * @param spaces of type int, representing the number of spaces.
      * @return of type HashMap<String, String>, representing the CPU names and their strategies. // TODO: change method after adding more strategies.
      */
-    public boolean adminAddComputerPlayers(int spaces, String input) {
+    private boolean adminAddComputerPlayers(int spaces, String input) {
         int number = 0;
         try {
             number = Integer.parseInt(input);
@@ -508,7 +508,7 @@ public class NetworkClient implements Runnable {
      * This method is invoked to essentially request the game type and then begin the game.
      * @return of type String, representing the game-type.
      */
-    public boolean startGame(String input) {
+    private boolean startGame(String input) {
         String result = "";
         if (input.equals("P")) {
             handler.doStartGame("PROGRESSIVE");
@@ -529,7 +529,7 @@ public class NetworkClient implements Runnable {
      * @param input of type String, representing the user's decision.
      * @return of type boolean; true if successful, false if validations failed.
      */
-    public boolean requestColorChoice(String input) {
+    private boolean requestColorChoice(String input) {
         if (wildOptions.containsKey(input)) {
             String color = wildOptions.get(input).toString();
             handler.doColorChoice(color);
@@ -543,9 +543,10 @@ public class NetworkClient implements Runnable {
      * This method is used to request the hands being swapped in the SEVEN-0 version of a game.
      * @param cardSelected of type String, representing the card that was selected. (A Seven).
      * @param input of type String, representing the user's decision.
+     * // TODO: add validation: it cannot be him.
      * @return of type String, representing either the name of the player selected, or INVALID in case it was not a valid command.
      */
-    public String requestSwapChoice(String cardSelected, String input) {
+    private String requestSwapChoice(String cardSelected, String input) {
         int number;
         try {
             number = Integer.parseInt(input);
@@ -564,7 +565,7 @@ public class NetworkClient implements Runnable {
      * This method uses a scanner to create the InetAddress that the server occupies.
      * @return of type InetAddress, representing the InetAddress.
      */
-    public InetAddress createIPAddress() {
+    private InetAddress createIPAddress() {
         boolean inetSuccess = false;
         String input = "";
         InetAddress address = null;
@@ -591,7 +592,7 @@ public class NetworkClient implements Runnable {
      * This method collects the port number for the connection to take place at.
      * @return of type int, representing the port number.
      */
-    public int createPort() {
+    private int createPort() {
         boolean portSuccess = false;
         String input = "";
         int port = 0;
@@ -616,7 +617,7 @@ public class NetworkClient implements Runnable {
     /**
      * This method is called to create the connection to the Uno Server.
      */
-    public void createConnection() {
+    private void createConnection() {
         // declare useful variables.
         createPlayerName();
         InetAddress address = createIPAddress();

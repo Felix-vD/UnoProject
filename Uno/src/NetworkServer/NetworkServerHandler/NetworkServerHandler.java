@@ -1,6 +1,7 @@
 package NetworkServer.NetworkServerHandler;
 
 import NetworkComputerPlayer.Contract.ClientProtocol;
+import NetworkServer.Contract.HandlerActions;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
 import NetworkServer.ServerProtocol.ServerProtocol;
@@ -8,7 +9,7 @@ import NetworkServer.ServerProtocol.ServerProtocol;
 import java.io.*;
 import java.net.Socket;
 
-public class NetworkServerHandler implements Runnable, PackageActions, ServerProtocol {
+public class NetworkServerHandler implements Runnable, PackageActions, ServerProtocol, HandlerActions {
     // FIELD VARIABLES:
     private Socket socket;
     private String clientName;
@@ -27,7 +28,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     // SET UP SOCKET CONNECTION ------------------------------------------------------------------------
-    public void setUpConnection() {
+    private void setUpConnection() {
         try {
             this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream()), true);
@@ -54,6 +55,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     // READ METHOD FROM CLIENT -----------------------------------------------------------------
+    @Override
     public void readInputFromSocket(String input) {
         server.printToMain("Preparing to handle input: " + input);
         // Unpack data (split on delimiter):
@@ -128,7 +130,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     // SEND METHOD TO CLIENT -----------------------------------------
-
+    @Override
     public void sendThroughSocket(String message) {
         System.out.println("Server Handler for " + getClientName() + " sent: " + message);
         synchronized (out) {
@@ -162,6 +164,8 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     public void setClientName(String clientName) {
         this.clientName = clientName;
     }
+
+    // HANDLE METHODS --------------------------------------------------
 
     @Override
     public void handleHandshake(String playerName, String playerType) {
@@ -400,7 +404,6 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     }
 
-    @Override
     public void doBroadcastImportantMessage(String message) {
         String output = dataPackager(ServerCommands.BIM.toString(), message);
         sendThroughSocket(output);
