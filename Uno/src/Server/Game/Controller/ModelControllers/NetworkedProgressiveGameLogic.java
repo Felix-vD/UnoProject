@@ -129,6 +129,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setIndex(newIndex);
+            ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwoProgressive();
@@ -183,6 +184,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         setCardsToPickUp(amountOfCardsToPickUp);
         cardsToPickUp(2);
         if (checkForValue(Value.DRAW_TWO)) {
+            ServerMessageManager.getInstance().createHandProgressive("+2", getCurrentPlayer());
             ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Draw Two", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {
@@ -195,6 +197,21 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         }
     }
 
+
+    /**
+     * This method is invoked if a player who could play a draw two on a previously played draw, instead decides to pick
+     * up all the cards that accumulated up to this point.
+     */
+    public void pickUpCardsVoluntarily(){
+        for (Card card2 : getCardsToPickUpList()) {
+            getCurrentPlayer().getPlayerHand().getCards().add(card2);
+        }
+        getCardsToPickUpList().clear();
+        ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
+        setCardsToPickUp(0);
+        cyclePlayers();
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+    }
     /**
      * This method is used for Progressive Uno. Once a Wild Four or a Draw Two card is played, 4 or 2 cards are drawn from
      * the picking stack and added to the field CardsToPickUpList.
@@ -223,7 +240,8 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         setCardsToPickUp(amountOfCards);
         cardsToPickUp(4);
         if (checkForValue(Value.WILD_FOUR)) {
-            ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Wild Four", getCardsToPickUp());
+            ServerMessageManager.getInstance().createHandProgressive("+4", getCurrentPlayer());
+            //ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Wild Four", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {
                 getCurrentPlayer().getPlayerHand().getCards().add(card2);

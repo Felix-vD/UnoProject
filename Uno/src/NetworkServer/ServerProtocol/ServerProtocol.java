@@ -70,8 +70,8 @@ public interface ServerProtocol {
         BJL("Player joined lobby"),
         BM("Broadcast Chat Message"),
         BUNO("Broadcast Say UNO"),
-        BIM("Broadcast Important Message"); // not part of initial protocol.
-
+        BIM("Broadcast Important Message"), // not part of initial protocol.
+        PH("Playable Cards Progressive");
         private final String action;
 
         ServerCommands(String action) {
@@ -178,7 +178,17 @@ public interface ServerProtocol {
      */
     void handleMakeChoiceSeven(String playerName, String card);
 
-
+    /**
+     * This method is invoked in progressive mode if a draw two was played, the next player had a draw two to respond but
+     * chose to pick up the cards instead.(Same for Wild Four)
+     */
+    void handleProgressiveDrawCard();
+    /**
+     * This method is invoked in Progressive Uno if a player responds to a draw two or wild four with a draw two or wild
+     * four of his own. It will check if the card is indeed a draw two or wild four in respect to the current top card
+     * of the playing stack and then play the card.
+     */
+    void handleProgressivePlayCard(String card);
     /* Sending Methods */
 
     /**
@@ -364,4 +374,10 @@ public interface ServerProtocol {
      */
     void doBroadcastImportantMessage(String message);
 
+    /**
+     * This method will send a list of all the draw two or wild four cards of a player, that he can play to respond to
+     * a previously played draw two or wild four.
+     * @param cardsList list of playable draw two or wild four cards
+     */
+    void doSendProgressiveHand(String cardsList);
 }

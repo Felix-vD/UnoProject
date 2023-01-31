@@ -435,6 +435,9 @@ public class NetworkServer implements Runnable, PackageActions {
                     System.out.println(handler.getClientName() + " handler was disconnected");
                 } else {
                     switch(command) {
+                        case AC:
+                            handler.doAskColour();
+                            break;
                         case IAD:
                             handler.doInformAdmin();
                             break;
@@ -543,13 +546,32 @@ public class NetworkServer implements Runnable, PackageActions {
                             }
                             break;
                         case BGM:
-                            handler.doBroadcastGameMessage(args[1]);
+                            if(args.length == 2){
+                                handler.doBroadcastGameMessage(args[1]);
+                            }else{
+                                System.out.println("Error arguments BGM");
+                            }
+
                             break;
                         case BM:
                             if (args.length == 2) {
                                 handler.doBroadcastMessage(args[1]);
                             } else {
-                                System.out.println("Error arguments BM.");
+                                System.out.println("Error arguments BM");
+                            }
+                            break;
+                        case DPC:
+                            if(args.length == 2){
+                                handler.doDrewPlayableCard(args[1]);
+                            }else{
+                                System.out.println("Error arguments DPC");
+                            }
+                            break;
+                        case PH:
+                            if(args.length == 2){
+                                handler.doSendProgressiveHand(args[1]);
+                            }else{
+                                System.out.println("Error arguments PH");
                             }
                             break;
                         case BIM:
@@ -558,6 +580,7 @@ public class NetworkServer implements Runnable, PackageActions {
                             } else {
                                 System.out.println("Error arguments BIM");
                             }
+                            break;
                     }
                 }
             }

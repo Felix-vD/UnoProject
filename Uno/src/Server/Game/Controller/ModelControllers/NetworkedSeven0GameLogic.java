@@ -68,6 +68,9 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
                     getGame().getTable().setCurrentColor(card.getColor());
                     passOnPlayerHand0();
                     break;
+                case SEVEN:
+
+                    break;
                 default:
                     getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
@@ -96,27 +99,37 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setIndex(newIndex);
+
+            ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
+
         } else if (topCard.getValue().equals(Value.ZERO)) {
             setColor(topCard.getColor());
             passOnPlayerHand0();
+
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
+
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
+
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
+
         }
+
         ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
+
+
     /**
      * The logic for a player picking up a card instead of playing one.
      * If the card that was picked is playable, it means that a menu will be displayed
