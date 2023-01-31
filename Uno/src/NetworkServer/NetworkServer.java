@@ -146,9 +146,11 @@ public class NetworkServer implements Runnable, PackageActions {
             PlayersList.getInstance().getList().add(player);
             return true;
         } else if (playerType.equals("computer_player")) {
-            Player player = new ComputerPlayer(name);
-            PlayersList.getInstance().getList().add(player);
-            return true;
+            if (PlayersList.getInstance().getList().size() < 10) {
+                Player player = new ComputerPlayer(name);
+                PlayersList.getInstance().getList().add(player);
+                return true;
+            }
         }
         return false;
     }
@@ -158,6 +160,12 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     public synchronized void moveToNextPlayer() {
         getGameController().getNetworkedGameLogic().cyclePlayers();
+        ServerMessageManager.getInstance().gameInformation(getGameController().getNetworkedGameLogic().getTopCard(), getPlayers());
+    }
+
+    public synchronized void processDisconnect(String playerName) {
+        getGameController().getNetworkedGameLogic().cyclePlayers();
+        ServerMessageManager.getInstance().playerDisconnected(getGameController().getNetworkedGameLogic().getTopCard());
     }
 
     /**
@@ -239,10 +247,7 @@ public class NetworkServer implements Runnable, PackageActions {
                     if (!testingHandler.equals(handler) && handler.getClientName().equals(playerName)) {
                         return false;
                     } else {
-                        if (getHandlers().size() != 1) {
-                            sendToOtherHandlers(testingHandler, "BPJ", testingHandler.getClientName());
-                            sendToOtherHandlers(testingHandler, "BGM", "" + PlayersList.getInstance().getList().size() + "/10 players have joined.");
-                        }
+                        sendToHandlers(getHandlers(), "BPJ", testingHandler.getClientName());
                     }
                 }
             }
@@ -250,6 +255,7 @@ public class NetworkServer implements Runnable, PackageActions {
         // TODO: at this stage, create the player in the game.
         createPlayer(playerName, playerType, "BASIC");
         System.out.println("The size of the players list is: " + PlayersList.getInstance().getList().size());
+        sendToHandlers(getHandlers(),"BIM", PlayersList.getInstance().getList().size() + "/10 players joined.");
         return true;
     }
 
@@ -351,18 +357,21 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean, true if removal successful, false if player could not be found.
      */
     public synchronized boolean removePlayer(String playerName) {
-        System.out.println("Entered remove method.");
         Player playerToRemove = getGameController().findPlayerFromName(playerName); // null represents could not be found.
         if (playerToRemove != null) {
             if (getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(playerToRemove)) {
                 moveToNextPlayer();
                 PlayersList.getInstance().removePlayer(playerToRemove);
                 ForfeitedList.getInstance().getList().add(playerToRemove);
+                System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+            } else {
+                PlayersList.getInstance().removePlayer(playerToRemove);
+                ForfeitedList.getInstance().getList().add(playerToRemove);
+                System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
             }
             if (PlayersList.getInstance().getList().size() < 2) {
                 gameCompleted();
-                sendToHandlers(getHandlers(), "BGM", "The game has ended as too many players have left. Sorry for the inconvenience.");
-                sendToHandlers(getHandlers(), "" + TERMINATION_CODE);
+                sendToHandlers(getHandlers(), "GE", "" + TERMINATION_CODE);
                 System.out.println("Server is shutting down as not enough players are participating in the game.\n" +
                         "Please restart the server to play another game.");
                 System.exit(0);
@@ -560,7 +569,7 @@ public class NetworkServer implements Runnable, PackageActions {
                             }
                             break;
                         case BGM:
-                            handler.doBroadcastGameMessage(args);
+                            handler.doBroadcastGameMessage(args[1]);
                             break;
                         case BM:
                             if (args.length == 2) {
@@ -569,6 +578,12 @@ public class NetworkServer implements Runnable, PackageActions {
                                 System.out.println("Error arguments BM.");
                             }
                             break;
+                        case BIM:
+                            if (args.length == 2) {
+                                handler.doBroadcastImportantMessage(args[1]);
+                            } else {
+                                System.out.println("Error arguments BIM");
+                            }
                     }
                 }
             }

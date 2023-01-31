@@ -56,7 +56,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                 setDisconnecting();
             }
         }
-        System.out.println("Terminated connection.");
+        System.out.println("\nTerminated connection.");
     }
 
     // GETTER -----------------------------------------------------------------------------------------------------
@@ -171,7 +171,9 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                         handleBroadcastMessage(args[1]);
                     } else if (command.equals(ServerProtocol.ServerCommands.BUNO)) {
                         handleBroadcastSayUNO();
-                    } else {
+                    } else if (command.equals(ServerProtocol.ServerCommands.BIM)) {
+                        handleBroadcastImportantMessage(args[1]);
+                    }else {
                         handleSendErrorCode("E006");
                     }
                 } else if (args.length == 3) {
@@ -444,7 +446,13 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
      */
     @Override
     public void handleGameEnded(String playerName) {
-        getClient().getNcTUI().message("The game has ended. " + playerName + " has won the game!");
+        if (playerName.equals("" + NetworkServer.TERMINATION_CODE)) {
+            getClient().getNcTUI().message("The game has ended due to a lack of players participating. We apologize for the inconvenience. Please try again later.");
+            setDisconnecting();
+            setTerminated(true);
+        } else {
+            getClient().getNcTUI().message("The game has ended. The winner of the game is: " + playerName);
+        }
     }
 
     /**
@@ -534,6 +542,16 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
             output += mesg;
         }
         getClient().getNcTUI().regularMessage("Game Update: " + output);
+    }
+
+    /**
+     * Method used to handle important game messages. (NOT PART OF ORIGINAL PROTOCOL).
+     * @param message of type String.
+     */
+    public void handleBroadcastImportantMessage(String message) {
+        getClient().getNcTUI().message(message);
+        getClient().getNcTUI().regularMessage("");
+        getClient().getNcTUI().typePrompt();
     }
 
     // SEND METHODS -------------------------------------------------------

@@ -130,7 +130,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     // SEND METHOD TO CLIENT -----------------------------------------
 
     public void sendThroughSocket(String message) {
-        System.out.println("Sending message: " + message);
+        System.out.println("Server Handler for " + getClientName() + " sent: " + message);
         synchronized (out) {
             out.println(message);
         }
@@ -178,7 +178,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void handleAddComputerPlayer(String playerName, String strategy) {
-        if (!server.createPlayer(playerName, "Computer", strategy)) {
+        if (!server.createPlayer(playerName, "computer_player", strategy)) {
             doSendErrorCode(Errors.E011);
         }
     }
@@ -368,7 +368,10 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     @Override
     public void handleClientDisconnected() {
         server.printToMain("\n" + getClientName() + " disconnected.");
-        server.removePlayer(getClientName());
+        if (server.isGameReady()) {
+            server.removePlayer(getClientName());
+            server.processDisconnect(getClientName());
+        }
         server.terminateHandler(this);
     }
 
@@ -395,6 +398,12 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     @Override
     public void doBroadcastSayUNO(String playerName) {
 
+    }
+
+    @Override
+    public void doBroadcastImportantMessage(String message) {
+        String output = dataPackager(ServerCommands.BIM.toString(), message);
+        sendThroughSocket(output);
     }
 
 

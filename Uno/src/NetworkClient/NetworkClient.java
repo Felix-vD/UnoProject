@@ -85,7 +85,6 @@ public class NetworkClient implements Runnable {
                         setPlayerState(PlayerStates.WAITING);
                         break;
                     case INFORM_ADMIN:
-                        System.out.println("Got here.");
                         getNcTUI().addingComputerPlayers();
                         text = scanner.nextLine();
                         boolean acp = adminAddComputerPlayers(9, text); // if valid, then the corresponding do-methods are called.
@@ -166,6 +165,7 @@ public class NetworkClient implements Runnable {
                         setPlayerState(PlayerStates.WAITING);
                         break;
                     case DISCONNECTING:
+                        System.out.println();
                         getNcTUI().regularMessage("Shutting down. Thank you for playing.");
                         System.exit(0);
                         break;
@@ -484,7 +484,7 @@ public class NetworkClient implements Runnable {
         int number = 0;
         try {
             number = Integer.parseInt(input);
-            if (number <= spaces) {
+            if (number >= 0 && number <= spaces) {
                 HashMap<String, String> result = new HashMap<>();
                 String strategy = "BASIC";
                 for (int i = 0; i < number; i++) {
@@ -499,7 +499,7 @@ public class NetworkClient implements Runnable {
                 getNcTUI().regularMessage("Please make sure you enter a valid number of players.");
             }
         } catch (NumberFormatException e) {
-            System.out.println("Invalid number entered.");
+            System.out.println("Invalid input entered.");
         }
         return false;
     }

@@ -69,7 +69,8 @@ public interface ServerProtocol {
         BCL("Broadcast Created Lobby"),
         BJL("Player joined lobby"),
         BM("Broadcast Chat Message"),
-        BUNO("Broadcast Say UNO");
+        BUNO("Broadcast Say UNO"),
+        BIM("Broadcast Important Message"); // not part of initial protocol.
 
         private final String action;
 
@@ -356,5 +357,11 @@ public interface ServerProtocol {
      * @param playerName of type {@code String} representing the unique name of the player who
      */
     void doBroadcastSayUNO(String playerName);
+
+    /**
+     * This method was not part of the original protocol. It was added to facilitate the sending of some important messages across the Server to the Client.
+     * @param message of type String.
+     */
+    void doBroadcastImportantMessage(String message);
 
 }

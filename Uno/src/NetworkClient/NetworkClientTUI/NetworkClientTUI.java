@@ -49,6 +49,7 @@ public class NetworkClientTUI implements UI {
             counter++;
         }
         message(output);
+        System.out.println();
     }
 
     /**
@@ -84,8 +85,8 @@ public class NetworkClientTUI implements UI {
     /**
      * This method is used to display the chat field area.
      */
-    public void chatPrompt() {
-        messageScanner("Send Chat > ");
+    public void typePrompt() {
+        messageScanner("> ");
     }
 
     /**
