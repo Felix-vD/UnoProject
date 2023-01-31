@@ -3,6 +3,7 @@ import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
 import NetworkComputerPlayer.Contract.ClientProtocol;
 import NetworkServer.Contract.PackageActions;
+import NetworkServer.NetworkServer;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import NetworkClient.PlayerStates;
 
@@ -49,7 +50,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
             try {
                 readInputFromSocket(in.readLine());
             } catch (IOException e) {
-                System.out.println("\nCommunication with the server has been compromised. Terminating connection...");
+                System.out.println("\nCommunication with the server has been compromised.");
                 setTerminated(true);
                 getClient().setCanTerminate(true);
                 setDisconnecting();
@@ -159,7 +160,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                     } else if (command.equals(ServerProtocol.ServerCommands.ERR)) {
                         handleSendErrorCode(args[1]);
                     } else if (command.equals(ServerProtocol.ServerCommands.DPC)) {
-                        getClient().setPlayerState(PlayerStates.DREW_PLAYABLE_CARD);
                         handleDrewPlayableCard(args[1]);
                     } else if (command.equals(ServerProtocol.ServerCommands.BCC)) {
                         handleBroadcastColorChange(args[1]);
@@ -182,6 +182,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
                     if (command.equals(ServerProtocol.ServerCommands.BGI)) {
                         handleBroadcastGameInformation(args[1], args[2], args[3], args[4]);
                     }
+                } else if (command.equals(ServerProtocol.ServerCommands.BGM)) {
+                    handleBroadcastGameMessage(args);
                 }
             }
         } catch (IllegalArgumentException e) {
@@ -523,6 +525,10 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Run
 
     @Override
     public void handleBroadcastGameMessage(String... args) {
+        if (args[0].equals(NetworkServer.TERMINATION_CODE + "")) {
+            getClient().getNcTUI().regularMessage("\nThere are not enough players to continue, please try again later.");
+            setDisconnecting();
+        }
         String output = "";
         for (String mesg: args) {
             output += mesg;

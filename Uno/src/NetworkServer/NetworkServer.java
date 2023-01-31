@@ -19,11 +19,13 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.concurrent.TimeUnit;
 
 public class NetworkServer implements Runnable, PackageActions {
     // CONSTANTS:
     public static final int portNumber = 7000;
+    public static final int TERMINATION_CODE = 181853;
     private ArrayList<NetworkServerHandler> handlers;
     private GameTUI gameTUI;
     private GameController gameController;
@@ -41,7 +43,7 @@ public class NetworkServer implements Runnable, PackageActions {
         PlayersList.getInstance();
         this.players = PlayersList.getInstance().getList();
         ForfeitedList.getInstance(); // to initialize.
-        this.gameController = new GameController (this.gameTUI);
+        this.gameController = new GameController(this.gameTUI);
         ServerMessageManager.setInstance(this);
         this.gameReady = false;
         this.gameOver = false;
@@ -72,30 +74,6 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method returns the GameLogic that is being used in the game.
-     * @return of type <>GameLogic<>.
-     */
-    public NetworkedGameLogic getNetworkedGameLogic() {
-        return this.networkedGameLogic;
-    }
-
-    /**
-     * This method returns the NetworkedProgressiveGameLogic that is being used in the game.
-     * @return of type <>NetworkedProgressiveGameLogic<>
-     */
-    public NetworkedProgressiveGameLogic getNetworkedProgressiveGameLogic() {
-        return networkedProgressiveGameLogic;
-    }
-
-    /**
-     * This method returns the NetworkedSeven0GameLogic that is being used in the game.
-     * @return of type <>NetworkedSeven0GameLogic<>
-     */
-    public NetworkedSeven0GameLogic getNetworkedSeven0GameLogic() {
-        return networkedSeven0GameLogic;
-    }
-
-    /**
      * Returns the GameController managed by the server.
      * @return of type <>GameController<>.
      */
@@ -109,10 +87,6 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     private ArrayList<Player> getPlayers() {
         return this.players;
-    }
-
-    public ServerMessageManager getManager() {
-        return ServerMessageManager.getInstance();
     }
 
     /**
@@ -159,13 +133,6 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameOver = true;
     }
 
-    /**
-     * This method will create the game using the appropriate controllers.
-     */
-    public void makeGame() {
-
-    }
-
     // METHODS:
 
     /**
@@ -175,12 +142,10 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     public synchronized boolean createPlayer(String name, String playerType, String strategy) { // TODO: Check for spaces.
         if (playerType.equals("human_player")) {
-            // TODO: create the player.
             Player player = new Human(name);
             PlayersList.getInstance().getList().add(player);
             return true;
         } else if (playerType.equals("computer_player")) {
-            // TODO: create the strategy for the player.
             Player player = new ComputerPlayer(name);
             PlayersList.getInstance().getList().add(player);
             return true;
@@ -192,7 +157,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public synchronized void moveToNextPlayer() {
-        getNetworkedGameLogic().cyclePlayers();
+        getGameController().getNetworkedGameLogic().cyclePlayers();
     }
 
     /**
@@ -200,10 +165,18 @@ public class NetworkServer implements Runnable, PackageActions {
      * they need to be removed from the game and also from the server.
      */
     public void checkPlayers() {
+        ArrayList<NetworkServerHandler> invalidHandlers = new ArrayList<>();
         // Initialize list of names that we have:
         ArrayList<String> playerNames = new ArrayList<>();
-        for (NetworkServerHandler handler: getHandlers()) {
-            playerNames.add(handler.getClientName());
+        // Iterator so that we can remove elements that are null instantly.
+        Iterator<NetworkServerHandler> i = getHandlers().iterator();
+        while (i.hasNext()) {
+            NetworkServerHandler nsh = i.next();
+            if (nsh != null) {
+                playerNames.add(nsh.getClientName());
+            } else {
+                i.remove();
+            }
         }
         // List of invalid players:
         ArrayList<Player> invalidPlayers = new ArrayList<>();
@@ -212,14 +185,13 @@ public class NetworkServer implements Runnable, PackageActions {
                 invalidPlayers.add(player);
             }
         }
-        // TODO: add to forfeited for now, see what to do with cards...
-        ForfeitedList.getInstance(); // for creation.
+        ForfeitedList.getInstance(); // for initialization purposes.
         for (Player player: invalidPlayers) {
             ForfeitedList.getInstance().getList().add(player);
             PlayersList.getInstance().getList().remove(player);
         }
-
     }
+
     /**
      * This method is called for the server to listen to connections and accept them.
      */
@@ -235,7 +207,7 @@ public class NetworkServer implements Runnable, PackageActions {
         System.out.println("Preparing game resources...");
         System.out.println("Listening for connections...");
 //        } //  && !isGameReady()
-        while (getHandlers().size() < 2) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
+        while (getHandlers().size() < 2 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
@@ -243,6 +215,7 @@ public class NetworkServer implements Runnable, PackageActions {
                 getHandlers().add(nsH);
                 handler.start();
                 System.out.println("Client " + getHandlers().size() + " has joined.");
+                checkPlayers();
             } catch (IOException e) {
                 System.out.println("Could not create connection.");
             }
@@ -263,9 +236,13 @@ public class NetworkServer implements Runnable, PackageActions {
                 if (handler == null) {
                     System.out.println("Handler is null"); // TODO: For testing purposes.
                 } else { // // TODO: Handler is possibly null.
-//                    System.out.println(handler.getPlayerName());
                     if (!testingHandler.equals(handler) && handler.getClientName().equals(playerName)) {
                         return false;
+                    } else {
+                        if (getHandlers().size() != 1) {
+                            sendToOtherHandlers(testingHandler, "BPJ", testingHandler.getClientName());
+                            sendToOtherHandlers(testingHandler, "BGM", "" + PlayersList.getInstance().getList().size() + "/10 players have joined.");
+                        }
                     }
                 }
             }
@@ -374,9 +351,22 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean, true if removal successful, false if player could not be found.
      */
     public synchronized boolean removePlayer(String playerName) {
-        Player playerToRemove = getGameController().findPlayerFromName(playerName);
+        System.out.println("Entered remove method.");
+        Player playerToRemove = getGameController().findPlayerFromName(playerName); // null represents could not be found.
         if (playerToRemove != null) {
-            PlayersList.getInstance().removePlayer(playerToRemove);
+            if (getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(playerToRemove)) {
+                moveToNextPlayer();
+                PlayersList.getInstance().removePlayer(playerToRemove);
+                ForfeitedList.getInstance().getList().add(playerToRemove);
+            }
+            if (PlayersList.getInstance().getList().size() < 2) {
+                gameCompleted();
+                sendToHandlers(getHandlers(), "BGM", "The game has ended as too many players have left. Sorry for the inconvenience.");
+                sendToHandlers(getHandlers(), "" + TERMINATION_CODE);
+                System.out.println("Server is shutting down as not enough players are participating in the game.\n" +
+                        "Please restart the server to play another game.");
+                System.exit(0);
+            }
         } else {
             return false;
         }
@@ -405,12 +395,12 @@ public class NetworkServer implements Runnable, PackageActions {
      * @return of type boolean; true if it is their turn, false if not.
      */
     private synchronized boolean isTurn(Player player) {
-        if(getGameController ().getGameType ()==GameType.NORMAL){
+        if (getGameController ().getGameType ()==GameType.NORMAL){
             return getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(player);
-        } else if (getGameController ().getGameType () == GameType.SEVEN_O) {
-            return getGameController ().getNetworkedSeven0GameLogic ().getCurrentPlayer ().equals (player);
-        }else{
-            return getGameController ().getNetworkedProgressiveGameLogic ().getCurrentPlayer ().equals (player);
+        } else if (getGameController().getGameType() == GameType.SEVEN_O) {
+            return getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().equals(player);
+        } else {
+            return getGameController().getNetworkedProgressiveGameLogic().getCurrentPlayer().equals(player);
         }
 
     }
@@ -444,7 +434,7 @@ public class NetworkServer implements Runnable, PackageActions {
         try {
             command = ServerProtocol.ServerCommands.valueOf(args[0]);
         } catch (IllegalArgumentException e) {
-
+            System.out.println("Command to be sent could not be parsed.");
         }
         // TODO: Refactor to shorten where possible.
         if (command == null) {
@@ -455,7 +445,7 @@ public class NetworkServer implements Runnable, PackageActions {
         } else {
             for (NetworkServerHandler handler: handlers) {
                 if (handler == null) {
-                    getHandlers().remove(handler);
+                    getHandlers().remove(handler); // TODO: How to remove a null object?
                     System.out.println("Handler was null.");
                 } else if (!handler.getSocket().isConnected()) {
                     getHandlers().remove(handler);
@@ -486,10 +476,6 @@ public class NetworkServer implements Runnable, PackageActions {
                                 System.out.println("Error arguments RST");
                             }
                             break;
-                        case BM:
-                            if (args.length == 2) {
-                                handler.doBroadcastMessage(args[1]);
-                            }
                         case BGI:
                             if (args.length == 5) {
                                 handler.doBroadcastGameInformation(args[1], args[2], args[3], args[4]);
@@ -558,19 +544,33 @@ public class NetworkServer implements Runnable, PackageActions {
                                 ServerProtocol.Errors error = null;
                                 try {
                                     error = ServerProtocol.Errors.valueOf(args[1]);
+                                    handler.doSendErrorCode(error);
                                 } catch (IllegalArgumentException e) {
 
                                 }
-                                handler.doSendErrorCode(error);
                             } else {
                                 System.out.println("Error arguments GST");
                             }
                             break;
-                        default:
-                            System.out.println("Error: invalid error code.");
+                        case BCC:
+                            if (args.length == 2) {
+                                handler.doBroadcastColourChange(args[1]);
+                            } else {
+                                System.out.println("Error arguments BCC");
+                            }
+                            break;
+                        case BGM:
+                            handler.doBroadcastGameMessage(args);
+                            break;
+                        case BM:
+                            if (args.length == 2) {
+                                handler.doBroadcastMessage(args[1]);
+                            } else {
+                                System.out.println("Error arguments BM.");
+                            }
+                            break;
                     }
                 }
-
             }
         }
     }
@@ -621,7 +621,7 @@ public class NetworkServer implements Runnable, PackageActions {
     public void makeChoiceSeven(String playerName, String card) {
         Player otherPlayer = getGameController().findPlayerFromName(playerName);
         getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer);
-        applyCardPlayed(card, getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
+        applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
         ServerMessageManager.getInstance().handsSwapped(playerName, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName());
     }
 
@@ -652,10 +652,6 @@ public class NetworkServer implements Runnable, PackageActions {
         NetworkServer server = new NetworkServer(gameTUI1);
         Thread serverThread = new Thread(server);
         serverThread.start();
-
-//        server.listenForConnections();
-//        server.getGameController().gameStart(); // add after server completed.
-
     }
 
 
