@@ -119,29 +119,17 @@ public class NetworkedGameLogic {
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
             if(getTableController().validMove(card)){
-                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+                //ServerMessageManager.getInstance().giveTypesOfTurn("DPC");
                 ServerMessageManager.getInstance().playableCardPicked(card, player);
+                //ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }else{
                 cyclePlayers();
+
                 ServerMessageManager.getInstance().cardDrawn(player);
                 ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }
         }
         ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
-
-
-//            if(getTableController ().validMove (card)){
-//                if(player instanceof ComputerPlayer){
-//                    applyChoice(player, card);
-//                } else {
-//                    ServerMessageManager.getInstance ().playableCardPicked (card, player);
-//                    //todo: add call to ServerMessageManager and implement protoocl
-//                }
-//            }else{
-//                cyclePlayers ();
-//                ServerMessageManager.getInstance ().cardDrawn (player);
-//            }
-//        }
     }
 
     /**
@@ -158,6 +146,7 @@ public class NetworkedGameLogic {
                 Card cardWild = new Card(Color.SPECIAL, Value.WILD);
                 removeCard(cardWild);
                 cyclePlayers();
+
                 break;
             case WILD_FOUR:
                 Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
@@ -166,23 +155,29 @@ public class NetworkedGameLogic {
                 cyclePlayers();
                 pickFourCards();
                 cyclePlayers();
+
                 break;
             case SKIP:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applySkip();
+
                 break;
             case REVERSE:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applyReverse();
+
                 break;
             case DRAW_TWO:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applyDrawTwo();
+
                 break;
             default:
                 getGame().getTable().setCurrentColor(card.getColor());
                 cyclePlayers();
+
         }
+
         ServerMessageManager.getInstance().cardPlayed(player, card);
     }
 
@@ -203,24 +198,35 @@ public class NetworkedGameLogic {
         int newIndex = getCurrentIndex() + 1;
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
+            setColor(Color.SPECIAL);
             setIndex(newIndex);
+
+            ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
+
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
+
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
+
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
+
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         }
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+
     }
 
     /**

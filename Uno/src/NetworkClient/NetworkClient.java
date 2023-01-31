@@ -136,7 +136,7 @@ public class NetworkClient implements Runnable {
                                 getNcTUI().yourTurn();
                                 text = scanner.nextLine();
                                 turn = turnChoice(text);
-                            } else if (turn.equals("MC7") && gameType.equals("SEVEN-O")) {
+                            } else if (turn.equals("MC7") && gameType.equals("SEVEN_O")) {
                                 System.out.println("You must make a choice of a player with whom to switch hands with.");
                                 setPlayerState(PlayerStates.MAKE_CHOICE_7);
                                 validInput = true;
@@ -174,6 +174,25 @@ public class NetworkClient implements Runnable {
             }
         }
 
+        public void requestSwapChoice(){
+            getNcTUI().displayPlayers(getTopCard().toString(), getGamePlayers());
+            Scanner scanner = new Scanner(System.in);
+            String text;
+            text = scanner.nextLine();
+            String pChoice = requestSwapChoice(getTopCard().toString(), text);
+            boolean validSelection = false;
+            while (!validSelection) {
+                if (pChoice.equals("INVALID")) {
+                    System.out.println("Please type a valid name.");
+                    text = scanner.nextLine();
+                    pChoice = requestSwapChoice(getTopCard().toString(), text);
+                } else {
+                    handler.doMakeChoiceSeven(pChoice, getTopCard().toString());
+                    validSelection = true;
+                }
+            }
+            setPlayerState(PlayerStates.WAITING);
+        }
     // GETTERS ---------------------------------------------------------------------------------------------------------
 
     /**

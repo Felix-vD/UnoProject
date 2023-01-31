@@ -3,12 +3,13 @@ package Server.Game.Model.Deck;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
+import Server.Game.View.Contract.StateRepresentation;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
 
-public class Deck {
+public class Deck implements StateRepresentation {
     private ArrayList<Card> pickingStack;
     private ArrayList<Card> playingStack;
 
