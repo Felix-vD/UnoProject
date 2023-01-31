@@ -118,20 +118,20 @@ public class ServerMessageManager implements StateRepresentation {
             // arg[1] in GI
             String card = "";
             if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
-                if (topCard.getColor().equals(Color.SPECIAL)) {
-                    card = getServer().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                if (topCard.getColor().equals(Color.SPECIAL)) { // TODO: gives a null pointer...
+                    card = getServer().getGameController().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
                 } else {
                     card = cardRepresentation(topCard);
                 }
             }else if (getServer ().getGameController ().getGameType () == GameType.SEVEN_O) {
                 if (topCard.getColor().equals(Color.SPECIAL)) {
-                    card = getServer().getNetworkedSeven0GameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                    card = getServer().getGameController().getNetworkedSeven0GameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
                 } else {
                     card = cardRepresentation(topCard);
                 }
             }else{
                 if (topCard.getColor().equals(Color.SPECIAL)) {
-                    card = getServer().getNetworkedProgressiveGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                    card = getServer().getGameController().getNetworkedProgressiveGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
                 } else {
                     card = cardRepresentation(topCard);
                 }

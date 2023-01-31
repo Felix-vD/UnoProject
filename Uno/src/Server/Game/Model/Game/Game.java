@@ -2,6 +2,7 @@ package Server.Game.Model.Game;
 
 import Client.Player.Factory.Player;
 import Server.Game.Model.Card.Card;
+import Server.Game.Model.PlayerLists.ForfeitedList;
 import Server.Game.Model.Table.Table;
 
 import java.util.ArrayList;
@@ -156,6 +157,12 @@ public class Game {
                     totalScore += card.getFaceValue();
                 }
             }
+            for (Player otherPlayer: ForfeitedList.getInstance().getList()) {
+                for (Card card: otherPlayer.getPlayerHand().getCards()) {
+                    totalScore += card.getFaceValue();
+                }
+            }
+            ForfeitedList.getInstance().getList().clear();
             player.updateScore(totalScore);
             if (player.getScore() >= 500) {
                 setGlobalWinner(player);
