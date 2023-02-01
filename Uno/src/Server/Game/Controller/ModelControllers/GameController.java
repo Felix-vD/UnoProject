@@ -141,20 +141,6 @@ public class GameController {
         }
         return player;
     }
-    /**
-     * This method manages particularly the selection of the game mode and creates a valid
-     * game according to the choice.
-     */
-    public void selectMode(GameType gameType) {
-        if(gameType == GameType.NORMAL){
-            createGame (GameType.NORMAL);
-
-        } else if (gameType == GameType.PROGRESSIVE) {
-            createGame (GameType.PROGRESSIVE);
-        }else {
-            createGame (GameType.SEVEN_O);
-        }
-    }
 
     /**
      * The method creates the game by passing the appropriate arguments to it, regarding the game type and the list of players.
@@ -249,7 +235,7 @@ public class GameController {
         // Create Game:
         //selectMode();//Todo: connect GameMode selection to client input/network server switch case
         // Set up relevant variables:
-        GameType gameType = getGameType();
+        GameType gameType = getGame().getGameType();
         Game game = getGame();
         Table table = game.getTable();
         PlayerTUI playerTUI = new PlayerTUI();
@@ -261,10 +247,11 @@ public class GameController {
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
-                ServerMessageManager.getInstance().roundStarted();
+
                 this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
                 setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
+                ServerMessageManager.getInstance().roundStarted();
                 this.networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
 //                while (getGame().getGlobalWinner() == null) {

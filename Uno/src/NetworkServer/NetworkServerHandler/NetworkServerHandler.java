@@ -79,6 +79,9 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
                 } else if (command.equals(ClientProtocol.ClientCommand.UNO)) {
                     server.printToMain("\nSaid Uno.");
                     handleSayUno();
+                } else if (command.equals(ClientProtocol.ClientCommand.PDC)) {
+                    server.printToMain("\nProgressiveDrawCard.");
+                    handleProgressiveDrawCard();
                 }
             } else if (args.length == 2) {
                 if (command.equals(ClientProtocol.ClientCommand.SG)) {
@@ -108,6 +111,9 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
                 } else if (command.equals(ClientProtocol.ClientCommand.CC)) {
                     server.printToMain("\n" + command.toString());
                     handleColorChoice(args[1]);
+                } else if (command.equals(ClientProtocol.ClientCommand.PRC)) {
+                    server.printToMain("\n" + command);
+                    handleProgressivePlayCard(args[1]);
                 }
             } else if (args.length == 3) {
                 if (command.equals(ClientProtocol.ClientCommand.MH)) {
@@ -253,6 +259,18 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     @Override
+    public void handleProgressiveDrawCard() {
+        server.getGameController().getNetworkedProgressiveGameLogic().pickUpCardsVoluntarily();
+    }
+
+    @Override
+    public void handleProgressivePlayCard(String card) {
+        if (!server.applyCardPlayed(card, getClientName(), true)) {
+            doSendErrorCode(Errors.E010);
+        }
+    }
+
+    @Override
     public void doAcceptHandshake() {
         String message = dataPackager(ServerCommands.AH.toString());
         sendThroughSocket(message);
@@ -283,8 +301,8 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     @Override
-    public void doBroadcastGameInformation(String topCard, String playerHand, String playersList, String isYourTurn) {
-        String message = dataPackager(ServerCommands.BGI.toString(), topCard, playerHand, playersList, isYourTurn);
+    public void doBroadcastGameInformation(String topCard, String playerHand, String playersList,String yourTurn) {
+        String message = dataPackager(ServerCommands.BGI.toString(), topCard, playerHand, playersList, yourTurn);
         sendThroughSocket(message);
     }
 
@@ -344,7 +362,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void doDrewPlayableCard(String card) {
-        String message = dataPackager(ServerCommands.DPC.toString());
+        String message = dataPackager(ServerCommands.DPC.toString(), card);
         sendThroughSocket(message);
     }
 
@@ -397,6 +415,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     @Override
     public void doBroadcastMessage(String message) {
         String output = dataPackager(ServerCommands.BM.toString(), message);
+        sendThroughSocket(output);
     }
 
     @Override
@@ -406,6 +425,12 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     public void doBroadcastImportantMessage(String message) {
         String output = dataPackager(ServerCommands.BIM.toString(), message);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doSendProgressiveHand(String cardsList) {
+        String output = dataPackager(ServerCommands.PH.toString(), cardsList);
         sendThroughSocket(output);
     }
 

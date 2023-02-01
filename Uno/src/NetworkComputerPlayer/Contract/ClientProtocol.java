@@ -79,6 +79,7 @@ public interface ClientProtocol {
      * @param playersList of type {@code String} representing the list of players of the game sorted by the order of turn
      * @param isYourTurn of type {@code String} indicates if it is the player’s turn
      */
+
     void handleBroadcastGameInformation(String topCard, String playerHand, String playersList, String isYourTurn);
 
     /**

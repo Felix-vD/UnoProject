@@ -5,6 +5,7 @@ import Client.Player.Hand;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
+import Server.Game.Model.Card.Value;
 import Server.Game.Model.ColorSequences;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.PlayersList;
@@ -89,7 +90,7 @@ public class ServerMessageManager implements StateRepresentation {
         getServer().checkPlayers(); // TODO: check if the sockets are alive and ! null. SHOULD BE MOVED EARLIER.
         for (NetworkServerHandler handler: getServer().getHandlers()) {
             // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
-            // arg[4] in GI:
+            // arg[4] in GI:   YOUR TURN STATUS
             String yourTurn = "";
             Player playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
             int index = PlayersList.getInstance().getList().indexOf(playerFound);
@@ -115,7 +116,7 @@ public class ServerMessageManager implements StateRepresentation {
                     yourTurn = "false";
                 }
             }
-            // arg[1] in GI
+             //arg[1] in GI  TOP CARD OF PLAYING STACK
             String card = "";
             if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
                 if (topCard.getColor().equals(Color.SPECIAL)) { // TODO: gives a null pointer...
@@ -139,7 +140,7 @@ public class ServerMessageManager implements StateRepresentation {
             String handView = "";
             String playersInOrder = ""; // TODO: Can be null at some point
             if (playerFound != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
-                // arg[2] in GI
+                // arg[2] in GI  PLAYER HAND
                 playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
                 Hand hand = playerFound.getPlayerHand();
                 for (int i = 0; i < hand.getCards().size(); i++) { // TODO: can be made into a method.
@@ -150,7 +151,7 @@ public class ServerMessageManager implements StateRepresentation {
                         handView += cardRepresentation(currentCard) + ";";
                     }
                 }
-                // arg[3]
+                // arg[3]    LIST OF PLAYERS
                 ArrayList<Player> players = PlayersList.getInstance().getList();
                 for (int i = 0; i < players.size(); i++) {
                     Player pl = players.get(i);
@@ -165,6 +166,10 @@ public class ServerMessageManager implements StateRepresentation {
                 getServer().sendToHandler(handler, "BGI", card, handView, playersInOrder, yourTurn);
             } // TODO: Check if the player exists, if the socket disconnected, we need the appropriate validation here.
         }
+    }
+    public void firstCardWildCard(String playerName){
+        getServer().sendToHandler(getServer().findHandlerFromName(playerName), "AC");
+
     }
 
     /**
@@ -191,7 +196,34 @@ public class ServerMessageManager implements StateRepresentation {
     public void playableCardPicked(Card card, Player player) {
         NetworkServerHandler sH = getServer().findHandlerFromName(player.getName());
         // TODO: Implement one-way methods for the case where the player picked up a valid card.
-        getServer().sendToHandler(sH,"DPC", card.toString());
+        getServer().sendToHandler(sH,"DPC", cardRepresentation(card));
+    }
+    /**
+     * This method creates a string of all the +2/+4 cards in a players hand that he could play to respond to a
+     * previously played +2/+4
+     */
+    public void createHandProgressive(String cardValue, Player player){
+        String handView = "";
+        ArrayList<Card> playerHand = player.getPlayerHand().getCards();
+        if(cardValue.equals("+2")){
+            for(int i = 0; i < playerHand.size(); i++){
+                if (playerHand.get(i).getValue().equals(Value.DRAW_TWO) && i == (playerHand.size() - 1)) {
+                    handView += cardRepresentation(playerHand.get(i));
+                } else {
+                    handView += cardRepresentation(playerHand.get(i)) + ";";
+                }
+            }
+        }else{
+            for(int i = 0; i < playerHand.size(); i++){
+                if (playerHand.get(i).getValue().equals(Value.WILD_FOUR) && i == (playerHand.size() - 1)) {
+                    handView += cardRepresentation(playerHand.get(i));
+                } else {
+                    handView += cardRepresentation(playerHand.get(i)) + ";";
+                }
+            }
+        }
+        NetworkServerHandler sh = getServer().findHandlerFromName(player.getName());
+        getServer().sendToHandler(sh, "PH", handView);
     }
 
     /**
@@ -255,7 +287,7 @@ public class ServerMessageManager implements StateRepresentation {
      * @param playerNameWhoPickedCards String name of player who picked up the cards
      */
     public void cardsPickedUp(int cardsPickedUp, String playerNameWhoPickedCards){
-        String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp;
+        String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp + " Cards.";
         getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
     }
 

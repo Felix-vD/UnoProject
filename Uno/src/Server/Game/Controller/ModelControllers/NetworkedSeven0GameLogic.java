@@ -68,6 +68,9 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
                     getGame().getTable().setCurrentColor(card.getColor());
                     passOnPlayerHand0();
                     break;
+                case SEVEN:
+
+                    break;
                 default:
                     getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
@@ -80,7 +83,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * If first card is a wild card, the player left of the dealer (index 0) gets to choose a color and play a turn. If Draw two is
      * the first card, the person left of the dealer has to pick two cards and loses his turn. If a skip is played, the
      * person left of the dealer is skipped. When the first card is a reverse, the direction is turned counter-clockwise,
-     * meaning player index 0  comes player index playerlist.size-1. In this case the first turn goes to the dealer. In any
+     * meaning player index 0  comes player index playerList.size-1. In this case the first turn goes to the dealer. In any
      * other scenario the person left of the dealer (player index 1) starts to play. For seven 0 game mode when a 0 is first
      * card, all players pass their cards to the player to their left. When a Seven is first card, the player left of the
      * dealer has to switch hands with one other player.
@@ -96,27 +99,37 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setIndex(newIndex);
+
+            ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
+
         } else if (topCard.getValue().equals(Value.ZERO)) {
             setColor(topCard.getColor());
             passOnPlayerHand0();
+
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
+
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
+
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
+
         }
+
         ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
+
+
     /**
      * The logic for a player picking up a card instead of playing one.
      * If the card that was picked is playable, it means that a menu will be displayed
