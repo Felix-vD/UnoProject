@@ -145,6 +145,10 @@ public class NetworkClient implements Runnable {
                                 System.out.println("You must make a choice of a player with whom to switch hands with.");
                                 setPlayerState(PlayerStates.MAKE_CHOICE_7);
                                 validInput = true;
+                            } else if (turn.isEmpty()){
+                                System.out.println("Must type a valid choice.");
+                                text = scanner.nextLine();
+                                turn = turnChoice(text);
                             } else {
                                 handler.doPlayCard(turn);
                                 setPlayerState(PlayerStates.WAITING);
@@ -453,6 +457,8 @@ public class NetworkClient implements Runnable {
                             setTopColor(card.getColor());
                         }
                     }
+                } else {
+                    return "INVALID";
                 }
             } catch (NumberFormatException e) {
                 return "INVALID";
@@ -642,7 +648,7 @@ public class NetworkClient implements Runnable {
         int number;
         try {
             number = Integer.parseInt(input);
-            if (number > 0 && number < getGamePlayers().length) {
+            if (number > 0 && number <= getGamePlayers().length) {
                 if (!getGamePlayers()[number - 1].equals(getName())) {
                     return getGamePlayers()[number - 1];
                 } else {

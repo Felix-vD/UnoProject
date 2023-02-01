@@ -3,6 +3,7 @@ package NetworkServer;
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
+import NetworkServer.ServerProtocol.ServerProtocol;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
@@ -86,10 +87,10 @@ public class ServerMessageManager implements StateRepresentation {
      * @param playersList of type ArrayList<Player>, representing the list of players.
      */
     public void gameInformation(Card topCard, ArrayList<Player> playersList) {
-        // TODO: Needs to check the index of the player and see if it is their turn, otherwise it does not add true.
-        getServer().checkPlayers(); // TODO: check if the sockets are alive and ! null. SHOULD BE MOVED EARLIER.
+        getServer().checkPlayers();
+
         for (NetworkServerHandler handler: getServer().getHandlers()) {
-            // TODO: PERFORM VALIDATION IF IT IS THEIR TURN BY ACCESSING THE GAME-LOGIC. // Redundant checking.
+
             // arg[4] in GI:   YOUR TURN STATUS
             String yourTurn = "";
             Player playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
@@ -164,7 +165,7 @@ public class ServerMessageManager implements StateRepresentation {
                     }
                 }
                 getServer().sendToHandler(handler, "BGI", card, handView, playersInOrder, yourTurn);
-            } // TODO: Check if the player exists, if the socket disconnected, we need the appropriate validation here.
+            }
         }
     }
     public void firstCardWildCard(String playerName){
@@ -269,7 +270,7 @@ public class ServerMessageManager implements StateRepresentation {
      * @param winnerGame of type <>Player<>, representing the player.
      */
     public void gameEnded(Player winnerGame) {
-        getServer().sendToHandlers(getServer().getHandlers(), "BPJ", winnerGame.getName());
+        getServer().sendToHandlers(getServer().getHandlers(), "GE", winnerGame.getName());
     }
     /**
      * This method sends the information regarding which players swapped their Hands.
@@ -305,5 +306,10 @@ public class ServerMessageManager implements StateRepresentation {
 
     public void playerDisconnected(Card topCard) {
         gameInformation(topCard, PlayersList.getInstance().getList());
+    }
+
+    public void sendScoreboard() {
+        String message = scoreboardRepresentation(PlayersList.getInstance().getList());
+        getServer().sendToHandlers(getServer().getHandlers(), ServerProtocol.ServerCommands.BIM.toString(), message);
     }
 }

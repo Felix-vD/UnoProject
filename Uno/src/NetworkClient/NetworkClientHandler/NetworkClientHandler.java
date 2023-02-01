@@ -8,6 +8,7 @@ import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import NetworkClient.PlayerStates;
+import Server.Game.View.Contract.StateRepresentation;
 
 import java.io.*;
 import java.net.Socket;
@@ -129,6 +130,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                 handleSendErrorCode(args[0]);
             } else {
                 ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
+                System.out.println("Parsed: " + command.toString());
                 if (args.length == 1) {
                     if (command.equals(ServerProtocol.ServerCommands.AH)) {
                         handleAcceptHandshake();
@@ -265,6 +267,16 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         synchronized(getClient()) {
             getClient().notifyAll();
         }
+    }
+
+    /**
+     * This method is used to set the PlayerState to PROGRESSIVE_CHOICE and notify the client.
+     */
+    private void setProgressiveChoice() {
+        getClient().setPlayerState(PlayerStates.PROGRESSIVE_CHOICE);
+            synchronized (getClient()) {
+                getClient().notifyAll();
+            }
     }
 
     // HANDLE METHODS -----------------------------------------------------------------
@@ -580,6 +592,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
             System.out.println("Could not process request.");
         }
         getClient().setProgressiveBuffer(number);
+        setProgressiveChoice();
     }
 
     /**
@@ -587,7 +600,11 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
      * @param message of type String.
      */
     private void handleBroadcastImportantMessage(String message) {
-        getClient().getNcTUI().message(message);
+        String formattedMessage = message;
+        if (message.contains(StateRepresentation.NEWLINE_REPLACEMENT)) {
+            formattedMessage = message.replaceAll(StateRepresentation.NEWLINE_REPLACEMENT, "\n");
+        }
+        getClient().getNcTUI().message("\n" + formattedMessage);
         getClient().getNcTUI().regularMessage("");
     }
 
