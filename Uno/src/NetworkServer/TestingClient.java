@@ -7,20 +7,17 @@ import java.net.Socket;
 import java.util.ArrayList;
 
 public class TestingClient implements PackageActions {
-    public String handshakeAcceptedReceived;
-    public String playersInSession;
-    public String roundStarted;
-    public String gameInformation;
     public static final int PORT = 7000;
     public static final String IP = "localhost";
-    public static final String NAME = "CLIENT";
+    public  String name;
     public static final String TYPE = "human_player";
     public ArrayList<String> messagesReceived = new ArrayList<>();
     public BufferedReader in;
     public PrintWriter out;
     public Socket socket;
 
-    public TestingClient() {
+    public TestingClient(String name) {
+        this.name = name;
         try {
             this.socket = new Socket(IP, PORT);
             this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -41,15 +38,25 @@ public class TestingClient implements PackageActions {
     }
 
     public void makeHandshake() {
-        String message = dataPackager("MH", NAME, TYPE);
+        String message = dataPackager("MH", name, TYPE);
         out.println(message);
         String read = readInput();
         if (read.contains("AH")) {
-            this.handshakeAcceptedReceived = read;
             messagesReceived.add(read);
         } else {
             System.out.println("INVALID READ, GOT: " + read);
         }
+    }
+
+    public void keepReading() {
+        String input = readInput();
+        while (input != null) {
+            messagesReceived.add(input);
+        }
+    }
+
+    public void start() {
+        out.println("SG|NORMAL");
     }
 
 

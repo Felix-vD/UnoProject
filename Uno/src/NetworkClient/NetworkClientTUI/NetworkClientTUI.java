@@ -1,6 +1,7 @@
 package NetworkClient.NetworkClientTUI;
 
 import NetworkClient.NetworkCard.NetworkCard;
+import Server.Game.Model.Card.Card;
 import Server.Game.View.Contract.UI;
 
 import java.util.ArrayList;
@@ -129,6 +130,23 @@ public class NetworkClientTUI implements UI {
      */
     public void yourTurn() {
         System.out.print("\nEnter Turn (Number of card or D for Draw) > ");
+    }
+
+    /**
+     * This method displays the progressive options of the player.
+     * @param progressiveHand of type ArrayList<NetworkCard>.
+     * @param currentBufferOfCards of type int, representing the number of cards.
+     */
+    public void displayProgressiveChoice(ArrayList<NetworkCard> progressiveHand, int currentBufferOfCards) {
+        String output = "";
+        output += "As we are in the Progressive Game-Mode, an accumulation of " + currentBufferOfCards + " cards exists right now.";
+        output += "\nYou have the following options to choose from in order to avoid picking up " + currentBufferOfCards + " cards.\n";
+        int counter = 1;
+        for (NetworkCard card: progressiveHand) {
+            output += (counter + " " + card.toString() + "    ");
+        }
+        output += "\nYou may also type D if you wish to pick up all the cards.";
+        regularMessage(output);
     }
 
 

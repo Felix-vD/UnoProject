@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
+import java.rmi.activation.ActivationGroup_Stub;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,8 @@ public class NetworkClient implements Runnable {
     private String pickedCard;
     private String[] gamePlayers;
     private String gameType;
+    private ArrayList<NetworkCard> progressiveHand;
+    private int progressiveBuffer;
 
     // CONSTRUCTOR ---------------------------------------------------------------------------------------------------------
 
@@ -50,6 +53,8 @@ public class NetworkClient implements Runnable {
         wildOptions.put("R", NCColor.RED);
         this.playerState = PlayerStates.SETUP;
         this.gameType = "";
+        this.progressiveHand = new ArrayList<>();
+        this.progressiveBuffer = 0;
     }
 
     // RUN() METHOD ---------------------------------------------------------------------------------------------------------
@@ -164,6 +169,27 @@ public class NetworkClient implements Runnable {
                         }
                         setPlayerState(PlayerStates.WAITING);
                         break;
+                    case PROGRESSIVE_CHOICE:
+                        getNcTUI().displayProgressiveChoice(getProgressiveHand(), getProgressiveBuffer());
+                        getNcTUI().yourTurn();
+                        text = scanner.nextLine();
+                        String progChoice = requestProgressiveChoice(text);
+                        boolean validChoice = false;
+                        while (!validChoice) {
+                            if (progChoice.equals("INVALID")) {
+                                System.out.println("\nPlease try again.");
+                                text = scanner.nextLine();
+                                progChoice = requestProgressiveChoice(text);
+                            } else if (progChoice.equals("PROG_DRAW")) {
+                                handler.doDrawProgressiveCards();
+                                validChoice = true;
+                                setPlayerState(PlayerStates.WAITING);
+                            } else {
+                                handler.doPlayProgressiveCard(progChoice);
+                                validChoice = true;
+                                setPlayerState(PlayerStates.WAITING);
+                            }
+                        }
                     case DISCONNECTING:
                         System.out.println();
                         getNcTUI().regularMessage("Shutting down. Thank you for playing.");
@@ -264,6 +290,30 @@ public class NetworkClient implements Runnable {
         return this.gameType;
     }
 
+    /**
+     * Returns the client handler: ONLY MADE PUBLIC FOR THE SAKE OF TESTING!
+     * @return of type NetworkClientHandler.
+     */
+    public NetworkClientHandler getHandler() {
+        return this.handler;
+    }
+
+    /**
+     * Returns the hand of progressive cards that the player possesses.
+     * @return of type NetworkCard.
+     */
+    public ArrayList<NetworkCard> getProgressiveHand() {
+        return this.progressiveHand;
+    }
+
+    /**
+     * Returns the buffer of progressive cards.
+     * @return of type int, representing the number of cards in the progressive buffer.
+     */
+    public int getProgressiveBuffer() {
+        return this.progressiveBuffer;
+    }
+
     // SETTERS ---------------------------------------------------------------------------------------------------------
 
     /**
@@ -330,12 +380,27 @@ public class NetworkClient implements Runnable {
         this.gameType = gameType.toLowerCase();
     }
 
+    /**
+     * This method sets the number of cards within the buffer.
+     * @param number of type int.
+     */
+    public void setProgressiveBuffer(int number) {
+        this.progressiveBuffer = number;
+    }
+
     // METHODS:
 
     /**
      * This method resets the hand after each turn.
      */
     public void resetHand() {
+        this.hand = new ArrayList<>();
+    }
+
+    /**
+     * This method resets the progressive hand after each turn.
+     */
+    public void resetProgressiveHand() {
         this.hand = new ArrayList<>();
     }
 
@@ -418,7 +483,15 @@ public class NetworkClient implements Runnable {
      */
     private boolean decidePlayOrPick(String input) {
         if (input.equals("Y")) {
-            handler.doPlayCard(this.pickedCard);
+            String[] cardPieces = this.pickedCard.split(" ");
+            NetworkCard card = new NetworkCard(cardPieces[0], cardPieces[1]);
+            if (card.getColor().equals(NCColor.SPECIAL)) {
+                NCColor wildColor = wildChoice();
+                String cardToSend = wildColor.toString() + " " + cardPieces[1];
+                handler.doPlayCard(cardToSend);
+            } else {
+                handler.doPlayCard(this.pickedCard);
+            }
             return true;
         } else if (input.equals("N")) {
             handler.doRetainCard(this.pickedCard);
@@ -551,10 +624,48 @@ public class NetworkClient implements Runnable {
         try {
             number = Integer.parseInt(input);
             if (number > 0 && number < getGamePlayers().length) {
-                return getGamePlayers()[number - 1];
+                if (!getGamePlayers()[number - 1].equals(getName())) {
+                    return getGamePlayers()[number - 1];
+                } else {
+                    System.out.println("You may NOT choose yourself!");
+                    return "INVALID";
+                }
             }
         } catch (NumberFormatException e) {
             System.out.println("INVALID");
+        }
+        return "INVALID";
+    }
+
+    /**
+     * This method is used for the decision-making regarding a Progressive Choice card being selected.
+     * @param number of type String, representing the typed number.
+     * @return of type String, representing either the card or invalid.
+     */
+    private String requestProgressiveChoice(String number) {
+        if (number.equals("D")) {
+            return "PROG_DRAW";
+        } else {
+            int numberResult;
+            try {
+                numberResult = Integer.parseInt(number);
+                if (numberResult > 0 && numberResult < getProgressiveHand().size()) {
+                    NetworkCard cardToReturn = getProgressiveHand().get(numberResult - 1);
+                    if (cardToReturn.getColor().equals(NCColor.SPECIAL)) {
+                        NCColor color = wildChoice();
+                        String wildCard = color.toString() + " " + cardToReturn.getValue().toString();
+                        return wildCard;
+                    } else {
+                        return cardToReturn.toString();
+
+                    }
+                } else {
+                    System.out.println("Must be a number as listed before each card.");
+                    return "INVALID";
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("MUST BE A NUMBER");
+            }
         }
         return "INVALID";
     }

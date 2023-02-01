@@ -331,6 +331,11 @@ public class NetworkCPUHandler implements ClientProtocol, PackageActions, Runnab
     }
 
     @Override
+    public void handleProgressiveHand(String cardsList, String cardQuantity) {
+
+    }
+
+    @Override
     public void doMakeHandshake(String playerName, String playerType) {
         String output = dataPackager(ClientCommand.MH.toString(), playerName, playerType);
         sendThroughSocket(output);
@@ -401,6 +406,16 @@ public class NetworkCPUHandler implements ClientProtocol, PackageActions, Runnab
 
     @Override
     public void doMakeChoiceSeven(String playerName, String card) {
+
+    }
+
+    @Override
+    public void doPlayProgressiveCard(String card) {
+
+    }
+
+    @Override
+    public void doDrawProgressiveCards() {
 
     }
 }

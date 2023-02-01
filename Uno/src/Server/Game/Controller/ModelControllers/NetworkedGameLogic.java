@@ -118,30 +118,15 @@ public class NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-            if(getTableController().validMove(card)){
-                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+            if (getTableController().validMove(card)){
                 ServerMessageManager.getInstance().playableCardPicked(card, player);
-            }else{
+            } else {
                 cyclePlayers();
                 ServerMessageManager.getInstance().cardDrawn(player);
                 ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }
         }
         ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
-
-
-//            if(getTableController ().validMove (card)){
-//                if(player instanceof ComputerPlayer){
-//                    applyChoice(player, card);
-//                } else {
-//                    ServerMessageManager.getInstance ().playableCardPicked (card, player);
-//                    //todo: add call to ServerMessageManager and implement protoocl
-//                }
-//            }else{
-//                cyclePlayers ();
-//                ServerMessageManager.getInstance ().cardDrawn (player);
-//            }
-//        }
     }
 
     /**
