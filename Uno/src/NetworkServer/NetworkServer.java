@@ -224,7 +224,7 @@ public class NetworkServer implements Runnable, PackageActions {
                     if (!testingHandler.equals(handler) && handler.getClientName().equals(playerName)) {
                         return false;
                     } else {
-                        sendToHandlers(getHandlers(), "BPJ", testingHandler.getClientName());
+                        sendToHandler(handler, "BPJ", testingHandler.getClientName());
                     }
                 }
             }
@@ -233,6 +233,9 @@ public class NetworkServer implements Runnable, PackageActions {
         createPlayer(playerName, playerType, "BASIC");
         System.out.println("The size of the players list is: " + PlayersList.getInstance().getList().size());
         sendToHandlers(getHandlers(),"BIM", PlayersList.getInstance().getList().size() + "/10 players joined.");
+        if(PlayersList.getInstance ().getList ().size () == 2){
+            getHandlers ().get (0).doInformAdmin ();
+        }
         return true;
     }
 
@@ -267,6 +270,7 @@ public class NetworkServer implements Runnable, PackageActions {
         getGameController().gameStart();
         System.out.println("Game Created Successfully");
         gameIsReady();
+        System.out.println ("Game Ready: " + isGameReady ());
         return true;
     }
 
@@ -303,23 +307,10 @@ public class NetworkServer implements Runnable, PackageActions {
                     getGameController().getNetworkedProgressiveGameLogic().applyChoiceProgressive(player, cardToPlay);
                 }
             }
-
-
-//            if(getGameController().getNetworkedGameLogic().getTableController().validMove(cardToPlay)){
-//                // Apply Choice must use SMM to: display the type of card played.
-//                // TODO: Account for different GameModes accessing different applyChoice Methods
-//                if(getGameController().getGameType() == GameType.NORMAL){
-//                    getGameController().getNetworkedGameLogic().applyChoice(player, cardToPlay);
-//                } else if (getGameController().getGameType() == GameType.PROGRESSIVE) {
-//                    getGameController().getNetworkedProgressiveGameLogic().applyChoiceProgressive(player, cardToPlay);
-//                }else{
-//                    getGameController().getNetworkedSeven0GameLogic().applyChoiceSeven0(player, cardToPlay);
-//                }
-//            }
+            //TODO add if clause to find game winner
             ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
         } else {
             getGameController().getNetworkedGameLogic().pickNotPlay(player);
-            //TODO: Account for different GameModes accessing the right GameLogic
         }
 
         return true;

@@ -287,7 +287,7 @@ public class ServerMessageManager implements StateRepresentation {
      * @param playerNameWhoPickedCards String name of player who picked up the cards
      */
     public void cardsPickedUp(int cardsPickedUp, String playerNameWhoPickedCards){
-        String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp;
+        String message = playerNameWhoPickedCards + " picked up " + cardsPickedUp + " Cards.";
         getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
     }
 

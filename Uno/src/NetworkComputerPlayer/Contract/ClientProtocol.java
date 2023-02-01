@@ -28,9 +28,7 @@ public interface ClientProtocol {
         UNO("Say Uno"),
         RC("Retain Picked Card"),
         CC("Color Choice"),
-        MC7("Make Choice 7"),
-        PDC("Progressive Draw Cards"),
-        PRC("Progressive Play Card");
+        MC7("Make Choice 7");
 
         private final String action;
 
