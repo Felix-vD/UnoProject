@@ -7,9 +7,6 @@ import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
 import NetworkServer.ServerProtocol.ServerProtocol;
 import Server.Game.Controller.ModelControllers.GameController;
-import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
-import Server.Game.Controller.ModelControllers.NetworkedProgressiveGameLogic;
-import Server.Game.Controller.ModelControllers.NetworkedSeven0GameLogic;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.ForfeitedList;
@@ -205,7 +202,6 @@ public class NetworkServer implements Runnable, PackageActions {
                 System.out.println("Could not create connection.");
             }
         }
-        getHandlers().get(0).doInformAdmin();
     }
     /**
      * This method is called by the handlers to deduce whether the name that the player sent is indeed valid.
@@ -233,8 +229,8 @@ public class NetworkServer implements Runnable, PackageActions {
         createPlayer(playerName, playerType, "BASIC");
         System.out.println("The size of the players list is: " + PlayersList.getInstance().getList().size());
         sendToHandlers(getHandlers(),"BIM", PlayersList.getInstance().getList().size() + "/10 players joined.");
-        if(PlayersList.getInstance ().getList ().size () == 2){
-            getHandlers ().get (0).doInformAdmin ();
+        if(PlayersList.getInstance().getList().size() == 2){
+            getHandlers().get(0).doInformAdmin();
         }
         return true;
     }
@@ -275,6 +271,29 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
+     * This method is used to check if there is at any point a winner in the game.
+     */
+    private synchronized void searchForWinner() {
+        if (getGameController().getGame().findWinnerInGame() != null) {
+            if (getGameController().getGame().getGlobalWinner() != null) {
+                ServerMessageManager.getInstance().gameEnded(getGameController().getGame().getGlobalWinner());
+                ServerMessageManager.getInstance().sendScoreboard();
+                gameCompleted();
+                System.exit(0);
+            } else if (getGameController().getGame().getRoundWinner() != null) {
+                ServerMessageManager.getInstance().roundEnded(getGameController().getGame().getRoundWinner());
+                ServerMessageManager.getInstance().sendScoreboard();
+                getGameController().getGame().setRoundWinner(null);
+                getGameController().getGame().setup();
+                ServerMessageManager.getInstance().roundStarted();
+                getGameController().getNetworkedGameLogic().firstTurn();
+            }
+        } else {
+            ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+        }
+    }
+
+    /**
      * This method collects all the relevant information in order to invoke the applyChoice method in gameLogic.
      * @param card of type String, representing the card that the user played.
      * @param playerName of type String, representing the name of the player.
@@ -307,12 +326,10 @@ public class NetworkServer implements Runnable, PackageActions {
                     getGameController().getNetworkedProgressiveGameLogic().applyChoiceProgressive(player, cardToPlay);
                 }
             }
-            //TODO add if clause to find game winner
-            ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+            searchForWinner();
         } else {
             getGameController().getNetworkedGameLogic().pickNotPlay(player);
         }
-
         return true;
     }
 
@@ -637,15 +654,6 @@ public class NetworkServer implements Runnable, PackageActions {
         while (!gameOver) {
             if (gameReady) {
                 getGameController().getGame().findWinnerInGame();
-                if (getGameController().getGame().getGlobalWinner() != null) {
-                    gameCompleted();
-                    ServerMessageManager.getInstance().gameEnded(getGameController().getGame().getGlobalWinner());
-                }
-                if (getGameController().getGame().getRoundWinner() != null) {
-                    ServerMessageManager.getInstance().roundEnded(getGameController().getGame().getRoundWinner());
-                    getGameController().getGame().setup();
-                    getGameController().getNetworkedGameLogic().firstTurn();
-                }
             }
         }
     }

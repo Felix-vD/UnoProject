@@ -13,7 +13,8 @@ import java.util.Collections;
 
 public interface StateRepresentation {
 
-    public static final String BORDER = ColorSequences.RED_BOLD + "==================================================================================" + ColorSequences.RESET + "\n";
+    public static final String BORDER = ColorSequences.RED_BOLD + " ================================================================================== " + ColorSequences.RESET;
+    public static final String NEWLINE_REPLACEMENT = "<>";
     /**
      * This method creates the String representation (with colors) for the state of a card.
      * @param card of type <>Card<>
@@ -126,11 +127,11 @@ public interface StateRepresentation {
             }
         }
         // List Is In Order:
-        output += BORDER;
+        output += BORDER + NEWLINE_REPLACEMENT;
         for (int i = 0; i < playersInOrder.size(); i++) {
-            output += ColorSequences.CYAN_UNDERLINED + (i+1) + ") " + playersInOrder.get(i).getName() + " with " + playersInOrder.get(i).getScore() + " points.\n" + ColorSequences.RESET;
+            output += ColorSequences.CYAN_UNDERLINED + (i+1) + ") " + playersInOrder.get(i).getName() + " with " + playersInOrder.get(i).getScore() + " points." + ColorSequences.RESET + NEWLINE_REPLACEMENT;
         }
-        output += BORDER;
+        output += BORDER + NEWLINE_REPLACEMENT;
         return output;
     }
 }
