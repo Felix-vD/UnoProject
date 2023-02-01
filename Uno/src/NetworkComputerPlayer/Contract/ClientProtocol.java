@@ -28,7 +28,9 @@ public interface ClientProtocol {
         UNO("Say Uno"),
         RC("Retain Picked Card"),
         CC("Color Choice"),
-        MC7("Make Choice 7");
+        MC7("Make Choice 7"),
+        PRC("Play Progressive Card"),
+        PDC("Progressive Draw Cards");
 
         private final String action;
 
@@ -192,6 +194,12 @@ public interface ClientProtocol {
      */
     void handleBroadcastGameMessage(String... args);
 
+    /**
+     * This is a method for the Progressive version of the game.
+     * @param cardsList of type String, with the list of cards separated by ;.
+     */
+    void handleProgressiveHand(String cardsList, String cardQuantity);
+
     /* Methods implementing protocols from Client to Server */
 
     /**
@@ -303,5 +311,16 @@ public interface ClientProtocol {
      * @param card of type String, representing the seven that was played and needs to be sent to the server.
      */
     void doMakeChoiceSeven(String playerName, String card);
+
+    /**
+     * This method is used to play a card that does not infringe upon the buffer of progressive cards.
+     * @param card of type String, representing the card.
+     */
+    void doPlayProgressiveCard(String card);
+
+    /**
+     * This method is used to draw the progressive cards in the buffer.
+     */
+    void doDrawProgressiveCards();
 }
 

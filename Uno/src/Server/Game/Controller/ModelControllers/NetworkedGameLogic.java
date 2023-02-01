@@ -118,11 +118,9 @@ public class NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-            if(getTableController().validMove(card)){
-                //ServerMessageManager.getInstance().giveTypesOfTurn("DPC");
+            if (getTableController().validMove(card)){
                 ServerMessageManager.getInstance().playableCardPicked(card, player);
-                //ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
-            }else{
+            } else {
                 cyclePlayers();
 
                 ServerMessageManager.getInstance().cardDrawn(player);

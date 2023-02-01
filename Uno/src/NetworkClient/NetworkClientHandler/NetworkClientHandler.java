@@ -1,4 +1,5 @@
 package NetworkClient.NetworkClientHandler;
+import NetworkClient.NetworkCard.NCValue;
 import NetworkClient.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
 import NetworkComputerPlayer.Contract.ClientProtocol;
@@ -183,6 +184,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                 } else if (args.length == 3) {
                     if (command.equals(ServerProtocol.ServerCommands.BCP)) {
                         handleBroadcastCardPlayed(args[1], args[2]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.PH)) {
+                        handleProgressiveHand(args[1], args[2]);
                     }
                 } else if (args.length == 5) {
                     if (command.equals(ServerProtocol.ServerCommands.BGI)) {
@@ -353,17 +356,21 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         int counter = 1;
         for (int i = 0; i < cards.length; i++) {
             String[] cardParts = cards[i].split(" ");
-            NetworkCard c = new NetworkCard(cardParts[0], cardParts[1]);
-            // ADDING CARD:
-            getClient().getHand().add(c);
-            output += counter + ") " + cards[i] + "     ";
-            counter++;
+            if (cardParts.length == 2) {
+                NetworkCard c = new NetworkCard(cardParts[0], cardParts[1]);
+                // ADDING CARD:
+                getClient().getHand().add(c);
+                output += counter + ") " + cards[i] + "     ";
+                counter++;
+            } else {
+                getClient().getNcTUI().regularMessage("You have won the round.");
+            }
         }
         output += "\n";
         if (isYourTurn.equals("true")) {
-            setTurn();
             output += "It is your turn! You have 30 seconds.\n";
             getClient().getNcTUI().messageScanner(output);
+            setTurn();
         } else {
             getClient().setPlayerState(PlayerStates.WAITING);
             output += "Waiting for player to make move...";
@@ -553,6 +560,28 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         getClient().getNcTUI().regularMessage("Game Update: " + output);
     }
 
+    @Override
+    public void handleProgressiveHand(String cardsList, String cardBuffer) {
+        String[] cards = cardsList.split(";");
+        getClient().resetProgressiveHand();
+        for (String card: cards) {
+            String[] cardPieces = card.split(" ");
+            String color = cardPieces[0];
+            String value = cardPieces[1];
+            NetworkCard ncCard = new NetworkCard(color, value);
+            if (ncCard.getValue().equals(NCValue.WILD_FOUR) || ncCard.getValue().equals(NCValue.DRAW_TWO)) {
+                getClient().getProgressiveHand().add(ncCard);
+            }
+        }
+        int number = 0;
+        try {
+            number = Integer.parseInt(cardBuffer);
+        } catch (NumberFormatException e) {
+            System.out.println("Could not process request.");
+        }
+        getClient().setProgressiveBuffer(number);
+    }
+
     /**
      * Method used to handle important game messages. (NOT PART OF ORIGINAL PROTOCOL).
      * @param message of type String.
@@ -731,6 +760,18 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
     @Override
     public void doMakeChoiceSeven(String playerName, String card) {
         String message = dataPackager(ClientCommand.MC7.toString(), playerName, card);
+        sendThroughSocket(message);
+    }
+
+    @Override
+    public void doPlayProgressiveCard(String card) {
+        String message = dataPackager(ClientCommand.PRC.toString(), card);
+        sendThroughSocket(message);
+    }
+
+    @Override
+    public void doDrawProgressiveCards() {
+        String message = dataPackager(ClientCommand.PDC.toString());
         sendThroughSocket(message);
     }
 

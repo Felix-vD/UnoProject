@@ -285,156 +285,261 @@
 //        } else {
 //            message += playerName + "'s turn was skipped!";
 //        }
-//        getCPU().getNcTUI().message(message);
-//    }
-//
-//    @Override
-//    public void handleBroadcastReverse(String direction) {
-//        getCPU().getNcTUI().message("A reverse was played and the direction was changed to " + direction + ".");
-//    }
-//
-//    @Override
-//    public void handleBroadcastLeftGame(String playerName) {
-//        getCPU().getNcTUI().message(playerName + " left the game.");
-//    }
-//
-//    @Override
-//    public void handleRemindPlay(String timeLeft) {
-//        getCPU().getNcTUI().message("You have " + timeLeft + " seconds left.");
-//    }
-//
-//    @Override
-//    public void handleRoundEnded(String playerName) {
-//        getCPU().getNcTUI().message("The round is completed. " + playerName + " won the round!");
-//    }
-//
-//    @Override
-//    public void handleGameEnded(String playerName) {
-//        getCPU().getNcTUI().message("The game has ended. " + playerName + " has won the game!");
-//    }
-//
-//    @Override
-//    public void handleSendErrorCode(String errorCode) {
-//        ServerProtocol.Errors error = ServerProtocol.Errors.valueOf(errorCode);
-//        getCPU().getNcTUI().message(error.getMessage());
-//    }
-//
-//    @Override
-//    public void handleBroadcastListOfLobbies(String lobbiesList) {
-//        getCPU().getNcTUI().regularMessage(lobbiesList);
-//    }
-//
-//    @Override
-//    public void handleBroadcastCreatedLobby(String lobbyName) {
-//        getCPU().getNcTUI().regularMessage(lobbyName);
-//    }
-//
-//    @Override
-//    public void handleBroadcastPlayerJoinedLobby(String playerName) {
-//        getCPU().getNcTUI().regularMessage(playerName + " joined the lobby.");
-//    }
-//
-//    @Override
-//    public void handleBroadcastMessage(String message) {
-//        getCPU().getNcTUI().regularMessage(message);
-//    }
-//
-//    @Override
-//    public void handleBroadcastSayUNO() {
-//        getCPU().getNcTUI().regularMessage("Someone said UNO. I have been defeated...");
-//    }
-//
-//    @Override
-//    public void handleDrewPlayableCard(String playableCard) {
-//
-//    }
-//
-//    @Override
-//    public void handleAskColor() {
-//
-//    }
-//
-//    @Override
-//    public void handleBroadcastColorChange(String color) {
-//
-//    }
-//
-//    @Override
-//    public void handleBroadcastGameMessage(String... args) {
-//
-//    }
-//
-//    @Override
-//    public void doMakeHandshake(String playerName, String playerType) {
-//        String output = dataPackager(ClientCommand.MH.toString(), playerName, playerType);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doAddComputerPlayer(String playerName, String strategy) {
-//        String output = dataPackager(ClientCommand.ACP.toString(), playerName, strategy);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doStartGame(String gameMode) {
-//        String output = dataPackager(ClientCommand.SG.toString(), gameMode);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doPlayCard(String card) {
-//        String output = dataPackager(ClientCommand.PC.toString(), card);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doDrawCard() {
-//        String output = dataPackager(ClientCommand.DC.toString());
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doLeaveGame() {
-//        String output = dataPackager(ClientCommand.LG.toString());
-//    }
-//
-//    @Override
-//    public void doCreateLobby(String lobbyName) {
-//        String output = dataPackager(ClientCommand.CL.toString(), lobbyName);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doJoinLobby(String lobbyName) {
-//        String output = dataPackager(ClientCommand.JL.toString(), lobbyName);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doSendMessage(String message) {
-//        String output = dataPackager(ClientCommand.SM.toString(), message);
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doSayUno() {
-//        String output = dataPackager(ClientCommand.UNO.toString());
-//        sendThroughSocket(output);
-//    }
-//
-//    @Override
-//    public void doRetainCard(String choice) {
-//
-//    }
-//
-//    @Override
-//    public void doColorChoice(String color) {
-//
-//    }
-//
-//    @Override
-//    public void doMakeChoiceSeven(String playerName, String card) {
-//
-//    }
-//}
+    }
+
+    @Override
+    public void handleBroadcastPlayerJoined(String playerName) {
+        getCPU().getNcTUI().regularMessage(playerName + " joined.");
+    }
+
+    @Override
+    public void handleBroadcastGameStarted(String gameMode) {
+        getCPU().getNcTUI().regularMessage("Starting " + gameMode + ".");
+    }
+
+    @Override
+    public void handleBroadcastRoundStarted() {
+        getCPU().getNcTUI().regularMessage("Starting the round.");
+    }
+
+    @Override
+    public void handleBroadcastGameInformation(String topCard, String playerHand, String playersList, String isYourTurn) {
+        // RESET HAND:
+        getCPU().resetHand();
+        String output = "";
+        // TOP CARD:
+        output += "The current top card is: " + topCard + "\nThe player order is: ";
+        String[] tcParts = topCard.split(" ");
+        NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
+        getCPU().setTopCard(tc);
+        // PLAYER-ORDER:
+        String[] players = playersList.split(";");
+        for (int i = 0; i < players.length; i++) {
+            String[] playerComponents = players[i].split(":"); // 0: name, 1: # cards, 2: score
+            output += (i+1) + ") ";
+            if (i == 0) {
+                output += "(DEALER) ";
+            }
+            output += playerComponents[0] + " (" + playerComponents[1] + " cards, " + playerComponents[2] + " points)" + "  ";
+        }
+        output += "\n";
+        // HAND:
+        String[] cards = playerHand.split(":");
+        int counter = 1;
+        for (int i = 0; i < cards.length; i++) {
+            String[] cardParts = cards[i].split(" ");
+            NetworkCard c = new NetworkCard(cardParts[0], cardParts[1]);
+            // ADDING CARD:
+            getCPU().getHand().add(c);
+            output += counter + ") " + cards[i] + "     ";
+            counter++;
+        }
+        output += "\n";
+        boolean toSet = false;
+        if (isYourTurn.equals("true")) {
+            getCPU().getNcTUI().regularMessage("Info: " + isYourTurn);
+            toSet = true;
+            output += "It is your turn! You have 30 seconds.\n";
+            getCPU().getNcTUI().messageScanner(output);
+        } else {
+            toSet = false;
+            output += "Waiting for player to make move...";
+            getCPU().getNcTUI().message(output);
+        }
+        handleSetTurn(toSet);
+        getCPU().getNcTUI().message("Turn set to: " + toSet);
+    }
+
+    public void handleSetTurn(boolean turn) {
+        getCPU().setTurn(turn);
+        synchronized(getCPU()) {
+            getCPU().notifyAll();
+        }
+    }
+
+    @Override
+    public void handleBroadcastCardPlayed(String playerName, String playedCard) {
+        getCPU().getNcTUI().message(playerName + " played a " + playedCard + ".");
+    }
+
+    @Override
+    public void handleBroadcastDrewCard(String playerName) {
+        getCPU().getNcTUI().message(playerName + " drew a card.");
+    }
+
+    @Override
+    public void handleBroadcastTurnSkipped(String playerName) {
+        String message = "";
+        if (playerName.equals(getCPU().getName())) {
+            message += "Your turn was skipped!";
+        } else {
+            message += playerName + "'s turn was skipped!";
+        }
+        getCPU().getNcTUI().message(message);
+    }
+
+    @Override
+    public void handleBroadcastReverse(String direction) {
+        getCPU().getNcTUI().message("A reverse was played and the direction was changed to " + direction + ".");
+    }
+
+    @Override
+    public void handleBroadcastLeftGame(String playerName) {
+        getCPU().getNcTUI().message(playerName + " left the game.");
+    }
+
+    @Override
+    public void handleRemindPlay(String timeLeft) {
+        getCPU().getNcTUI().message("You have " + timeLeft + " seconds left.");
+    }
+
+    @Override
+    public void handleRoundEnded(String playerName) {
+        getCPU().getNcTUI().message("The round is completed. " + playerName + " won the round!");
+    }
+
+    @Override
+    public void handleGameEnded(String playerName) {
+        getCPU().getNcTUI().message("The game has ended. " + playerName + " has won the game!");
+    }
+
+    @Override
+    public void handleSendErrorCode(String errorCode) {
+        ServerProtocol.Errors error = ServerProtocol.Errors.valueOf(errorCode);
+        getCPU().getNcTUI().message(error.getMessage());
+    }
+
+    @Override
+    public void handleBroadcastListOfLobbies(String lobbiesList) {
+        getCPU().getNcTUI().regularMessage(lobbiesList);
+    }
+
+    @Override
+    public void handleBroadcastCreatedLobby(String lobbyName) {
+        getCPU().getNcTUI().regularMessage(lobbyName);
+    }
+
+    @Override
+    public void handleBroadcastPlayerJoinedLobby(String playerName) {
+        getCPU().getNcTUI().regularMessage(playerName + " joined the lobby.");
+    }
+
+    @Override
+    public void handleBroadcastMessage(String message) {
+        getCPU().getNcTUI().regularMessage(message);
+    }
+
+    @Override
+    public void handleBroadcastSayUNO() {
+        getCPU().getNcTUI().regularMessage("Someone said UNO. I have been defeated...");
+    }
+
+    @Override
+    public void handleDrewPlayableCard(String playableCard) {
+
+    }
+
+    @Override
+    public void handleAskColor() {
+
+    }
+
+    @Override
+    public void handleBroadcastColorChange(String color) {
+
+    }
+
+    @Override
+    public void handleBroadcastGameMessage(String... args) {
+
+    }
+
+    @Override
+    public void handleProgressiveHand(String cardsList, String cardQuantity) {
+
+    }
+
+    @Override
+    public void doMakeHandshake(String playerName, String playerType) {
+        String output = dataPackager(ClientCommand.MH.toString(), playerName, playerType);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doAddComputerPlayer(String playerName, String strategy) {
+        String output = dataPackager(ClientCommand.ACP.toString(), playerName, strategy);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doStartGame(String gameMode) {
+        String output = dataPackager(ClientCommand.SG.toString(), gameMode);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doPlayCard(String card) {
+        String output = dataPackager(ClientCommand.PC.toString(), card);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doDrawCard() {
+        String output = dataPackager(ClientCommand.DC.toString());
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doLeaveGame() {
+        String output = dataPackager(ClientCommand.LG.toString());
+    }
+
+    @Override
+    public void doCreateLobby(String lobbyName) {
+        String output = dataPackager(ClientCommand.CL.toString(), lobbyName);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doJoinLobby(String lobbyName) {
+        String output = dataPackager(ClientCommand.JL.toString(), lobbyName);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doSendMessage(String message) {
+        String output = dataPackager(ClientCommand.SM.toString(), message);
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doSayUno() {
+        String output = dataPackager(ClientCommand.UNO.toString());
+        sendThroughSocket(output);
+    }
+
+    @Override
+    public void doRetainCard(String choice) {
+
+    }
+
+    @Override
+    public void doColorChoice(String color) {
+
+    }
+
+    @Override
+    public void doMakeChoiceSeven(String playerName, String card) {
+
+    }
+
+    @Override
+    public void doPlayProgressiveCard(String card) {
+
+    }
+
+    @Override
+    public void doDrawProgressiveCards() {
+
+    }
+}
