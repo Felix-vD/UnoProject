@@ -83,7 +83,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * If first card is a wild card, the player left of the dealer (index 0) gets to choose a color and play a turn. If Draw two is
      * the first card, the person left of the dealer has to pick two cards and loses his turn. If a skip is played, the
      * person left of the dealer is skipped. When the first card is a reverse, the direction is turned counter-clockwise,
-     * meaning player index 0  comes player index playerlist.size-1. In this case the first turn goes to the dealer. In any
+     * meaning player index 0  comes player index playerList.size-1. In this case the first turn goes to the dealer. In any
      * other scenario the person left of the dealer (player index 1) starts to play. For seven 0 game mode when a 0 is first
      * card, all players pass their cards to the player to their left. When a Seven is first card, the player left of the
      * dealer has to switch hands with one other player.
