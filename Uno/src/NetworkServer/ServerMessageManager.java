@@ -203,7 +203,7 @@ public class ServerMessageManager implements StateRepresentation {
      * This method creates a string of all the +2/+4 cards in a players hand that he could play to respond to a
      * previously played +2/+4
      */
-    public void createHandProgressive(String cardValue, Player player){
+    public void createHandProgressive(String cardValue, Player player, int amountOfCards){
         String handView = "";
         ArrayList<Card> playerHand = player.getPlayerHand().getCards();
         if(cardValue.equals("+2")){
@@ -224,7 +224,7 @@ public class ServerMessageManager implements StateRepresentation {
             }
         }
         NetworkServerHandler sh = getServer().findHandlerFromName(player.getName());
-        getServer().sendToHandler(sh, "PH", handView);
+        getServer().sendToHandler(sh, "PH", handView, String.valueOf (amountOfCards));
     }
 
     /**
@@ -295,6 +295,13 @@ public class ServerMessageManager implements StateRepresentation {
     public void canPlayDrawTwoWildFour(String onlyPossibleChoice, int amountOfCardToBePickedUp){
         String message = "You can play a " + onlyPossibleChoice + " otherwise you will have to pick up " + amountOfCardToBePickedUp + " cards.";
         getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
+    }
+
+    /**
+     * This method will send the game type that was chosen to play.
+     */
+    public void gameStart(String gameType){
+        getServer().sendToHandlers(getServer().getHandlers(), "GST", gameType);
     }
 
     public void playerDisconnected(Card topCard) {

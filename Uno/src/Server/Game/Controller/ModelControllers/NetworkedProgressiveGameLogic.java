@@ -10,6 +10,7 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 
@@ -88,9 +89,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                     Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
                     removeCard(cardWildFour);
                     getGame().getTable().setCurrentColor(card.getColor());
-                    cyclePlayers();
-                    pickFourCards ();
-                    cyclePlayers();
                     applyWildFourProgressive ();
                     break;
                 case SKIP:
@@ -128,23 +126,28 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         int newIndex = getCurrentIndex() + 1;
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
+            setColor (Color.SPECIAL);
             setIndex(newIndex);
             ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwoProgressive();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         }
     }
 
@@ -156,20 +159,22 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * @param player The player who decided to pick up a card.
      */
     public void pickNotPlay(Player player) {
+        ServerMessageManager.getInstance().printToServer(player.getName() + " had " + player.getPlayerHand().getCards().size() + " cards.");
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
-            if(getTableController ().validMove (card)){
-                if(player instanceof ComputerPlayer){
-                    applyChoiceProgressive (player, card);
-                }else{
-                    //todo: add call to ServerMessageManager
-                }
-            }else{
-                cyclePlayers ();
+            if (getTableController().validMove(card)){
+                ServerMessageManager.getInstance().playableCardPicked(card, player);
+            } else {
+                cyclePlayers();
+
+                ServerMessageManager.getInstance().cardDrawn(player);
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }
         }
+        ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
     }
+
 
     /**
      * This method will be used in the Progressive Uno Game mode. Once a Draw two is played, the method will wait for the
@@ -184,8 +189,8 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         setCardsToPickUp(amountOfCardsToPickUp);
         cardsToPickUp(2);
         if (checkForValue(Value.DRAW_TWO)) {
-            ServerMessageManager.getInstance().createHandProgressive("+2", getCurrentPlayer());
-            ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Draw Two", getCardsToPickUp());
+            ServerMessageManager.getInstance().createHandProgressive("+2", getCurrentPlayer(), getCardsToPickUp ());
+            //ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Draw Two", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {
                 getCurrentPlayer().getPlayerHand().getCards().add(card2);
@@ -240,7 +245,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         setCardsToPickUp(amountOfCards);
         cardsToPickUp(4);
         if (checkForValue(Value.WILD_FOUR)) {
-            ServerMessageManager.getInstance().createHandProgressive("+4", getCurrentPlayer());
+            ServerMessageManager.getInstance().createHandProgressive("+4", getCurrentPlayer(), getCardsToPickUp ());
             //ServerMessageManager.getInstance().canPlayDrawTwoWildFour("Wild Four", getCardsToPickUp());
         } else {
             for (Card card2 : getCardsToPickUpList()) {

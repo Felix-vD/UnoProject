@@ -682,6 +682,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
      */
     @Override
     public void doPlayCard(String card) {
+        getClient ().getNcTUI ().message (getClient ().getGameType ());
         String message = dataPackager(ClientCommand.PC.toString(), card);
         sendThroughSocket(message);
     }

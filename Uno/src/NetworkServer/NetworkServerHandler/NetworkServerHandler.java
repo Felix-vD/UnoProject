@@ -429,8 +429,8 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     @Override
-    public void doSendProgressiveHand(String cardsList) {
-        String output = dataPackager(ServerCommands.PH.toString(), cardsList);
+    public void doSendProgressiveHand(String cardsList, String amountOfCards) {
+        String output = dataPackager(ServerCommands.PH.toString(), cardsList, amountOfCards);
         sendThroughSocket(output);
     }
 

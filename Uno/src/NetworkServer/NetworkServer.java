@@ -130,8 +130,16 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public synchronized void moveToNextPlayer() {
-        getGameController().getNetworkedGameLogic().cyclePlayers();
-        ServerMessageManager.getInstance().gameInformation(getGameController().getNetworkedGameLogic().getTopCard(), getPlayers());
+        if(getGameController ().getGameType () == GameType.NORMAL) {
+            getGameController ().getNetworkedGameLogic ().cyclePlayers ();
+            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedGameLogic ().getTopCard (), getPlayers ());
+        } else if (getGameController ().getGameType () == GameType.PROGRESSIVE) {
+            getGameController ().getNetworkedProgressiveGameLogic ().cyclePlayers ();
+            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedProgressiveGameLogic ().getTopCard (),getPlayers ());
+        }else{
+            getGameController ().getNetworkedSeven0GameLogic ().cyclePlayers ();
+            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedSeven0GameLogic ().getTopCard (), getPlayers ());
+        }
     }
 
     /**
@@ -328,7 +336,13 @@ public class NetworkServer implements Runnable, PackageActions {
             }
             searchForWinner();
         } else {
-            getGameController().getNetworkedGameLogic().pickNotPlay(player);
+            if(getGameController().getGameType() == GameType.NORMAL){
+                getGameController().getNetworkedGameLogic().pickNotPlay(player);
+            } else if (getGameController().getGameType() == GameType.SEVEN_O) {
+                getGameController().getNetworkedSeven0GameLogic ().pickNotPlay (player);
+            }else{
+                getGameController().getNetworkedProgressiveGameLogic ().pickNotPlay (player);
+            }
         }
         return true;
     }
@@ -576,8 +590,8 @@ public class NetworkServer implements Runnable, PackageActions {
                             }
                             break;
                         case PH:
-                            if(args.length == 2){
-                                handler.doSendProgressiveHand(args[1]);
+                            if(args.length == 3){
+                                handler.doSendProgressiveHand(args[1], args[2]);
                             }else{
                                 System.out.println("Error arguments PH");
                             }
