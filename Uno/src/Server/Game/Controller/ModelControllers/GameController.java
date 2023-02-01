@@ -243,26 +243,14 @@ public class GameController {
         TableController tableController = new TableController(table, playerTUI, getGameTUI());
         // Set up the game:
         game.setup();
-
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
-
                 this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
                 setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
                 ServerMessageManager.getInstance().roundStarted();
                 this.networkedGameLogic.firstTurn();
-                // Perform game execution until global winner found:
-//                while (getGame().getGlobalWinner() == null) {
-//                // Turn is over, check for winner:
-//                getGame().findWinnerInGame();
-//                if (getGame().getRoundWinner() != null) {
-//                    ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-//                    game.setup();
-//                    this.networkedGameLogic.firstTurn();
-//                }
-//            }
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
@@ -271,16 +259,6 @@ public class GameController {
                 // Set up the game with the first turn:
                 setNetworkedSeven0GameLogic(this.networkedSeven0GameLogic);
                 this.networkedSeven0GameLogic.firstTurnSeven0();
-                // Perform game execution until global winner found:
-//                while (getGame().getGlobalWinner() == null) {
-//                    // Turn is over, check for winner:
-//                    getGame().findWinnerInGame();
-//                    if (getGame().getRoundWinner() != null) {
-//                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-//                        game.setup();
-//                        networkedSeven0GameLogic.firstTurnSeven0();
-//                    }
-//                }
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
@@ -289,16 +267,6 @@ public class GameController {
                 // Set up the game with the first turn:
                 setNetworkedProgressiveGameLogic(this.networkedProgressiveGameLogic);
                 this.networkedProgressiveGameLogic.firstTurnProgressive();
-                // Perform game execution until global winner found:
-//                while (getGame().getGlobalWinner() == null) {
-//                    // Turn is over, check for winner:
-//                    getGame().findWinnerInGame();
-//                    if (getGame().getRoundWinner() != null) {
-//                        ServerMessageManager.getInstance ().roundEnded (getGame ().getRoundWinner ());
-//                        game.setup();
-//                        networkedProgressiveGameLogic.firstTurnProgressive();
-//                    }
-//                }
                 break;
         }
     }

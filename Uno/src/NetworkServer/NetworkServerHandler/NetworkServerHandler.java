@@ -284,7 +284,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void doBroadcastPlayerJoined(String playerName) {
-        String message = dataPackager(ServerCommands.BJL.toString(), playerName);
+        String message = dataPackager(ServerCommands.BPJ.toString(), playerName);
         sendThroughSocket(message);
     }
 

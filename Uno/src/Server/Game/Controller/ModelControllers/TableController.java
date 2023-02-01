@@ -70,7 +70,21 @@ public class TableController {
         return true;
     }
 
-
-
+    /**
+     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
+     * This method will return an int representing the index position of the card that it deems to be a valid play.
+     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
+     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
+     * by the game or the table controller to tell the player to pick up a card.
+     */
+    public int canPlayMove(ComputerPlayer player) {
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            Card currentCard = player.getPlayerHand().getCards().get(i);
+            if (validMove(currentCard)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
 }
