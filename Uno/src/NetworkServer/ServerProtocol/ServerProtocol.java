@@ -379,5 +379,5 @@ public interface ServerProtocol {
      * a previously played draw two or wild four.
      * @param cardsList list of playable draw two or wild four cards
      */
-    void doSendProgressiveHand(String cardsList);
+    void doSendProgressiveHand(String cardsList, String amountOfCards);
 }

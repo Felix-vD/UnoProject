@@ -8,6 +8,7 @@ import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.NetworkedGameLogic;
 import Server.Game.Controller.ModelControllers.TableController;
 import Server.Game.Model.Card.Card;
+import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
 import Server.Game.Model.PlayerLists.PlayersList;
@@ -46,9 +47,16 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         getGame().getTable().getDeck().getPlayingStack().add(card);
             switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
-                        cyclePlayers();
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    Card cardWild = new Card(Color.SPECIAL, Value.WILD);
+                    removeCard(cardWild);
+                    cyclePlayers();
                     break;
                 case WILD_FOUR:
+                    Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
+                    removeCard(cardWildFour);
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    cyclePlayers ();
                     pickFourCards ();
                     cyclePlayers();
                     break;
@@ -67,9 +75,6 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
                 case ZERO:
                     getGame().getTable().setCurrentColor(card.getColor());
                     passOnPlayerHand0();
-                    break;
-                case SEVEN:
-
                     break;
                 default:
                     getGame().getTable().setCurrentColor(card.getColor());
@@ -98,6 +103,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         int newIndex = getCurrentIndex() + 1;
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
+            setColor (Color.SPECIAL);
             setIndex(newIndex);
 
             ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
@@ -144,7 +150,6 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
             if(getTableController().validMove(card)){
-                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
                 ServerMessageManager.getInstance().playableCardPicked(card, player);
             }else{
                 cyclePlayers();
@@ -198,6 +203,8 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      */
     public void switchHandsSeven0(Player otherPlayer){
         Hand temp = getCurrentPlayer().getPlayerHand();
+        System.out.println (otherPlayer.getName ());
+        System.out.println (getCurrentPlayer ().getName ());
         getCurrentPlayer().setHand(otherPlayer.getPlayerHand());
         otherPlayer.setHand(temp);
         cyclePlayers();

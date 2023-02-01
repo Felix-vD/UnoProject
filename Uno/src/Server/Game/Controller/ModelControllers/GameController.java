@@ -134,7 +134,7 @@ public class GameController {
      */
     public Player findPlayerFromName(String playerName) {
         Player player = null;
-        for (Player player1: getGame().getActivePlayers()) {
+        for (Player player1: PlayersList.getInstance ().getList ()) {
             if (player1.getName().equals(playerName)) {
                 player = player1;
             }
@@ -247,11 +247,13 @@ public class GameController {
         switch(gameType) {
             case NORMAL:
                 gameTUI.message("Starting Normal Uno...");
-
+                ServerMessageManager.getInstance ().gameStart (getGameType ().toString ());
+                ServerMessageManager.getInstance().roundStarted();
                 this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
+
                 setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
-                ServerMessageManager.getInstance().roundStarted();
+
                 this.networkedGameLogic.firstTurn();
                 // Perform game execution until global winner found:
 //                while (getGame().getGlobalWinner() == null) {
@@ -266,6 +268,7 @@ public class GameController {
                 break;
             case SEVEN_O:
                 gameTUI.message("Starting Seven-0 Uno...");
+                ServerMessageManager.getInstance ().gameStart (getGameType ().toString ());
                 ServerMessageManager.getInstance ().roundStarted ();
                 this.networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
@@ -284,6 +287,7 @@ public class GameController {
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");
+                ServerMessageManager.getInstance ().gameStart (getGameType ().toString ());
                 ServerMessageManager.getInstance ().roundStarted ();
                 this.networkedProgressiveGameLogic = new NetworkedProgressiveGameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:

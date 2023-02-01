@@ -125,7 +125,14 @@ public class Deck implements StateRepresentation {
     public ArrayList<Card> draw(int quantity) { // would this method need to have the index as 0? PUT THIS IN THE TABLE CONTROLLER!
         if(quantity > getPickingStack().size()){
             for(Card card : getPlayingStack()){
-                getPickingStack().add(card);
+                if(card.getValue ().equals (Value.WILD_FOUR)){
+                    getPickingStack ().add (new Card (Color.SPECIAL, Value.WILD_FOUR));
+                } else if (card.getValue ().equals (Value.WILD)) {
+                    getPickingStack ().add (new Card(Color.SPECIAL, Value.WILD));
+                }else{
+                    getPickingStack().add(card);
+                }
+
             }
             shuffle();
         }
