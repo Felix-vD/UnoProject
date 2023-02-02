@@ -346,6 +346,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         // TOP CARD:
         output += "The current top card is: " + topCard + "\nThe player order is: ";
         String[] tcParts = topCard.split(" ");
+        System.out.println (tcParts[0]);
+        System.out.println (tcParts[1]);
         NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
         getClient().setTopCard(tc);
         getClient().setTopColor(tc.getColor());

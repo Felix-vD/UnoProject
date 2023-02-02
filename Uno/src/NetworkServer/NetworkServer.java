@@ -160,6 +160,7 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public synchronized void moveToNextPlayer() {
+
         if(getGameController ().getGameType () == GameType.NORMAL) {
             ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedGameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedGameLogic ().cyclePlayers ();
@@ -781,6 +782,4 @@ public class NetworkServer implements Runnable, PackageActions {
         Thread serverThread = new Thread(server);
         serverThread.start();
     }
-
-
 }
