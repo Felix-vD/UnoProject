@@ -43,16 +43,18 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * @param card The card they selected.
      */
     public void applyChoiceSeven0(Player player, Card card) {
-        removeCard (card);
+
         getGame().getTable().getDeck().getPlayingStack().add(card);
             switch (card.getValue()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     Card cardWild = new Card(Color.SPECIAL, Value.WILD);
                     removeCard(cardWild);
                     cyclePlayers();
                     break;
                 case WILD_FOUR:
+                    removeCard (card);
                     Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
                     removeCard(cardWildFour);
                     getGame().getTable().setCurrentColor(card.getColor());
@@ -61,27 +63,37 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
                     cyclePlayers();
                     break;
                 case SKIP:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     applySkip();
                     break;
                 case REVERSE:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     applyReverse();
                     break;
                 case DRAW_TWO:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     applyDrawTwo();
                     break;
+                case SEVEN:
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    cyclePlayers();
+                    break;
                 case ZERO:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     passOnPlayerHand0();
                     break;
                 default:
+                    removeCard (card);
                     getGame().getTable().setCurrentColor(card.getColor());
                     cyclePlayers();
             }
 
         ServerMessageManager.getInstance().cardPlayed(player, card);
+
     }
     /**
      * This method is responsible for handling occurrences of action cards as first cards after a new game has been set up.
@@ -104,6 +116,7 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
         if (topCard.getValue().equals(Value.WILD)) {
             // left of dealer (had +1 before)
             setColor (Color.SPECIAL);
+
             setIndex(newIndex);
 
             ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
@@ -201,14 +214,10 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * @precondition The player who played the seven has to enter a valid input into the terminal
      * @postcondition Once a valid input has been entered the hands will be swapped in accordance to the rule described above
      */
-    public void switchHandsSeven0(Player otherPlayer){
-        Hand temp = getCurrentPlayer().getPlayerHand();
-        System.out.println (otherPlayer.getName ());
-        System.out.println (getCurrentPlayer ().getName ());
+    public void switchHandsSeven0(Player otherPlayer, Hand temp){
+
         getCurrentPlayer().setHand(otherPlayer.getPlayerHand());
         otherPlayer.setHand(temp);
-        cyclePlayers();
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
 
     /**

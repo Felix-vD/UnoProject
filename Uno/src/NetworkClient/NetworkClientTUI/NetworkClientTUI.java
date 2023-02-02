@@ -111,17 +111,17 @@ public class NetworkClientTUI implements UI {
      * @param players of type String[], representing all players.
      */
     public void displayPlayers(String cardSelected, String[] players) {
-        String output = "You chose the card: " + cardSelected;
+        String output = "You chose the card: " + cardSelected + "  ";
         for (int i = 0; i < players.length; i++) {
             String[] playerComponents = players[i].split(":"); // 0: name, 1: # cards, 2: score
             output += (i+1) + ") ";
             if (i == 0) {
                 output += "(DEALER) ";
             }
-            output += playerComponents[0] + " (" + playerComponents[1] + " cards, " + playerComponents[2] + " points)" + "  ";
+            output += playerComponents[0] + " (" + playerComponents[1] + " points, " + playerComponents[2] + " cards)" + "  ";
         }
         output += "\n";
-        output += "Please type the number corresponding to the player's position.";
+        output += "Please type the number corresponding to the player's position.\n";
         messageScanner(output);
     }
 
