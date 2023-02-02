@@ -130,7 +130,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                 handleSendErrorCode(args[0]);
             } else {
                 ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
-                System.out.println("Parsed: " + command.toString());
                 if (args.length == 1) {
                     if (command.equals(ServerProtocol.ServerCommands.AH)) {
                         handleAcceptHandshake();
@@ -363,7 +362,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         }
         output += "\n";
         // HAND:
-
         String[] cards = playerHand.split(";");
         int counter = 1;
         for (int i = 0; i < cards.length; i++) {
@@ -682,7 +680,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
      */
     @Override
     public void doPlayCard(String card) {
-        getClient ().getNcTUI ().message (getClient ().getGameType ());
         String message = dataPackager(ClientCommand.PC.toString(), card);
         sendThroughSocket(message);
     }

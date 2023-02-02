@@ -2,6 +2,7 @@ package NetworkServer;
 
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
+import Client.Player.Hand;
 import Client.Player.Human;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
@@ -17,7 +18,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.concurrent.TimeUnit;
+import java.util.Scanner;
 
 public class NetworkServer implements Runnable, PackageActions {
     // CONSTANTS:
@@ -29,6 +30,8 @@ public class NetworkServer implements Runnable, PackageActions {
     private ArrayList<Player> players;
     private boolean gameReady;
     private boolean gameOver;
+    private boolean compServer;
+    private String testingGameMode;
 
     // CONSTRUCTOR:
     public NetworkServer(GameTUI gameTUI) {
@@ -41,12 +44,21 @@ public class NetworkServer implements Runnable, PackageActions {
         ServerMessageManager.setInstance(this);
         this.gameReady = false;
         this.gameOver = false;
+        this.compServer = false;
     }
 
-    // Debugging Tool:
+    // Debugging Tools:
 
     public synchronized void printToMain(String input) {
         System.out.println(input);
+    }
+
+    public void setCompServer(boolean compServer) {
+        this.compServer = compServer;
+    }
+
+    public void setTestingGameMode(String gameMode) {
+        this.testingGameMode = gameMode;
     }
 
     // GETTER:
@@ -91,6 +103,14 @@ public class NetworkServer implements Runnable, PackageActions {
         return this.gameReady;
     }
 
+    /**
+     * Returns whether server is being used for testing Computer Players.
+     * @return of type boolean: true if testing, false if not.
+     */
+    public boolean isCompServer() {
+        return this.compServer;
+    }
+
     // SETTERS:
 
     /**
@@ -104,6 +124,14 @@ public class NetworkServer implements Runnable, PackageActions {
         this.gameOver = true;
     }
 
+    /**
+     * This method sets the status of the server.
+     * @param computerServer of type boolean: true if it is being used for testing, false if otherwise.
+     */
+    public void setComputerServer(boolean computerServer) {
+        this.compServer = computerServer;
+    }
+
     // METHODS:
 
     /**
@@ -115,11 +143,13 @@ public class NetworkServer implements Runnable, PackageActions {
         if (playerType.equals("human_player")) {
             Player player = new Human(name);
             PlayersList.getInstance().getList().add(player);
+            System.out.println(player.getName() + " was added to the game.");
             return true;
         } else if (playerType.equals("computer_player")) {
             if (PlayersList.getInstance().getList().size() < 10) {
                 Player player = new ComputerPlayer(name);
                 PlayersList.getInstance().getList().add(player);
+                System.out.println(player.getName() + " was added to the game. The size of the list is: " + PlayersList.getInstance().getList().size());
                 return true;
             }
         }
@@ -131,13 +161,19 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     public synchronized void moveToNextPlayer() {
         if(getGameController ().getGameType () == GameType.NORMAL) {
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedGameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedGameLogic ().cyclePlayers ();
+            getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedGameLogic ().getTopCard (), getPlayers ());
         } else if (getGameController ().getGameType () == GameType.PROGRESSIVE) {
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedProgressiveGameLogic().getCurrentPlayer ());
             getGameController ().getNetworkedProgressiveGameLogic ().cyclePlayers ();
+            getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedProgressiveGameLogic ().getTopCard (),getPlayers ());
         }else{
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedSeven0GameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedSeven0GameLogic ().cyclePlayers ();
+            getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedSeven0GameLogic ().getTopCard (), getPlayers ());
         }
     }
@@ -171,7 +207,7 @@ public class NetworkServer implements Runnable, PackageActions {
         // List of invalid players:
         ArrayList<Player> invalidPlayers = new ArrayList<>();
         for (Player player: getPlayers()) {
-            if (!playerNames.contains(player.getName())) {
+            if (!playerNames.contains(player.getName()) && (player instanceof Human)) {
                 invalidPlayers.add(player);
             }
         }
@@ -197,7 +233,7 @@ public class NetworkServer implements Runnable, PackageActions {
         System.out.println("Preparing game resources...");
         System.out.println("Listening for connections...");
 //        } //  && !isGameReady()
-        while (getHandlers().size() < 2 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
+        while (PlayersList.getInstance().getList().size() < 10 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();
                 NetworkServerHandler nsH = new NetworkServerHandler(cl, this);
@@ -257,6 +293,7 @@ public class NetworkServer implements Runnable, PackageActions {
         try {
             gameType = GameType.valueOf(gameMode);
         } catch (IllegalArgumentException e) {
+            System.out.println("False parsing.");
             return false;
         }
         // TODO:
@@ -286,18 +323,18 @@ public class NetworkServer implements Runnable, PackageActions {
             if (getGameController().getGame().getGlobalWinner() != null) {
                 ServerMessageManager.getInstance().gameEnded(getGameController().getGame().getGlobalWinner());
                 ServerMessageManager.getInstance().sendScoreboard();
+                System.out.println(ServerMessageManager.getInstance().scoreboardRepresentation(PlayersList.getInstance().getList()));
                 gameCompleted();
                 System.exit(0);
             } else if (getGameController().getGame().getRoundWinner() != null) {
                 ServerMessageManager.getInstance().roundEnded(getGameController().getGame().getRoundWinner());
                 ServerMessageManager.getInstance().sendScoreboard();
+                System.out.println(ServerMessageManager.getInstance().scoreboardRepresentation(PlayersList.getInstance().getList()));
                 getGameController().getGame().setRoundWinner(null);
                 getGameController().getGame().setup();
                 ServerMessageManager.getInstance().roundStarted();
                 getGameController().getNetworkedGameLogic().firstTurn();
             }
-        } else {
-            ServerMessageManager.getInstance().gameInformation(getGameController().getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
         }
     }
 
@@ -327,7 +364,7 @@ public class NetworkServer implements Runnable, PackageActions {
                 }
             } else if (getGameController().getGameType() == GameType.SEVEN_O) {
                 if(getGameController().getNetworkedSeven0GameLogic().getTableController().validMove(cardToPlay)){
-                    getGameController().getNetworkedSeven0GameLogic().applyChoiceSeven0(player, cardToPlay);
+                    getGameController().getNetworkedSeven0GameLogic().applyChoice(player, cardToPlay);
                 }
             }else{
                 if(getGameController().getNetworkedProgressiveGameLogic().getTableController().validMove(cardToPlay)){
@@ -336,12 +373,12 @@ public class NetworkServer implements Runnable, PackageActions {
             }
             searchForWinner();
         } else {
-            if(getGameController().getGameType() == GameType.NORMAL){
+            if (getGameController().getGameType() == GameType.NORMAL) {
                 getGameController().getNetworkedGameLogic().pickNotPlay(player);
             } else if (getGameController().getGameType() == GameType.SEVEN_O) {
-                getGameController().getNetworkedSeven0GameLogic ().pickNotPlay (player);
-            }else{
-                getGameController().getNetworkedProgressiveGameLogic ().pickNotPlay (player);
+                getGameController().getNetworkedSeven0GameLogic().pickNotPlay(player);
+            } else {
+                getGameController().getNetworkedProgressiveGameLogic().pickNotPlay(player);
             }
         }
         return true;
@@ -654,27 +691,93 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     public void makeChoiceSeven(String playerName, String card) {
         Player otherPlayer = getGameController().findPlayerFromName(playerName);
-        getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer);
-        applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
         ServerMessageManager.getInstance().handsSwapped(playerName, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName());
+        getGameController().getNetworkedSeven0GameLogic().removeCardString(card); // removes
+        Hand temp = getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getPlayerHand();
+        getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer, temp);
+        applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
     }
 
     // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or
 
     @Override
     public void run() {
-        listenForConnections();
+        if (isCompServer()) {
+            startGame(testingGameMode);
+        } else {
+            listenForConnections();
+        }
         // check for winner and round winner!
         while (!gameOver) {
             if (gameReady) {
                 getGameController().getGame().findWinnerInGame();
+                searchForWinner();
             }
         }
     }
 
     public static void main(String[] args) {;
+        Scanner scanner = new Scanner(System.in);
+        boolean validInput = false;
         GameTUI gameTUI1 = new GameTUI();
         NetworkServer server = new NetworkServer(gameTUI1);
+        String resultText = "";
+        while (!validInput) {
+            System.out.print("You have launched the Server for the Uno Game. Would you like to conduct a Computer Player Test? Please type Y/N (case sensitive):\n> ");
+            String text = scanner.nextLine();
+            if (text.equals("Y")) {
+                resultText = text;
+                validInput = true;
+            } else if (text.equals("N")) {
+                resultText = text;
+                validInput = true;
+            } else {
+                System.out.println("VALID INPUT ONLY!");
+            }
+        }
+        validInput = false;
+        // Collect Game-Mode for Testing and Number of Computer Players:
+        String gameMode = "";
+        int computerCount = 0;
+        if (resultText.equals("Y")) {
+            while (!validInput) {
+                System.out.print("Wonderful. Please type 1, 2, or 3 corresponding to the GameModes:  1) Regular  2) Seven-O  3) Progressive\n> ");
+                resultText = scanner.nextLine();
+                if (resultText.equals("1")) {
+                    gameMode = GameType.NORMAL.toString();
+                    validInput = true;
+                } else if (resultText.equals("2")) {
+                    gameMode = GameType.SEVEN_O.toString();
+                    validInput = true;
+                } else if (resultText.equals("3")) {
+                    gameMode = GameType.PROGRESSIVE.toString();
+                    validInput = true;
+                } else {
+                    System.out.println("Enter valid input please.");
+                }
+            }
+            validInput = false;
+            while (!validInput) {
+                System.out.print("Please type how many Computer Players you would like to test with, between 2 and 10.\n> ");
+                resultText = scanner.nextLine();
+                try {
+                    computerCount = Integer.parseInt(resultText);
+                } catch (NumberFormatException e) {
+                    System.out.println("Please enter a number.");
+                }
+                if (computerCount >= 2 && computerCount <= 10) {
+                    validInput = true;
+                } else {
+                    System.out.println("Number must be in range 2-10 (inclusive).");
+                }
+            }
+            server.setCompServer(true);
+            server.setTestingGameMode(gameMode);
+            for (int i = 0; i < computerCount; i++) {
+                String name = "BOT" + (i+1);
+                server.createPlayer(name, "computer_player", "BASIC");
+            }
+        }
         Thread serverThread = new Thread(server);
         serverThread.start();
     }

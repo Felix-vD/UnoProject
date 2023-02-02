@@ -2,6 +2,7 @@ package Server.Game.Controller.ModelControllers;
 
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
+import Client.Player.Hand;
 import Client.Player.Human;
 import NetworkServer.ServerMessageManager;
 import Server.Game.Controller.ModelControllers.TableController;
@@ -9,13 +10,13 @@ import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
 import Server.Game.Model.Game.Game;
+import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.GameTUI;
 import Server.Game.View.PlayerTUI;
 import java.util.ArrayList;
 
 public class NetworkedGameLogic {
-
     private Game game;
     private GameTUI gameTUI;
     private PlayerTUI playerTUI;
@@ -84,7 +85,8 @@ public class NetworkedGameLogic {
         return PlayersList.getInstance().getList().get(getCurrentIndex());
     }
 
-    //SETTERS
+    //SETTERS ---------------------------------------------------------------------------------------------------------
+
     /**
      * Micro method for setting the color of the playing stack.
      * @param color is either YELLOW, BLUE, RED, GREEN or SPECIAL
@@ -93,6 +95,7 @@ public class NetworkedGameLogic {
     public void setColor(Color color){
         getGame().getTable().setCurrentColor(color);
     }
+
     /**
      * Micro method for setting the index current player whose turn it is.
      * @param index number representing a player at the table
@@ -102,7 +105,43 @@ public class NetworkedGameLogic {
         getGame().getTable().setCurrentIndex(index);
     }
 
-    //METHODS
+    // METHODS -------------------------------------------------------------------------------------------------------
+
+    /**
+     * This method searches for whether a computer player has already won (as SMM focuses more on the players), and if not, it continues with the turn of the player.
+     */
+    public void computerPlayerTurnChecker() {
+        searchForComputerWinner();
+        if (getCurrentPlayer() instanceof ComputerPlayer && getGame().findWinnerInGame() == null) {
+            computerPlayerTurn((ComputerPlayer) getCurrentPlayer());
+        }
+    }
+
+    /**
+     * This method searches for a winner in the event that a computer player plays the winning move.
+     */
+    private synchronized void searchForComputerWinner() {
+        if (getGame().findWinnerInGame() != null) {
+            if (getGame().getGlobalWinner() != null) {
+                ServerMessageManager.getInstance().gameEnded(getGame().getGlobalWinner());
+                ServerMessageManager.getInstance().sendScoreboard();
+                String sbr = ServerMessageManager.getInstance().scoreboardRepresentation(PlayersList.getInstance().getList());
+                String result = sbr.replaceAll("<>", "\n");
+                System.out.println(result);
+                System.exit(0);
+            } else if (getGame().getRoundWinner() != null) {
+                ServerMessageManager.getInstance().roundEnded(getGame().getRoundWinner());
+                ServerMessageManager.getInstance().sendScoreboard();
+                String sbr = ServerMessageManager.getInstance().scoreboardRepresentation(PlayersList.getInstance().getList());
+                String result = sbr.replaceAll("<>", "\n");
+                System.out.println(result);
+                getGame().setRoundWinner(null);
+                getGame().setup();
+                ServerMessageManager.getInstance().roundStarted();
+                firstTurn();
+            }
+        }
+    }
 
     /**
      * The logic for a player picking up a card instead of playing one.
@@ -118,16 +157,35 @@ public class NetworkedGameLogic {
         ArrayList<Card> picked = getGame().getTable().getDeck().draw(1);
         for (Card card: picked) {
             player.getPlayerHand().getCards().add(card);
+            System.out.println(player.getName() + " picked up the card: " + getGameTUI().cardRepresentation(card));
             if (getTableController().validMove(card)){
                 ServerMessageManager.getInstance().playableCardPicked(card, player);
+                computerPlayerTurnChecker();
             } else {
                 cyclePlayers();
-
                 ServerMessageManager.getInstance().cardDrawn(player);
                 ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+                computerPlayerTurnChecker();
             }
         }
         ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
+    }
+
+    /**
+     * This method acts as a type of buffer: if the player is a computerPlayer, it initializes the card.
+     * Otherwise, it keeps the cardChoice, as seen in the giveTurn method, as null.
+     * This method is responsible for choosing a valid card for a Computer Player (CP) to play and returns this card.
+     * If the CP does not have any valid cards, the method returns null.
+     * @param player computer player whose turn it is.
+     * @return of type <>Card<>, representing the card of play (can be null if no valid card available).
+     */
+    public Card computerPlayerSelection(ComputerPlayer player) {
+        Card cardChoice = null;
+        int index = getTableController().canPlayMove(player);
+        if (index != -1) {
+            cardChoice = (player).playCard(index);
+        }
+        return cardChoice;
     }
 
     /**
@@ -136,47 +194,109 @@ public class NetworkedGameLogic {
      * @param card the card that Client chose to play
      */
     public void applyChoice(Player player, Card card) {
-        removeCard(card);
-        getGame().getTable().getDeck().getPlayingStack().add(card);
+        if (player instanceof ComputerPlayer) {
+            if (card.getValue().equals(Value.WILD) || card.getValue().equals(Value.WILD_FOUR)) {
+                Color colorChoice = ((ComputerPlayer) player).wildChoice();
+                Card newTop = new Card(colorChoice, card.getValue());
+                getGame().getTable().getDeck().getPlayingStack().add(newTop);
+                getGame().getTable().setCurrentColor(colorChoice);
+                ServerMessageManager.getInstance().cardPlayed(player, newTop);
+            } else {
+                getGame().getTable().getDeck().getPlayingStack().add(card);
+            }
+            removeCard(card);
+        } else { // HUMAN
+            if (getGame().getGameType().equals(GameType.SEVEN_O) && !card.getValue().equals(Value.SEVEN)) { // If Seven-0 Game-Mode, but card is not a 7, remove it here.
+                if (!card.getValue().equals(Value.WILD) && !card.getValue().equals(Value.WILD_FOUR)) {
+                    removeCard(card);
+                }
+            } else if (getGame().getGameType().equals(GameType.NORMAL)) { // In the regular version, we know that if it is a WILD/WILD_FOUR, the cases deal with removal.
+                if (!card.getValue().equals(Value.WILD) && !card.getValue().equals(Value.WILD_FOUR)) {
+                    removeCard(card);
+                }
+            }
+            getGame().getTable().getDeck().getPlayingStack().add(card);
+        }
         switch (card.getValue()) {
             case WILD:
-                getGame().getTable().setCurrentColor(card.getColor());
-                Card cardWild = new Card(Color.SPECIAL, Value.WILD);
-                removeCard(cardWild);
+                if (player instanceof Human) {
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    Card cardWild = new Card(Color.SPECIAL, Value.WILD);
+                    removeCard(cardWild);
+                }
                 cyclePlayers();
-
                 break;
             case WILD_FOUR:
-                Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
-                removeCard(cardWildFour);
-                getGame().getTable().setCurrentColor(card.getColor());
+                if (player instanceof Human) {
+                    Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
+                    removeCard(cardWildFour);
+                    getGame().getTable().setCurrentColor(card.getColor());
+                }
                 cyclePlayers();
                 pickFourCards();
                 cyclePlayers();
-
                 break;
             case SKIP:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applySkip();
-
                 break;
             case REVERSE:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applyReverse();
-
+                ServerMessageManager.getInstance().cardPlayed(player, card);
+                ServerMessageManager.getInstance().reversePlayed(getGame().getDirection());
                 break;
             case DRAW_TWO:
-                getGame().getTable().setCurrentColor(card.getColor());
+                getGame().getTable().setCurrentColor(card.getColor()); // you me someone
+                ServerMessageManager.getInstance().cardPlayed(player, card);
                 applyDrawTwo();
-
+                break;
+            case SEVEN:
+                if (player instanceof ComputerPlayer) {
+                    removeCard(card);
+                    int index = chooseHandToSwitchCP();
+                    Player playerToSwitch = PlayersList.getInstance().getList().get(index);
+                    ServerMessageManager.getInstance().cardPlayed(player, card);
+                    Hand temp = getCurrentPlayer().getPlayerHand();
+                    switchHandsSeven0(playerToSwitch, temp);
+                }
                 break;
             default:
                 getGame().getTable().setCurrentColor(card.getColor());
                 cyclePlayers();
-
+                ServerMessageManager.getInstance().cardPlayed(player, card);
         }
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), PlayersList.getInstance().getList());
+        System.out.println("Apply Choice ^");
+        System.out.println(player.getName() + " played the card: " + getGameTUI().cardRepresentation(card) + ", COLOR: " + getGame().getTable().getCurrentColor());
+        computerPlayerTurnChecker();
+    }
 
-        ServerMessageManager.getInstance().cardPlayed(player, card);
+    /**
+     * This method is used for the Computer Player to perform the turn.
+     * @param player of type <>ComputerPlayer<>,
+     */
+    public void computerPlayerTurn(ComputerPlayer player) {
+        for (Player playerInList: PlayersList.getInstance().getList()) {
+            // Initial checks:
+            int index = PlayersList.getInstance().getList().indexOf(player);
+            boolean isTurn = false;
+            // Check if it is this player's turn based on the type of game:
+            if (getCurrentIndex() == index) {
+                isTurn = true;
+            }
+            if (isTurn) {
+                System.out.println();
+                String handRepresented = ServerMessageManager.getInstance().handRepresentation(player);
+                System.out.println(handRepresented);
+                Card cardToPlay = computerPlayerSelection(player);
+                if (cardToPlay != null) {
+                    applyChoice(player, cardToPlay);
+                } else {
+                    pickNotPlay(player);
+                }
+            }
+        }
     }
 
     /**
@@ -198,33 +318,55 @@ public class NetworkedGameLogic {
             // left of dealer (had +1 before)
             setColor(Color.SPECIAL);
             setIndex(newIndex);
-
-            ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
+            if (getCurrentPlayer() instanceof ComputerPlayer) {
+                Color wildColor = ((ComputerPlayer) getCurrentPlayer()).wildChoice();
+                setColor(wildColor);
+                computerPlayerTurnChecker();
+            } else {
+                ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
+            }
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwo();
-
-            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+            if (getCurrentPlayer() instanceof ComputerPlayer) {
+                computerPlayerTurnChecker();
+            } else {
+                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                System.out.println("First Turn");
+            }
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
-
-            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+            if (getCurrentPlayer() instanceof ComputerPlayer) {
+                computerPlayerTurnChecker();
+            } else {
+                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                System.out.println("First Turn");
+            }
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
-
-            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+            if (getCurrentPlayer() instanceof ComputerPlayer) {
+                computerPlayerTurnChecker();
+            } else {
+                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                System.out.println("First Turn");
+            }
+        } else if (topCard.getValue().equals(Value.ZERO) && getGame().getGameType().equals(GameType.SEVEN_O)) {
+            passOnPlayerHand0();
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
-
-            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+            if (getCurrentPlayer() instanceof ComputerPlayer) {
+                computerPlayerTurnChecker();
+            } else {
+                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                System.out.println("First Turn");
+            }
         }
-
     }
 
     /**
@@ -240,15 +382,16 @@ public class NetworkedGameLogic {
         for (Card card: twoCards) {
             player.getPlayerHand().getCards().add(card);
         }
-        cyclePlayers(); // as turn is skipped.
         ServerMessageManager.getInstance().cardsPickedUp(2, getCurrentPlayer().getName());
+        cyclePlayers(); // as turn is skipped.
     }
 
     /**
-     * This method skips the player after the person who played this card..
-     * @ensures The next player loses his turn
+     * This method skips the player after the person who played this card.
+     * @ensures The next player loses his turn.
      */
     public void applySkip() {
+        ServerMessageManager.getInstance().cardPlayed(getCurrentPlayer(), getTopCard());
         cyclePlayers(); // now gets to the player that needs to be skipped.
         ServerMessageManager.getInstance().turnSkipped(getCurrentPlayer());
         cyclePlayers(); // turn given to this player now.
@@ -266,10 +409,7 @@ public class NetworkedGameLogic {
         } else {
             cyclePlayers();
         }
-        ServerMessageManager.getInstance().reversePlayed(getGame().getDirection());
-
     }
-
 
     /**
      * This method sets the index of the current player to the next player according to the direction of play.
@@ -318,19 +458,6 @@ public class NetworkedGameLogic {
     }
 
     /**
-     * This method invokes the wild choice method and lets a computer player pick a color after having played a wild card.
-     * This color will be the color the CP has the most cards of.
-     * @param currentPlayer the computer player who played a Wild card
-     * @ensures Color of which CP has most cards of is picked
-     */
-    public void computerPlayerApplyWild(Player currentPlayer) {
-        Color chosenColor = ((ComputerPlayer) currentPlayer).wildChoice();
-        getGame().getTable().setCurrentColor(chosenColor);
-        gameTUI.message("The color is now: " + getGame().getTable().getCurrentColor());
-        cyclePlayers();
-    }
-
-    /**
      * This method draws 4 cards from the picking stack and adds them to the current players hand.
      * @ensures 4 cards are added to currentPlayerHand
      */
@@ -348,6 +475,10 @@ public class NetworkedGameLogic {
         return getTableController ().getTable ().getDeck ().getTopCardPlayingStack ();
     }
 
+    /**
+     * This method is used to remove a card from the hand of the player.
+     * @param card of type <>Card<>, representing the card.
+     */
     public void removeCard(Card card) {
         String color = card.getColor().toString();
         String value = card.getValue().toString();
@@ -359,4 +490,83 @@ public class NetworkedGameLogic {
             }
         }
     }
+
+    /**
+     * This method is used for the Seven-0 Game Mode. Once a 0 is played it will pass on the Hand of cards of each player
+     * to the next player in the direction of play.
+     * @ensures That after a 0 has been played every player has the cards of the previous player in relation to the Game direction
+     * @precondition Valid 0 was played
+     */
+    public void passOnPlayerHand0(){
+        int numberOfPlayers = getGame().getActivePlayers().size();
+        if(getGame().getDirection()) {
+            ArrayList<Hand> playerHandsClockwise = new ArrayList<>();
+            playerHandsClockwise.add(getGame().getActivePlayers().get(numberOfPlayers - 1).getPlayerHand());
+            for (int i = 0; i < numberOfPlayers - 1; i++) {
+                playerHandsClockwise.add(getGame().getActivePlayers().get(i).getPlayerHand());
+            }
+            for (int i = 0; i < numberOfPlayers; i++) {
+                getGame().getActivePlayers().get(i).setHand(playerHandsClockwise.get(i));
+            }
+        } else {
+            ArrayList<Hand> playerHandsAntiClockWise = new ArrayList<>();
+            Hand firstHand = getGame().getActivePlayers().get(0).getPlayerHand();
+            for (int i = 1; i < numberOfPlayers; i++) {
+                playerHandsAntiClockWise.add(getGame().getActivePlayers().get(i).getPlayerHand());
+            }
+            playerHandsAntiClockWise.add(firstHand);
+            for (int i = 0; i < numberOfPlayers; i++) {
+                getGame().getActivePlayers().get(i).setHand(playerHandsAntiClockWise.get(i));
+            }
+        }
+        ServerMessageManager.getInstance().handsPassedOn();
+        cyclePlayers();
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+    }
+
+    /**
+     * This method is used for the Seven-0 Game mode. Once a Seven is played, the player who played it can choose one other player
+     * at the table to switch hands with.
+     * @requires a number describing a player at the table as valid user input
+     * @precondition The player who played the seven has to enter a valid input into the terminal
+     * @postcondition Once a valid input has been entered the hands will be swapped in accordance to the rule described above
+     */
+    public void switchHandsSeven0(Player otherPlayer, Hand temp){
+        getCurrentPlayer().setHand(otherPlayer.getPlayerHand());
+        otherPlayer.setHand(temp);
+        System.out.println(getCurrentPlayer().getName() + " switched hands with " + otherPlayer.getName() + ".");
+        cyclePlayers();
+    }
+
+    /**
+     * This method is used for the Seven-0 GameMode, specifically for the computer player, in case a Seven is played.
+     * This method finds the player with the least cards at the table and returns his index.
+     * @return Index of player with the least cards
+     */
+    public int chooseHandToSwitchCP(){
+        int leastCards = 112;
+        int indexOfPlayerWithLeastCards = -1;
+        // Iterating over the indices.
+        for (int i = 0; i < PlayersList.getInstance().getList().size(); i++) {
+            int handSize = PlayersList.getInstance().getList().get(i).getPlayerHand().getCards().size();
+            if (handSize < leastCards) {
+                if (!PlayersList.getInstance().getList().get(i).equals(getCurrentPlayer())) {
+                    leastCards = handSize;
+                    indexOfPlayerWithLeastCards = i;
+                }
+            }
+        }
+        return indexOfPlayerWithLeastCards;
+    }
+
+    /**
+     * Method will remove the card from the hand of the current player.
+     * @param cardRepresentation of type String, representing the card string.
+     */
+    public void removeCardString(String cardRepresentation){
+        String[] cardComponents = cardRepresentation.split(" ");
+        Card card = new Card(cardComponents[0],cardComponents[1]);
+        removeCard(card);
+    }
+
 }

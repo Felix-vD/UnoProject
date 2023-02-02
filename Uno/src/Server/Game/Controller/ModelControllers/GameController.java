@@ -249,10 +249,8 @@ public class GameController {
                 ServerMessageManager.getInstance ().gameStart (getGameType ().toString ());
                 ServerMessageManager.getInstance().roundStarted();
                 this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
-
                 setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
-
                 this.networkedGameLogic.firstTurn();
                 break;
             case SEVEN_O:
@@ -262,7 +260,8 @@ public class GameController {
                 this.networkedSeven0GameLogic  = new NetworkedSeven0GameLogic (game, getGameTUI(), playerTUI, tableController);
                 // Set up the game with the first turn:
                 setNetworkedSeven0GameLogic(this.networkedSeven0GameLogic);
-                this.networkedSeven0GameLogic.firstTurnSeven0();
+                setNetworkedGameLogic(this.networkedSeven0GameLogic);
+                this.networkedGameLogic.firstTurn();
                 break;
             case PROGRESSIVE:
                 gameTUI.message("Starting Progressive Uno...");

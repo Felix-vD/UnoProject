@@ -79,15 +79,26 @@ public class NetworkClient implements Runnable {
                 }
                 switch (getPlayerState()) {
                     case DREW_PLAYABLE_CARD:
+                        boolean validDPP = false;
                         getNcTUI().playableCardPicked(this.pickedCard);
                         text = scanner.nextLine();
-                        boolean dpp = decidePlayOrPick(text); // if valid, then the corresponding do-methods are called within decidePlayOrPick().
-                        while (!dpp) {
-                            getNcTUI().playableCardPicked(pickedCard);
-                            text = scanner.nextLine();
-                            dpp = decidePlayOrPick(text);
+                        String dpp = decidePlayOrPick(text); // if valid, then the corresponding do-methods are called within decidePlayOrPick().
+                        while (!validDPP) {
+                            if (dpp.equals("Y")) {
+                                validDPP = true;
+                                setPlayerState(PlayerStates.WAITING);
+                            } else if (dpp.equals("N")) {
+                                validDPP = true;
+                                setPlayerState(PlayerStates.WAITING);
+                            } else if (dpp.equals("MC7_PICKED")) {
+                                validDPP = true;
+                                setPlayerState(PlayerStates.MAKE_CHOICE_7);
+                            } else {
+                                getNcTUI().playableCardPicked(pickedCard);
+                                text = scanner.nextLine();
+                                dpp = decidePlayOrPick(text);
+                            }
                         }
-                        setPlayerState(PlayerStates.WAITING);
                         break;
                     case INFORM_ADMIN:
                         getNcTUI().addingComputerPlayers();
@@ -141,7 +152,7 @@ public class NetworkClient implements Runnable {
                                 getNcTUI().yourTurn();
                                 text = scanner.nextLine();
                                 turn = turnChoice(text);
-                            } else if (turn.equals("MC7") && gameType.equals("seven_o")) {
+                            } else if (turn.equals("MC7") && gameType.equals("SEVEN_O")) {
                                 System.out.println("You must make a choice of a player with whom to switch hands with.");
                                 setPlayerState(PlayerStates.MAKE_CHOICE_7);
                                 validInput = true;
@@ -204,25 +215,6 @@ public class NetworkClient implements Runnable {
             }
         }
 
-        public void requestSwapChoice(){
-            getNcTUI().displayPlayers(getTopCard().toString(), getGamePlayers());
-            Scanner scanner = new Scanner(System.in);
-            String text;
-            text = scanner.nextLine();
-            String pChoice = requestSwapChoice(getTopCard().toString(), text);
-            boolean validSelection = false;
-            while (!validSelection) {
-                if (pChoice.equals("INVALID")) {
-                    System.out.println("Please type a valid name.");
-                    text = scanner.nextLine();
-                    pChoice = requestSwapChoice(getTopCard().toString(), text);
-                } else {
-                    handler.doMakeChoiceSeven(pChoice, getTopCard().toString());
-                    validSelection = true;
-                }
-            }
-            setPlayerState(PlayerStates.WAITING);
-        }
     // GETTERS ---------------------------------------------------------------------------------------------------------
 
     /**
@@ -400,7 +392,7 @@ public class NetworkClient implements Runnable {
      * @param gameType of type String, representing the game-type.
      */
     public void setGameType(String gameType) {
-        this.gameType = gameType.toLowerCase();
+        this.gameType = gameType;
     }
 
     /**
@@ -468,7 +460,7 @@ public class NetworkClient implements Runnable {
         if (card != null) {
             if (card.getColor().equals(NCColor.SPECIAL)) {
                 result = getTopColor() + " " + card.getValue().toString();
-            } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("seven_o")) { // FIX Seven-0
+            } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("SEVEN_O")) { // FIX Seven-0
                 result = "MC7";
             } else {
                 result = card.toString();
@@ -506,7 +498,7 @@ public class NetworkClient implements Runnable {
      * This method is used to request the client if they would like to play the card that they picked.
      * @return of type boolean: true if the decision was successfully handled, false if it wasn't.
      */
-    private boolean decidePlayOrPick(String input) {
+    private String decidePlayOrPick(String input) {
         if (input.equals("Y")) {
             String[] cardPieces = this.pickedCard.split(" ");
             NetworkCard card = new NetworkCard(cardPieces[0], cardPieces[1]);
@@ -514,16 +506,19 @@ public class NetworkClient implements Runnable {
                 NCColor wildColor = wildChoice();
                 String cardToSend = wildColor.toString() + " " + cardPieces[1];
                 handler.doPlayCard(cardToSend);
+            } else if (card.getValue().equals(NCValue.SEVEN)) {
+                setTopCard(card);
+                return "MC7_PICKED";
             } else {
                 handler.doPlayCard(this.pickedCard);
             }
-            return true;
+            return "Y";
         } else if (input.equals("N")) {
             handler.doRetainCard(this.pickedCard);
-            return true;
+            return "N";
         } else {
             getNcTUI().regularMessage("Please type Y/N!");
-            return false;
+            return "INVALID";
         }
     }
 
@@ -646,11 +641,16 @@ public class NetworkClient implements Runnable {
      */
     private String requestSwapChoice(String cardSelected, String input) {
         int number;
+        ArrayList<String> playerNames = new ArrayList<> ();
+        for(String player : getGamePlayers ()){
+            String[] playerName = player.split (":");
+            playerNames.add (playerName[0]);
+        }
         try {
             number = Integer.parseInt(input);
-            if (number > 0 && number <= getGamePlayers().length) {
-                if (!getGamePlayers()[number - 1].equals(getName())) {
-                    return getGamePlayers()[number - 1];
+            if (number > 0 && number <= playerNames.size ()) {
+                if (!playerNames.get (number-1).equals(getName())) {
+                    return playerNames.get (number-1);
                 } else {
                     System.out.println("You may NOT choose yourself!");
                     return "INVALID";

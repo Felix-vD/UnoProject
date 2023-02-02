@@ -1,5 +1,6 @@
 package NetworkServer;
 
+import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
@@ -17,8 +18,6 @@ import java.util.ArrayList;
 public class ServerMessageManager implements StateRepresentation {
     // FIELD VARIABLES:
     private NetworkServer server;
-    // TODO: Will need to pass the ServerTUI into the game as it is created so that it can directly access the Server to send stuff to the clients.
-
     private static ServerMessageManager instance;
 
     // CONSTRUCTOR:
@@ -79,6 +78,7 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void roundStarted() {
         getServer().sendToHandlers(getServer().getHandlers(), "RST");
+        System.out.println(PlayersList.getInstance().getList().size() + " players in the game...");
     }
 
     /**
@@ -88,16 +88,12 @@ public class ServerMessageManager implements StateRepresentation {
      */
     public void gameInformation(Card topCard, ArrayList<Player> playersList) {
         getServer().checkPlayers();
-
+        Card tc = getServer().getGameController().getNetworkedGameLogic().getTopCard();
         for (NetworkServerHandler handler: getServer().getHandlers()) {
-
             // arg[4] in GI:   YOUR TURN STATUS
             String yourTurn = "";
             Player playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
             int index = PlayersList.getInstance().getList().indexOf(playerFound);
-            if (getServer().getGameController().getNetworkedGameLogic() == null) {
-//                getServer().sendToHandlers(getServer().getHandlers(), "CHINESE");
-            }
             if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
                 if (index == getServer().getGameController().getNetworkedGameLogic().getCurrentIndex()) {
                     yourTurn = "true";
@@ -117,30 +113,30 @@ public class ServerMessageManager implements StateRepresentation {
                     yourTurn = "false";
                 }
             }
-             //arg[1] in GI  TOP CARD OF PLAYING STACK
+            //arg[1] in GI  TOP CARD OF PLAYING STACK
             String card = "";
             if (getServer ().getGameController ().getGameType () == GameType.NORMAL) {
-                if (topCard.getColor().equals(Color.SPECIAL)) { // TODO: gives a null pointer...
-                    card = getServer().getGameController().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                if (tc.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getGameController().getNetworkedGameLogic().getTableController().getTable().getCurrentColor().toString() + " " + tc.getValue();
                 } else {
-                    card = cardRepresentation(topCard);
+                    card = cardRepresentation(tc);
                 }
             }else if (getServer ().getGameController ().getGameType () == GameType.SEVEN_O) {
-                if (topCard.getColor().equals(Color.SPECIAL)) {
-                    card = getServer().getGameController().getNetworkedSeven0GameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                if (tc.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getGameController().getNetworkedSeven0GameLogic().getTableController().getTable().getCurrentColor().toString() + " " + tc.getValue();
                 } else {
-                    card = cardRepresentation(topCard);
+                    card = cardRepresentation(tc);
                 }
             }else{
-                if (topCard.getColor().equals(Color.SPECIAL)) {
-                    card = getServer().getGameController().getNetworkedProgressiveGameLogic().getTableController().getTable().getCurrentColor().toString() + topCard.getValue();
+                if (tc.getColor().equals(Color.SPECIAL)) {
+                    card = getServer().getGameController().getNetworkedProgressiveGameLogic().getTableController().getTable().getCurrentColor().toString() + " " + tc.getValue();
                 } else {
-                    card = cardRepresentation(topCard);
+                    card = cardRepresentation(tc);
                 }
             }
             String handView = "";
-            String playersInOrder = ""; // TODO: Can be null at some point
-            if (playerFound != null) { // TODO: COLORIZE THE CURRENT PLAYER! See if the colorization affects the .equals().
+            String playersInOrder = "";
+            if (playerFound != null) {
                 // arg[2] in GI  PLAYER HAND
                 playerFound = getServer().getGameController().findPlayerFromName(handler.getClientName());
                 Hand hand = playerFound.getPlayerHand();
@@ -168,9 +164,13 @@ public class ServerMessageManager implements StateRepresentation {
             }
         }
     }
+
+    /**
+     * This method is used in the circumstance that the first card is a WILD.
+     * @param playerName of type String, representing the name of the player.
+     */
     public void firstCardWildCard(String playerName){
         getServer().sendToHandler(getServer().findHandlerFromName(playerName), "AC");
-
     }
 
     /**
@@ -278,7 +278,7 @@ public class ServerMessageManager implements StateRepresentation {
      * @param thisPlayer the player who played a seven to switch hands
      */
     public void handsSwapped(String otherPLayer, String thisPlayer){
-        String message = "Player" + otherPLayer + " and " + thisPlayer + " swapped their hands.";
+        String message = "Player " + otherPLayer + " and " + thisPlayer + " swapped their hands.";
         getServer().sendToHandlers(getServer().getHandlers(), "BIM", message);
     }
     /**
@@ -311,5 +311,9 @@ public class ServerMessageManager implements StateRepresentation {
     public void sendScoreboard() {
         String message = scoreboardRepresentation(PlayersList.getInstance().getList());
         getServer().sendToHandlers(getServer().getHandlers(), ServerProtocol.ServerCommands.BIM.toString(), message);
+    }
+
+    public void handsPassedOn() {
+        getServer().sendToHandlers(getServer().getHandlers(), ServerProtocol.ServerCommands.BIM.toString(), "The hands of all players have been passed on in the direction of game's play. Best of luck!");
     }
 }
