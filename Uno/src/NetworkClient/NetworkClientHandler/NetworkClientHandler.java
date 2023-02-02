@@ -362,7 +362,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         }
         output += "\n";
         // HAND:
-
         String[] cards = playerHand.split(";");
         int counter = 1;
         for (int i = 0; i < cards.length; i++) {
