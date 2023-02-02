@@ -152,7 +152,7 @@ public class NetworkClient implements Runnable {
                                 getNcTUI().yourTurn();
                                 text = scanner.nextLine();
                                 turn = turnChoice(text);
-                            } else if (turn.equals("MC7") && gameType.equals("seven_o")) {
+                            } else if (turn.equals("MC7") && gameType.equals("SEVEN_O")) {
                                 System.out.println("You must make a choice of a player with whom to switch hands with.");
                                 setPlayerState(PlayerStates.MAKE_CHOICE_7);
                                 validInput = true;
@@ -393,7 +393,7 @@ public class NetworkClient implements Runnable {
      * @param gameType of type String, representing the game-type.
      */
     public void setGameType(String gameType) {
-        this.gameType = gameType.toLowerCase();
+        this.gameType = gameType;
     }
 
     /**
@@ -461,7 +461,7 @@ public class NetworkClient implements Runnable {
         if (card != null) {
             if (card.getColor().equals(NCColor.SPECIAL)) {
                 result = getTopColor() + " " + card.getValue().toString();
-            } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("seven_o")) { // FIX Seven-0
+            } else if (card.getValue().equals(NCValue.SEVEN) && getGameType().equals("SEVEN_O")) { // FIX Seven-0
                 result = "MC7";
             } else {
                 result = card.toString();

@@ -130,7 +130,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                 handleSendErrorCode(args[0]);
             } else {
                 ServerProtocol.ServerCommands command = ServerProtocol.ServerCommands.valueOf(args[0]);
-                System.out.println("Parsed: " + command.toString());
                 if (args.length == 1) {
                     if (command.equals(ServerProtocol.ServerCommands.AH)) {
                         handleAcceptHandshake();
@@ -347,8 +346,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         // TOP CARD:
         output += "The current top card is: " + topCard + "\nThe player order is: ";
         String[] tcParts = topCard.split(" ");
-        System.out.println (tcParts[0]);
-        System.out.println (tcParts[1]);
         NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
         getClient().setTopCard(tc);
         getClient().setTopColor(tc.getColor());
@@ -684,7 +681,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
      */
     @Override
     public void doPlayCard(String card) {
-        getClient ().getNcTUI ().message (getClient ().getGameType ());
         String message = dataPackager(ClientCommand.PC.toString(), card);
         sendThroughSocket(message);
     }

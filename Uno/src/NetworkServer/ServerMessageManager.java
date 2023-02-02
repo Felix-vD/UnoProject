@@ -225,6 +225,7 @@ public class ServerMessageManager implements StateRepresentation {
         }
         NetworkServerHandler sh = getServer().findHandlerFromName(player.getName());
         getServer().sendToHandler(sh, "PH", handView, String.valueOf (amountOfCards));
+
     }
 
     /**

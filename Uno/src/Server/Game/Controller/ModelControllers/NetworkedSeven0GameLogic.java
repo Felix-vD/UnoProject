@@ -203,7 +203,6 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
             }
         }
         cyclePlayers();
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         //todo: add method to SMM letting players know all hands were passed to the next player in direction of play
     }
 
@@ -215,7 +214,6 @@ public class NetworkedSeven0GameLogic extends NetworkedGameLogic {
      * @postcondition Once a valid input has been entered the hands will be swapped in accordance to the rule described above
      */
     public void switchHandsSeven0(Player otherPlayer, Hand temp){
-
         getCurrentPlayer().setHand(otherPlayer.getPlayerHand());
         otherPlayer.setHand(temp);
     }

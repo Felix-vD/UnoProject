@@ -84,6 +84,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                     Card cardWild = new Card(Color.SPECIAL, Value.WILD);
                     removeCard(cardWild);
                     cyclePlayers();
+                    ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
                     break;
                 case WILD_FOUR:
                     Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
@@ -94,10 +95,12 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 case SKIP:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     applySkip ();
+                    ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
                     break;
                 case REVERSE:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     applyReverse ();
+                    ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
                     break;
                 case DRAW_TWO:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
@@ -106,6 +109,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 default:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     cyclePlayers ();
+                    ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
 
         }
     }
@@ -132,7 +136,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwoProgressive();
-            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
@@ -199,6 +202,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
             ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
             setCardsToPickUp(0);
             cyclePlayers();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         }
     }
 
@@ -255,6 +259,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
             ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
             setCardsToPickUp(0);
             cyclePlayers();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         }
     }
 
