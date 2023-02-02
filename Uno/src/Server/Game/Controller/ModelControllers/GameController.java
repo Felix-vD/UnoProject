@@ -249,10 +249,8 @@ public class GameController {
                 ServerMessageManager.getInstance ().gameStart (getGameType ().toString ());
                 ServerMessageManager.getInstance().roundStarted();
                 this.networkedGameLogic = new NetworkedGameLogic(game, getGameTUI(), playerTUI, tableController);
-
                 setNetworkedGameLogic(this.networkedGameLogic);
                 // Set up the game with the first turn:
-
                 this.networkedGameLogic.firstTurn();
                 break;
             case SEVEN_O:

@@ -359,4 +359,9 @@ public class NetworkedGameLogic {
             }
         }
     }
+    public void removeCardString(String cardRepresentation){
+        String[] cardComponents = cardRepresentation.split(" ");
+        Card card = new Card(cardComponents[0],cardComponents[1]);
+        removeCard(card);
+    }
 }

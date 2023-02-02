@@ -2,6 +2,7 @@ package NetworkServer;
 
 import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
+import Client.Player.Hand;
 import Client.Player.Human;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServerHandler.NetworkServerHandler;
@@ -130,13 +131,17 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
      */
     public synchronized void moveToNextPlayer() {
+
         if(getGameController ().getGameType () == GameType.NORMAL) {
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedGameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedGameLogic ().cyclePlayers ();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedGameLogic ().getTopCard (), getPlayers ());
         } else if (getGameController ().getGameType () == GameType.PROGRESSIVE) {
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedProgressiveGameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedProgressiveGameLogic ().cyclePlayers ();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedProgressiveGameLogic ().getTopCard (),getPlayers ());
         }else{
+            ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedSeven0GameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedSeven0GameLogic ().cyclePlayers ();
             ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedSeven0GameLogic ().getTopCard (), getPlayers ());
         }
@@ -654,9 +659,12 @@ public class NetworkServer implements Runnable, PackageActions {
      */
     public void makeChoiceSeven(String playerName, String card) {
         Player otherPlayer = getGameController().findPlayerFromName(playerName);
-        getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer);
-        applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
         ServerMessageManager.getInstance().handsSwapped(playerName, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName());
+        getGameController().getNetworkedSeven0GameLogic().removeCardString(card);
+        Hand temp = getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getPlayerHand();
+        getGameController().getNetworkedSeven0GameLogic().switchHandsSeven0(otherPlayer, temp);
+        applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
+
     }
 
     // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or
@@ -678,6 +686,4 @@ public class NetworkServer implements Runnable, PackageActions {
         Thread serverThread = new Thread(server);
         serverThread.start();
     }
-
-
 }
