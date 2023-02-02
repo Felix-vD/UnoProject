@@ -102,10 +102,24 @@ public interface StateRepresentation {
      */
     default String handRepresentation(Player player) {
         int counter = 1;
-        String output = "";
+        String output = "\n" + player.getName() + "'s Cards are shown below:\n";
         for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
             output += counter + ") " + cardRepresentation(player.getPlayerHand().getCards().get(i)) + "     ";
             counter++;
+        }
+        return output;
+    }
+
+    /**
+     * This method returns the String representation of the player and their cards.
+     * @param playersList of type ArrayList<Player>, representing the list of players.
+     * @return of type String.
+     */
+    default String playersWithCardsRepresentation(ArrayList<Player> playersList) {
+        String output = "\n";
+        int counter = 1;
+        for (Player player: playersList) {
+            output += player.getName() + " (" + player.getPlayerHand().getCards().size() + " cards)";
         }
         return output;
     }
