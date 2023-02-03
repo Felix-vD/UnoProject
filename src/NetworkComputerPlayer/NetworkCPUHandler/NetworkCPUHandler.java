@@ -1,3 +1,10 @@
+/**
+ * This class has been commented out as it does not adopt the latest version of the protocol with the changes made/recommended after
+ * the tournament. The Server has its own computer player, but if you would like to read through the code (which almost exactly resembles the NetworkClientHandler, you may do so).
+ * This ComputerPlayer won the tournament; please refer to the NetworkComputerPlayer class to see the code there.
+ */
+
+
 //package NetworkComputerPlayer.NetworkCPUHandler;
 //
 //import NetworkClient.Model.NetworkCard.NetworkCard;

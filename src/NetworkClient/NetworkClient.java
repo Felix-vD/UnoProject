@@ -60,7 +60,9 @@ public class NetworkClient implements Runnable {
 
     /**
      * This method is responsible for the execution of the game using the PlayerStates enum where applicable to give the
-     * user chances of doing different things when the handler sets the case to that.
+     * user chances of doing different things when the handler sets the case to that. This method is created base on the
+     * server protocol and executes the methods according to the protocol tag attached to each incoming message
+     * @ensures the appropriate functionality is executed based on the Protocol tag
      */
     @Override
     public void run() {
@@ -209,10 +211,10 @@ public class NetworkClient implements Runnable {
                         getNcTUI().regularMessage("Shutting down. Thank you for playing.");
                         System.exit(0);
                         break;
-                    }
                 }
             }
         }
+    }
 
     // GETTERS ---------------------------------------------------------------------------------------------------------
 
@@ -289,27 +291,11 @@ public class NetworkClient implements Runnable {
     }
 
     /**
-     * This method returns the playable card that was picked (must be called after updated by ClientHandler).
-     * @return of type String, representing the picked card.
-     */
-    public String getPickedCard() {
-        return this.pickedCard;
-    }
-
-    /**
      * This method is used to retrieve the game type.
      * @return of type String, representing the game type.
      */
     public String getGameType() {
         return this.gameType;
-    }
-
-    /**
-     * Returns the client handler: ONLY MADE PUBLIC FOR THE SAKE OF TESTING!
-     * @return of type NetworkClientHandler.
-     */
-    public NetworkClientHandler getHandler() {
-        return this.handler;
     }
 
     /**
@@ -422,6 +408,8 @@ public class NetworkClient implements Runnable {
      * The method that processes input from the user in terms of whether the user plays or picks.
      * @param input of type String, representing the typed input from the scanner.
      * @return of type String, representing the output to be assessed based on the processing.
+     * @ensures a Card is valid in respect to the current top card and all action cards and gamemodes are accounted for
+     * in regard to their functionality
      */
     private String turnChoice(String input) {
         // Declare useful variables:
@@ -441,13 +429,13 @@ public class NetworkClient implements Runnable {
                     card = getHand().get(number - 1);
                     if (validSelection(card)) {
                         setTopCard(card);
-                        if (card.getColor().equals(NCColor.SPECIAL)) {
+                        if (card.getColor().equals(NCColor.SPECIAL)) {//Shouldnt this validation come first?
                             NCColor newColor = wildChoice();
                             setTopColor(newColor);
                         } else {
                             setTopColor(card.getColor());
                         }
-                    } else {
+                    }else{
                         return "INVALID";
                     }
                 } else {
@@ -476,8 +464,10 @@ public class NetworkClient implements Runnable {
      * @return If the move is valid, then true is returned. Otherwise, false.
      */
     private boolean validSelection(NetworkCard card) {
-        if (!card.getColor().equals(NCColor.SPECIAL)) {
-            if (card.getColor().equals(getTopCard().getColor())) {
+        if (getTopColor().equals(NCColor.SPECIAL)){
+            return true;
+        } else if (!card.getColor().equals(NCColor.SPECIAL)) {
+            if (card.getColor().equals(getTopColor())) {
                 return true;
             } else {
                 return card.getValue().equals(getTopCard().getValue());
@@ -498,6 +488,7 @@ public class NetworkClient implements Runnable {
     /**
      * This method is used to request the client if they would like to play the card that they picked.
      * @return of type boolean: true if the decision was successfully handled, false if it wasn't.
+     * @precondition a playable card was picked
      */
     private String decidePlayOrPick(String input) {
         if (input.equals("Y")) {
@@ -527,6 +518,8 @@ public class NetworkClient implements Runnable {
      * This method is called when the player chooses a wild-card.
      * // TODO: Change scanner.
      * @return of type NCColor.
+     * @precondition a wild or wild four was played
+     * @postcondition color of playing stack is set to the chosen color
      */
     private NCColor wildChoice() {
         boolean validSelection = false;
@@ -549,6 +542,7 @@ public class NetworkClient implements Runnable {
      * The method that collects the name of the player from Standard Input. It is then sent to the server, and until the AH protocol code is received,
      * the name is requested again.
      * @return of type String, representing the name of the client.
+     * @ensures name does not contain ";", ":" or "|"
      */
     private void createPlayerName() {
         boolean validInput = false;
@@ -559,20 +553,25 @@ public class NetworkClient implements Runnable {
             name = scanner.nextLine();
             if (name.equals("Q")) {
                 System.exit(0);
-            } else if (name.contains("|")) {
-               ncTUI.message("Invalid name, please remove | character.");
-               ncTUI.message("\n"); // visually appealing.
+            } else if (name.contains("|") || name.contains(";") || name.contains(":")) {
+                ncTUI.message("Invalid name, please remove all instances of \":\"\";\"and\"|\"character.");
+                ncTUI.message("\n"); // visually appealing.
             } else {
-               validInput = true;
+                validInput = true;
             }
         }
         setName(name);
     }
 
     /**
-     * This method receives the number of spaces that are currently open in the game, and requests the admin if they would like to add computer players.
+     * This method receives the number of spaces that are currently open in the game, and requests the admin if they would
+     * like to add computer players. If one wants to run a game with only Computer players, that will have to be requested
+     * when starting the server. This method will only be invoked if two people connected to a server successfully and
+     * the first connection is ranked as being the admin of the game.
      * @param spaces of type int, representing the number of spaces.
-     * @return of type HashMap<String, String>, representing the CPU names and their strategies. // TODO: change method after adding more strategies.
+     * @return of type HashMap<String, String>, representing the CPU names and their strategies.
+     * @ensures that computer players added is < 9 and players added >=0
+     * @precondition one admin has to be connected to the server, and this NetworkClient is the admin.
      */
     private boolean adminAddComputerPlayers(int spaces, String input) {
         int number = 0;
@@ -601,6 +600,7 @@ public class NetworkClient implements Runnable {
     /**
      * This method is invoked to essentially request the game type and then begin the game.
      * @return of type String, representing the game-type.
+     * @postcondition Game with game mode is created according to input
      */
     private boolean startGame(String input) {
         String result = "";
@@ -622,6 +622,7 @@ public class NetworkClient implements Runnable {
      * This method is used to request the color choice when a WILD card is unveiled from the deck from the outset.
      * @param input of type String, representing the user's decision.
      * @return of type boolean; true if successful, false if validations failed.
+     * @postcondition Chosen color is color used to continue play
      */
     private boolean requestColorChoice(String input) {
         if (wildOptions.containsKey(input)) {
@@ -639,6 +640,9 @@ public class NetworkClient implements Runnable {
      * @param input of type String, representing the user's decision.
      * // TODO: add validation: it cannot be him.
      * @return of type String, representing either the name of the player selected, or INVALID in case it was not a valid command.
+     * @ensures player does not swap hands with himself --> illegal according to rules
+     * @precondition a seven was played
+     * @postcondition the current player and selected player swap their hands
      */
     private String requestSwapChoice(String cardSelected, String input) {
         int number;
@@ -667,6 +671,7 @@ public class NetworkClient implements Runnable {
      * This method is used for the decision-making regarding a Progressive Choice card being selected.
      * @param number of type String, representing the typed number.
      * @return of type String, representing either the card or invalid.
+     * @precondition a draw two or wild four were played
      */
     private String requestProgressiveChoice(String number) {
         if (number.equals("D")) {
@@ -701,6 +706,7 @@ public class NetworkClient implements Runnable {
     /**
      * This method uses a scanner to create the InetAddress that the server occupies.
      * @return of type InetAddress, representing the InetAddress.
+     * @ensures IP address is a valid ip address
      */
     private InetAddress createIPAddress() {
         boolean inetSuccess = false;
@@ -728,6 +734,7 @@ public class NetworkClient implements Runnable {
     /**
      * This method collects the port number for the connection to take place at.
      * @return of type int, representing the port number.
+     * @ensures the port number is 7000 as of this version, a valid port number in general
      */
     private int createPort() {
         boolean portSuccess = false;
@@ -753,6 +760,7 @@ public class NetworkClient implements Runnable {
 
     /**
      * This method is called to create the connection to the Uno Server.
+     * @ensures a socket connection between client and server is created
      */
     private void createConnection() {
         // declare useful variables.
@@ -775,6 +783,10 @@ public class NetworkClient implements Runnable {
         }
     }
 
+    /**
+     * The main method runs a new thread containing a new instance of a network client.
+     * @param args
+     */
     public static void main(String[] args) {
         NetworkClient nc = new NetworkClient();
         Thread t1 = new Thread(nc);

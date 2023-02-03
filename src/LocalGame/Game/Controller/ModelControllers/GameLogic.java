@@ -1,12 +1,12 @@
 package LocalGame.Game.Controller.ModelControllers;
 
-import LocalGame.Player.Human;
+import LocalGame.Game.Model.Player.Human;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.Model.Card.Color;
 import LocalGame.Game.Model.Card.Value;
 import LocalGame.Game.Model.Game.Game;
-import LocalGame.Player.ComputerPlayer;
-import LocalGame.Player.Factory.Player;
+import LocalGame.Game.Model.Player.ComputerPlayer;
+import LocalGame.Game.Model.Player.Factory.Player;
 import LocalGame.Game.View.GameTUI;
 import LocalGame.Game.View.PlayerTUI;
 

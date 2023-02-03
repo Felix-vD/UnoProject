@@ -1,9 +1,9 @@
 package LocalGame.Game.Controller.ModelControllers;
 
-import LocalGame.Player.ComputerPlayer;
-import LocalGame.Player.Factory.Player;
-import LocalGame.Player.Hand;
-import LocalGame.Player.Human;
+import LocalGame.Game.Model.Player.ComputerPlayer;
+import LocalGame.Game.Model.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Hand;
+import LocalGame.Game.Model.Player.Human;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.Model.Card.Value;
 import LocalGame.Game.Model.Game.Game;

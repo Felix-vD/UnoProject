@@ -8,7 +8,7 @@ import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
 import NetworkServer.Contract.ServerProtocol;
 import NetworkClient.PlayerStates;
-import Server.Game.View.Contract.StateRepresentation;
+import NetworkServer.Game.View.Contract.StateRepresentation;
 
 import java.io.*;
 import java.net.Socket;
@@ -118,6 +118,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
 
     /**
      * This method reads input from the socket connection to determine what information needs to be broadcasted or provided.
+     * The method is tailored to the Server Protocol created by the mentoring group, with some minor additions.
      */
     @Override
     public void readInputFromSocket(String input) {
@@ -177,8 +178,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                         handleBroadcastSayUNO();
                     } else if (command.equals(ServerProtocol.ServerCommands.BIM)) {
                         handleBroadcastImportantMessage(args[1]);
-                    } else if (command.equals(ServerProtocol.ServerCommands.PH)) {
-                        handleProgressiveHand(args[1]);
                     } else {
                         handleSendErrorCode("E006");
                     }
@@ -557,6 +556,11 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         getClient().getNcTUI().regularMessage(color + " is the new color!");
     }
 
+    /**
+     * This method is broadcast if a player disconnects and subsequently not enough players are connected to continue play.
+     * @param args of type String, representing multiple arguments of your choice.
+     */
+
     @Override
     public void handleBroadcastGameMessage(String... args) {
         if (args[0].equals(NetworkServer.TERMINATION_CODE + "")) {
@@ -569,6 +573,14 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         }
         getClient().getNcTUI().regularMessage("Game Update: " + output);
     }
+
+    /**
+     * This method is invoked in Progressive Uno if a +2/+4 is played and the next player also has a +2/+4. It shows the
+     * player all instance of a +2/+4 in his hand and asks him to choose one of them to continue play or draw all the cards
+     * that accumulated according to Progressive Uno rules up to this point
+     * @param cardsList of type String, with the list of cards separated by ;.
+     * @param cardBuffer of type String, representing the number of cards that are going to be picked based on previously played +2/+4 cards.
+     */
 
     @Override
     public void handleProgressiveHand(String cardsList, String cardBuffer) {

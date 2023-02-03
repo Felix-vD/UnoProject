@@ -1,0 +1,82 @@
+package NetworkServer.Game.Model.Table;
+
+import NetworkServer.Game.Model.Card.Color;
+import NetworkServer.Game.Model.Deck.Deck;
+import NetworkServer.Game.Model.Player.Factory.Player;
+
+import java.util.ArrayList;
+
+public class Table {
+    private ArrayList<Player> players; // do we need a setter? Dealer will always be the first player in the list.
+    private Deck deck;
+    private int currentIndex;
+    private Color currentColor; // property must be updated after each turn, cannot be SPECIAL!!
+
+
+    /**
+     * Creates an instance of Table, requiring the playerList, Deck, and direction to be instantiated.
+     */
+    public Table(ArrayList<Player> players) {
+        this.players = players;
+        this.deck = new Deck();
+        this.currentIndex = 0;
+        this.currentColor = null;
+    }
+
+    /**
+     * Returns the field variable deck of type <>Deck</>.
+     * @return Returns the field variable deck of type <>Deck</>
+     */
+    public Deck getDeck() {
+        return this.deck;
+    }
+
+    /**
+     * Returns the field variable currentIndex, refering to the index position of the player in the ArrayList<Player>
+     * players whose turn it is CURRENTLY.
+     * @return of type int, representing the field variable currentIndex (in the list of players being iterated for turns)
+     */
+    public int getCurrentIndex() {
+        return this.currentIndex;
+    }
+
+    /**
+     * Sets the field variable currentIndex to an appropriate index in the size of the ArrayList<Player> players.
+     * @param index of type int, referring to the index of the player whose turn it is CURRENTLY.
+     * @ensure 0 <= index <= players.size() - 1
+     */
+    public void setCurrentIndex(int index) { // do we update method signature?
+        if (index >= 0 && index < players.size()) {
+            this.currentIndex = index;
+        } else {
+            throw new IndexOutOfBoundsException("The index that is desired for the current player is not valid");
+        }
+    }
+
+    /**
+     * Returns the ArrayList<Player> containing the list of players part of the game.
+     * @return Returns the ArrayList<Player> containing the list of players part of the game.
+     */
+    public ArrayList<Player> getPlayers() {
+        return this.players;
+    }
+
+    /**
+     * Returns the current Color.
+     * @return of type <>Color<>, which represents the current color of the game.
+     */
+    public Color getCurrentColor() {
+        return this.currentColor;
+    }
+
+    /**
+     * Sets the currentColor (getting the topCard from the playingStack) parameter.
+     * The need for this parameter is for the Wild change color.
+     * @param color The current Color of the topCard in the pile.
+     * @ensure The field variable currentColor is changed to the parameter passed.
+     */
+    public void setCurrentColor(Color color) {
+        this.currentColor = color;
+    }
+
+}

@@ -1,6 +1,6 @@
 package LocalGame.Game.Model.PlayerLists;
 
-import LocalGame.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Factory.Player;
 import LocalGame.Game.Model.PlayerLists.Contract.PlayerListCommands;
 
 import java.util.ArrayList;
