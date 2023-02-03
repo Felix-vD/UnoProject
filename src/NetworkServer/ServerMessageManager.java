@@ -3,7 +3,7 @@ package NetworkServer;
 import NetworkServer.Game.Model.Player.Factory.Player;
 import NetworkServer.Game.Model.Player.Hand;
 import NetworkServer.Controller.NetworkServerHandler.NetworkServerHandler;
-import NetworkServer.Contract.ServerProtocol;
+import NetworkServer.Controller.NetworkServerHandler.ServerProtocol;
 import NetworkServer.Game.Model.Card.Card;
 import NetworkServer.Game.Model.Card.Color;
 import NetworkServer.Game.Model.Card.Value;

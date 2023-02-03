@@ -34,7 +34,7 @@ public class NetworkClientTUI implements UI {
      * This method forms the view for requesting the name of the player for the purpose of the handshake.
      */
     public void requestName() {
-        messageScanner("Please type in the name that you would like to use in the game.\nNote that | is not permitted as a character. Type Q to exit.\n> ");
+        messageScanner("Please type in the name that you would like to use in the game.\nNote that '|', ';', and ':' is not permitted as a character. Please avoid special characters. Type Q to exit.\n> ");
     }
 
     /**

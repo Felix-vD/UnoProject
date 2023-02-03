@@ -1,4 +1,4 @@
-package NetworkServer.Contract;
+package NetworkServer.Controller.NetworkServerHandler;
 
 /**
  * This interface includes all relevant protocol codes, and methods that the server of Uno Game will need to use in order to ensure
