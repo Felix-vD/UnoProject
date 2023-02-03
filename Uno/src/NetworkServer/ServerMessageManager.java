@@ -1,14 +1,12 @@
 package NetworkServer;
 
-import Client.Player.ComputerPlayer;
 import Client.Player.Factory.Player;
 import Client.Player.Hand;
-import NetworkServer.NetworkServerHandler.NetworkServerHandler;
-import NetworkServer.ServerProtocol.ServerProtocol;
+import NetworkServer.Controller.NetworkServerHandler.NetworkServerHandler;
+import NetworkServer.Contract.ServerProtocol;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Card.Color;
 import Server.Game.Model.Card.Value;
-import Server.Game.Model.ColorSequences;
 import Server.Game.Model.Game.GameType;
 import Server.Game.Model.PlayerLists.PlayersList;
 import Server.Game.View.Contract.StateRepresentation;

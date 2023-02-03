@@ -252,13 +252,17 @@ public class NetworkedGameLogic {
                 applyDrawTwo();
                 break;
             case SEVEN:
-                if (player instanceof ComputerPlayer) {
+                if (player instanceof ComputerPlayer && getGame().getGameType().equals(GameType.SEVEN_O)) {
                     removeCard(card);
                     int index = chooseHandToSwitchCP();
                     Player playerToSwitch = PlayersList.getInstance().getList().get(index);
                     ServerMessageManager.getInstance().cardPlayed(player, card);
                     Hand temp = getCurrentPlayer().getPlayerHand();
                     switchHandsSeven0(playerToSwitch, temp);
+                } else if (getGame().getGameType().equals(GameType.NORMAL)) {
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    cyclePlayers();
+                    ServerMessageManager.getInstance().cardPlayed(player, card);
                 }
                 break;
             default:
@@ -267,7 +271,6 @@ public class NetworkedGameLogic {
                 ServerMessageManager.getInstance().cardPlayed(player, card);
         }
         ServerMessageManager.getInstance().gameInformation(getTopCard(), PlayersList.getInstance().getList());
-        System.out.println("Apply Choice ^");
         System.out.println(player.getName() + " played the card: " + getGameTUI().cardRepresentation(card) + ", COLOR: " + getGame().getTable().getCurrentColor());
         computerPlayerTurnChecker();
     }
@@ -291,8 +294,10 @@ public class NetworkedGameLogic {
                 System.out.println(handRepresented);
                 Card cardToPlay = computerPlayerSelection(player);
                 if (cardToPlay != null) {
+                    System.out.println("The current top card is: " + getGameTUI().cardRepresentation(getTopCard()));
                     applyChoice(player, cardToPlay);
                 } else {
+                    System.out.println("The current top card is: " + getGameTUI().cardRepresentation(getTopCard()));
                     pickNotPlay(player);
                 }
             }

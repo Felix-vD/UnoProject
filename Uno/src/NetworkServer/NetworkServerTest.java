@@ -14,14 +14,20 @@ import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
 class NetworkServerTest {
-    private final InputStream systemIn = System.in;
     private static NetworkServer server;
     private static GameTUI gameTUI;
     private static TestingClient admin;
     private static TestingClient client;
+    static byte[] input = "N".getBytes();
 
+
+
+    /**
+     * This method will set up the conditions for testing the server.
+     */
     @BeforeAll
     static void initializeServer() {
+        System.setIn(new ByteArrayInputStream(input));
         // Create Server:
         gameTUI = new GameTUI();
         server = new NetworkServer(gameTUI);

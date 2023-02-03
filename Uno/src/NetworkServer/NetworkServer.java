@@ -5,8 +5,8 @@ import Client.Player.Factory.Player;
 import Client.Player.Hand;
 import Client.Player.Human;
 import NetworkServer.Contract.PackageActions;
-import NetworkServer.NetworkServerHandler.NetworkServerHandler;
-import NetworkServer.ServerProtocol.ServerProtocol;
+import NetworkServer.Controller.NetworkServerHandler.NetworkServerHandler;
+import NetworkServer.Contract.ServerProtocol;
 import Server.Game.Controller.ModelControllers.GameController;
 import Server.Game.Model.Card.Card;
 import Server.Game.Model.Game.GameType;
@@ -22,7 +22,7 @@ import java.util.Scanner;
 
 public class NetworkServer implements Runnable, PackageActions {
     // CONSTANTS:
-    public static final int portNumber = 7000;
+    public static final int PORT_NUMBER = 7010;
     public static final int TERMINATION_CODE = 181853;
     private ArrayList<NetworkServerHandler> handlers;
     private GameTUI gameTUI;
@@ -219,12 +219,25 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
+     * This method removes the handler if the connection is not valid.
+     * @param handlerToRemove of type <>NetworkServerHandler<>, representing the handlerToRemove.
+     */
+    public void removeHandler(NetworkServerHandler handlerToRemove) {
+        Iterator<NetworkServerHandler> iterator = getHandlers().iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().equals(handlerToRemove)) {
+                iterator.remove();
+            }
+        }
+    }
+
+    /**
      * This method is called for the server to listen to connections and accept them.
      */
     private void listenForConnections() {
         ServerSocket servS = null;
         try {
-            servS = new ServerSocket(portNumber);
+            servS = new ServerSocket(PORT_NUMBER);
         } catch (IOException e) {
             System.out.println("Could not start server.");
             System.exit(0);
@@ -232,7 +245,6 @@ public class NetworkServer implements Runnable, PackageActions {
         System.out.println("Initializing Server...");
         System.out.println("Preparing game resources...");
         System.out.println("Listening for connections...");
-//        } //  && !isGameReady()
         while (PlayersList.getInstance().getList().size() < 10 && !isGameReady()) { // TODO: Player size. NEED TO CALL THE CHECKPLAYERS() AT SOME POINT TO VALIDATE THAT NOBODY LEFT.
             try {
                 Socket cl = servS.accept();

@@ -1,16 +1,15 @@
 package NetworkClient;
 
-import NetworkClient.NetworkCard.NCColor;
-import NetworkClient.NetworkCard.NCValue;
-import NetworkClient.NetworkCard.NetworkCard;
-import NetworkClient.NetworkClientHandler.NetworkClientHandler;
-import NetworkClient.NetworkClientTUI.NetworkClientTUI;
+import NetworkClient.Model.NetworkCard.NCColor;
+import NetworkClient.Model.NetworkCard.NCValue;
+import NetworkClient.Model.NetworkCard.NetworkCard;
+import NetworkClient.Controller.NetworkClientHandler.NetworkClientHandler;
+import NetworkClient.View.NetworkClientTUI;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
-import java.rmi.activation.ActivationGroup_Stub;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -448,6 +447,8 @@ public class NetworkClient implements Runnable {
                         } else {
                             setTopColor(card.getColor());
                         }
+                    } else {
+                        return "INVALID";
                     }
                 } else {
                     return "INVALID";
@@ -476,7 +477,7 @@ public class NetworkClient implements Runnable {
      */
     private boolean validSelection(NetworkCard card) {
         if (!card.getColor().equals(NCColor.SPECIAL)) {
-            if (card.getColor().equals(getTopColor())) {
+            if (card.getColor().equals(getTopCard().getColor())) {
                 return true;
             } else {
                 return card.getValue().equals(getTopCard().getValue());

@@ -7,7 +7,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 
 public class TestingClient implements PackageActions {
-    public static final int PORT = 7000;
+    public static final int PORT = 7010;
     public static final String IP = "localhost";
     public  String name;
     public static final String TYPE = "human_player";
