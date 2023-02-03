@@ -3,7 +3,7 @@ package LocalGame.Game.Model.Table;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.Model.Card.Color;
 import LocalGame.Game.Model.Deck.Deck;
-import LocalGame.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Factory.Player;
 
 import java.util.ArrayList;
 

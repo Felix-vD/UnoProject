@@ -2,8 +2,8 @@ package LocalGame.Tests;
 
 import LocalGame.Game.Model.Game.Game;
 import LocalGame.Game.Model.Game.GameType;
-import LocalGame.Player.Factory.Player;
-import LocalGame.Player.Human;
+import LocalGame.Game.Model.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Human;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

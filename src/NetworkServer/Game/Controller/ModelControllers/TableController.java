@@ -1,0 +1,88 @@
+package NetworkServer.Game.Controller.ModelControllers;
+
+import NetworkServer.Game.Model.Card.Card;
+import NetworkServer.Game.Model.Card.Color;
+import NetworkServer.Game.Model.Card.Value;
+import NetworkServer.Game.Model.Player.ComputerPlayer;
+import NetworkServer.Game.Model.Player.Factory.Player;
+import NetworkServer.Game.Model.Table.Table;
+import NetworkServer.Game.View.GameTUI;
+import NetworkServer.Game.View.PlayerTUI;
+
+import java.util.ArrayList;
+
+public class TableController {
+    private Table table;
+    private PlayerTUI playerTUI;
+    private GameTUI gameTUI;
+    private ArrayList<String> wildPossibilities;
+
+    public TableController(Table table, PlayerTUI playerTUI, GameTUI gameTUI) {
+        this.table = table;
+        this.playerTUI = playerTUI;
+        this.gameTUI = gameTUI;
+        this.wildPossibilities = new ArrayList<>();
+        this.wildPossibilities.add("B");
+        this.wildPossibilities.add("G");
+        this.wildPossibilities.add("Y");
+        this.wildPossibilities.add("R");
+    }
+
+    public Table getTable() {
+        return this.table;
+    }
+
+    public PlayerTUI getPlayerTUI() {
+        return this.playerTUI;
+    }
+
+    public GameTUI getGameTUI() {
+        return this.gameTUI;
+    }
+
+    /**
+     * Method checks if a card that is potentially being played by a player (not put down yet) is a valid card given the circumstances.
+     * @param card The card that is being attempted to be played, by a player.
+     * @return of type boolean, true if the card can be played, false if it is invalid.
+     */
+    public boolean validMove(Card card) {
+        Card topCard = getTable().getDeck().getTopCardPlayingStack();
+        if ((!card.getValue().equals(Value.WILD)) && (!card.getValue().equals(Value.WILD_FOUR))) {
+            if (card.getColor().equals(getTable().getCurrentColor()) || topCard.getColor() == Color.SPECIAL) {
+                return true;
+            } else return card.getValue().equals(topCard.getValue());
+        } else if (card.getValue().equals(Value.WILD_FOUR)) {
+            int index = getTable().getCurrentIndex();
+            Player currentPlayer = getTable().getPlayers().get(index);
+            ArrayList<Card> hand = currentPlayer.getPlayerHand().getCards();
+            boolean colorFound = false;
+            for (Card c: hand) {
+                if (c.getColor().equals(getTable().getCurrentColor())) {
+                    colorFound = true;
+                    break;
+                }
+            }
+            return !colorFound;
+        }
+        return true;
+    }
+
+
+    /**
+     * The computerPlayer needs to know if it can play a card in the given circumstances given the cards that it possesses.
+     * This method will return an int representing the index position of the card that it deems to be a valid play.
+     * @param player Of type <>ComputerPlayer<> representing the computerPlayer that needs to know if it can play a method.
+     * @return of type int, representing the index position of the card in the player's hand that can be played. Returns -1 if no available card, which needs to be processed
+     * by the game or the table controller to tell the player to pick up a card.
+     */
+    public int canPlayMove(ComputerPlayer player) {
+        for (int i = 0; i < player.getPlayerHand().getCards().size(); i++) {
+            Card currentCard = player.getPlayerHand().getCards().get(i);
+            if (validMove(currentCard)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+}

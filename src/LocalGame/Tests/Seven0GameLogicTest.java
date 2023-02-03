@@ -2,9 +2,9 @@ package LocalGame.Tests;
 
 import LocalGame.Game.Controller.ModelControllers.Seven0GameLogic;
 import LocalGame.Game.Controller.ModelControllers.TableController;
-import LocalGame.Player.ComputerPlayer;
-import LocalGame.Player.Factory.Player;
-import LocalGame.Player.Human;
+import LocalGame.Game.Model.Player.ComputerPlayer;
+import LocalGame.Game.Model.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Human;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.Model.Card.Color;
 import LocalGame.Game.Model.Card.Value;

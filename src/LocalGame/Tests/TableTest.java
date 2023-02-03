@@ -1,8 +1,8 @@
 package LocalGame.Tests;
 
 import LocalGame.Game.Model.Table.Table;
-import LocalGame.Player.Factory.Player;
-import LocalGame.Player.Human;
+import LocalGame.Game.Model.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Human;
 import LocalGame.Game.Model.Card.Color;
 import LocalGame.Game.Model.Deck.Deck;
 import org.junit.jupiter.api.BeforeEach;

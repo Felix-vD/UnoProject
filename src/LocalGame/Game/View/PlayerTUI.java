@@ -1,6 +1,6 @@
 package LocalGame.Game.View;
 
-import LocalGame.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Factory.Player;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.View.Contract.StateRepresentation;
 import LocalGame.Game.View.Contract.UI;

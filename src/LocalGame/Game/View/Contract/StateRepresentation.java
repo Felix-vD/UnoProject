@@ -1,6 +1,6 @@
 package LocalGame.Game.View.Contract;
 
-import LocalGame.Player.Factory.Player;
+import LocalGame.Game.Model.Player.Factory.Player;
 import LocalGame.Game.Model.Card.Card;
 import LocalGame.Game.Model.ColorSequences;
 import LocalGame.Game.Model.Table.Table;

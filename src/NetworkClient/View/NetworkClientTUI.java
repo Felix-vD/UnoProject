@@ -1,7 +1,7 @@
 package NetworkClient.View;
 
 import NetworkClient.Model.NetworkCard.NetworkCard;
-import Server.Game.View.Contract.UI;
+import NetworkServer.Game.View.Contract.UI;
 
 import java.util.ArrayList;
 
@@ -35,21 +35,6 @@ public class NetworkClientTUI implements UI {
      */
     public void requestName() {
         messageScanner("Please type in the name that you would like to use in the game.\nNote that | is not permitted as a character. Type Q to exit.\n> ");
-    }
-
-    /**
-     * This method presents the view of the player's hand in an organized manner.
-     * @param cards of type ArrayList<NetworkCard>.
-     */
-    public void displayHand(ArrayList<NetworkCard> cards) {
-        int counter = 1;
-        String output = "";
-        for (int i = 0; i < cards.size(); i++) {
-            output += counter + ") " + cards.get(i).toString() + "     ";
-            counter++;
-        }
-        message(output);
-        System.out.println();
     }
 
     /**
@@ -90,18 +75,10 @@ public class NetworkClientTUI implements UI {
     }
 
     /**
-     * Method for requesting decision regarding picking a playable card.
-     * @param card of type String, representing the card.
-     */
-    public void pickedCard(String card) {
-        messageScanner("You picked the playable card: " + card + ". Would you like to play it? Type Y/N.");
-    }
-
-    /**
      * Method for requesting color choice.
      */
     public void colorChoice() {
-        messageScanner("A wild is the first card of play. You are asked to choose a color. Please choose between B, G, Y, R:");
+        messageScanner("A wild is the first card of play. You are asked to choose a color. Please choose between B, G, Y, R:\n");
     }
 
     /**
@@ -138,11 +115,12 @@ public class NetworkClientTUI implements UI {
      */
     public void displayProgressiveChoice(ArrayList<NetworkCard> progressiveHand, int currentBufferOfCards) {
         String output = "";
-        output += "As we are in the Progressive Game-Mode, an accumulation of " + currentBufferOfCards + " cards exists right now.";
+        output += "\nAs we are in the Progressive Game-Mode, an accumulation of " + currentBufferOfCards + " cards exists right now.";
         output += "\nYou have the following options to choose from in order to avoid picking up " + currentBufferOfCards + " cards.\n";
         int counter = 1;
         for (NetworkCard card: progressiveHand) {
             output += (counter + " " + card.toString() + "    ");
+            counter++;
         }
         output += "\nYou may also type D if you wish to pick up all the cards.";
         regularMessage(output);
@@ -150,3 +128,4 @@ public class NetworkClientTUI implements UI {
 
 
 }
+
