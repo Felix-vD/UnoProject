@@ -55,6 +55,12 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
     }
 
     // READ METHOD FROM CLIENT -----------------------------------------------------------------
+
+    /**
+     * This method reads input provided by the client and handles that input accordingly, based on the server protocol
+     * code attached to the input.
+     * @param input of type String, representing packaged data coming from the socket.
+     */
     @Override
     public void readInputFromSocket(String input) {
         server.printToMain("Preparing to handle input: " + input);
@@ -270,6 +276,9 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
             doSendErrorCode(Errors.E010);
         }
     }
+
+
+    //DO METHODS -------------------------------------------------------------------------------------------------------
 
     @Override
     public void doAcceptHandshake() {

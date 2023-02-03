@@ -135,7 +135,8 @@ public class NetworkServer implements Runnable, PackageActions {
     // METHODS:
 
     /**
-     * After a handshake has been completed, or if the admin requests the creation of a new computer player, this method is invoked by the handler.
+     * After a handshake has been completed, or if the admin requests the creation of a new computer player, this method
+     * is invoked by the handler.
      * @param name of type String, representing the name.
      * @param playerType of type String, representing the playerName.
      */
@@ -157,7 +158,9 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method is used when the player has refused to play a card they picked, so the handler needs to cycle correspondingly.
+     * This method is invoked if a player picked a playable card but chooses to keep it. It will simply move to the next
+     * player and update the game information.
+     * @precondition a plyable card was kept
      */
     public synchronized void moveToNextPlayer() {
 
@@ -165,17 +168,17 @@ public class NetworkServer implements Runnable, PackageActions {
             ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedGameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedGameLogic ().cyclePlayers ();
             getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
-            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedGameLogic ().getTopCard (), getPlayers ());
+            ServerMessageManager.getInstance ().gameInformation ();
         } else if (getGameController ().getGameType () == GameType.PROGRESSIVE) {
             ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedProgressiveGameLogic().getCurrentPlayer ());
             getGameController ().getNetworkedProgressiveGameLogic ().cyclePlayers ();
-            getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
-            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedProgressiveGameLogic ().getTopCard (),getPlayers ());
+            getGameController().getNetworkedProgressiveGameLogic().computerPlayerTurnChecker();
+            ServerMessageManager.getInstance ().gameInformation ();
         }else{
             ServerMessageManager.getInstance ().cardDrawn (gameController.getNetworkedSeven0GameLogic ().getCurrentPlayer ());
             getGameController ().getNetworkedSeven0GameLogic ().cyclePlayers ();
             getGameController().getNetworkedGameLogic().computerPlayerTurnChecker();
-            ServerMessageManager.getInstance ().gameInformation (getGameController ().getNetworkedSeven0GameLogic ().getTopCard (), getPlayers ());
+            ServerMessageManager.getInstance ().gameInformation ();
         }
     }
 
@@ -188,8 +191,9 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method is called to check the integrity of the lists of players that are used. If a player's socket is terminated, or if the name cannot be found,
-     * they need to be removed from the game and also from the server.
+     * This method is called to check the integrity of the lists of players that are used. If a player's socket is terminated,
+     * or if the name cannot be found, they need to be removed from the game and also from the server.
+     * @ensures All sockets in the game are running
      */
     protected void checkPlayers() {
         ArrayList<NetworkServerHandler> invalidHandlers = new ArrayList<>();
@@ -220,7 +224,9 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method is called for the server to listen to connections and accept them.
+     * This method is called for the server to listen to connections and accept them until either 10 players joined or
+     * the game admin decides to start the round.
+     * @ensures playerList.size <= 10 e.g. stops listening if playerList.size is 10 or the game admin starts the game
      */
     private void listenForConnections() {
         ServerSocket servS = null;
@@ -282,8 +288,10 @@ public class NetworkServer implements Runnable, PackageActions {
 
     /**
      * This method is called when the game admin requests to start the game.
-     * @param gameMode of type GameType, representing the gamemode to be played.
+     * @param gameMode of type GameType, representing the game mode to be played.
      * @return of type boolean: false if not sufficient players or invalid type, true if start successful.
+     * @precondition a game mode was selected by the admin
+     * @postcondition a game is created according to the selected game mode
      */
     public synchronized boolean startGame(String gameMode) {
         if (!(getGameController().getGame().getActivePlayers().size() >= 2)) {
@@ -318,6 +326,8 @@ public class NetworkServer implements Runnable, PackageActions {
 
     /**
      * This method is used to check if there is at any point a winner in the game.
+     * @ensures the first person with playerHand.size == 0 is declared round winner, the first person with 500<points is
+     * declared global winner
      */
     private synchronized void searchForWinner() {
         if (getGameController().getGame().findWinnerInGame() != null) {
@@ -345,6 +355,8 @@ public class NetworkServer implements Runnable, PackageActions {
      * @param playerName of type String, representing the name of the player.
      * @param playing of type boolean, true if playing, false if picking.
      * @return of type boolean, true if all processes successful, false if there was an error.
+     * @ensures the card played is valid
+     * @postcondition the card played is applied to the respective game logic
      */
     public synchronized boolean applyCardPlayed(String card, String playerName, boolean playing) {
         // Find Player from Game:
@@ -389,19 +401,33 @@ public class NetworkServer implements Runnable, PackageActions {
      * This method enables the server to remove a player.
      * @param playerName of type String, representing the name.
      * @return of type boolean, true if removal successful, false if player could not be found.
+     * @ensures the player entered as a parameter is remove from the list of active players
      */
     public synchronized boolean removePlayer(String playerName) {
         Player playerToRemove = getGameController().findPlayerFromName(playerName); // null represents could not be found.
         if (playerToRemove != null) {
-            if (getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(playerToRemove)) {
-                moveToNextPlayer();
-                PlayersList.getInstance().removePlayer(playerToRemove);
-                ForfeitedList.getInstance().getList().add(playerToRemove);
-                System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
-            } else {
-                PlayersList.getInstance().removePlayer(playerToRemove);
-                ForfeitedList.getInstance().getList().add(playerToRemove);
-                System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+            if(getGameController ().getGameType () == GameType.NORMAL || getGameController ().getGameType () == GameType.SEVEN_O){
+                if (getGameController().getNetworkedGameLogic().getCurrentPlayer().equals(playerToRemove)) {
+                    moveToNextPlayer();
+                    PlayersList.getInstance().removePlayer(playerToRemove);
+                    ForfeitedList.getInstance().getList().add(playerToRemove);
+                    System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+                } else {
+                    PlayersList.getInstance().removePlayer(playerToRemove);
+                    ForfeitedList.getInstance().getList().add(playerToRemove);
+                    System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+                }
+            }else{
+                if (getGameController().getNetworkedProgressiveGameLogic().getCurrentPlayer().equals(playerToRemove)) {
+                    moveToNextPlayer();
+                    PlayersList.getInstance().removePlayer(playerToRemove);
+                    ForfeitedList.getInstance().getList().add(playerToRemove);
+                    System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+                } else {
+                    PlayersList.getInstance().removePlayer(playerToRemove);
+                    ForfeitedList.getInstance().getList().add(playerToRemove);
+                    System.out.println("Players list now contains " + PlayersList.getInstance().getList().size() + " players.");
+                }
             }
             if (PlayersList.getInstance().getList().size() < 2) {
                 gameCompleted();
@@ -470,7 +496,8 @@ public class NetworkServer implements Runnable, PackageActions {
     }
 
     /**
-     * This method receives the relevant arguments from where it calls the appropriate do-methods on each handler as specified by the protocol codes.
+     * This method receives the relevant arguments from where it calls the appropriate do-methods on each handler as specified
+     * by the protocol codes. It will send appropriate error codes if invalid commands are entered as arguments
      */
     protected void sendToHandlers(ArrayList<NetworkServerHandler> handlers, String... args) {
         ServerProtocol.ServerCommands command = null;
@@ -689,6 +716,8 @@ public class NetworkServer implements Runnable, PackageActions {
      * hands with, this method will switch their hands.
      * @param playerName other player who has been chosen to switch hands with
      * @param card the seven that was played
+     * @precondition a seven was played and a player to switch hands with was chosen
+     * @psotcondition the current player and the player who was chosen switch their hands
      */
     public void makeChoiceSeven(String playerName, String card) {
         Player otherPlayer = getGameController().findPlayerFromName(playerName);
@@ -699,8 +728,12 @@ public class NetworkServer implements Runnable, PackageActions {
         applyCardPlayed(card, getGameController().getNetworkedSeven0GameLogic().getCurrentPlayer().getName(), true);
     }
 
-    // Need a game-data manager class to collect and produce the relevant game information. GI needs to be collected and returned when it occurs. Maybe the same principle with a buffer, or
 
+    /**
+     * The run method of the server is first of all responsible for waiting for connections. Once at least two and at most
+     * ten players have connected and a game mode was selected, it will keep listening for input until there is either a
+     * game winner or too many players disconnect, making a game of uno unplayable.
+     */
     @Override
     public void run() {
         if (isCompServer()) {
@@ -742,7 +775,7 @@ public class NetworkServer implements Runnable, PackageActions {
         int computerCount = 0;
         if (resultText.equals("Y")) {
             while (!validInput) {
-                System.out.print("Wonderful. Please type 1, 2, or 3 corresponding to the GameModes:  1) Regular  2) Seven-O  3) Progressive\n> ");
+                System.out.print("Wonderful. Please type 1 or 2 corresponding to the GameModes:  1) Regular  2) Seven-O \n> ");
                 resultText = scanner.nextLine();
                 if (resultText.equals("1")) {
                     gameMode = GameType.NORMAL.toString();

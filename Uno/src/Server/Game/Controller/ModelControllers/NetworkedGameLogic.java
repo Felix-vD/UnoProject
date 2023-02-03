@@ -108,7 +108,8 @@ public class NetworkedGameLogic {
     // METHODS -------------------------------------------------------------------------------------------------------
 
     /**
-     * This method searches for whether a computer player has already won (as SMM focuses more on the players), and if not, it continues with the turn of the player.
+     * This method searches for whether a computer player has already won (as SMM focuses more on the players), and if not,
+     * it continues with the turn of the player.
      */
     public void computerPlayerTurnChecker() {
         searchForComputerWinner();
@@ -119,6 +120,8 @@ public class NetworkedGameLogic {
 
     /**
      * This method searches for a winner in the event that a computer player plays the winning move.
+     * @precondition a game which can produce a winner has been setup
+     * @postcondition the first person with 0 cards is declared round winner, the first person with points >= 500 is declared global winner
      */
     private synchronized void searchForComputerWinner() {
         if (getGame().findWinnerInGame() != null) {
@@ -150,6 +153,8 @@ public class NetworkedGameLogic {
      * The card will then immediately be played: they cannot play a card different
      * from the one they picked.
      * @param player The player who decided to pick up a card.
+     * @precondition a card was picked
+     * @poscondition if the picked card is playable the player has the choice to play it or keep it
      */
     public void pickNotPlay(Player player) {
         // TESTING CODE:
@@ -164,7 +169,7 @@ public class NetworkedGameLogic {
             } else {
                 cyclePlayers();
                 ServerMessageManager.getInstance().cardDrawn(player);
-                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
+                ServerMessageManager.getInstance().gameInformation();
                 computerPlayerTurnChecker();
             }
         }
@@ -189,9 +194,14 @@ public class NetworkedGameLogic {
     }
 
     /**
-     * The logic for a player who decided to play a turn. This method checks what value the played card has and invoke
-     * the appropriate methods to deal with the card played.
+     * The logic for a player who decided to play a turn. This method checks what value the played card has and invokes
+     * the appropriate methods to deal with the card played. This method contains the actions for both human and computer
+     * players for two game modes, regular uno and Seven-0 Uno.
      * @param card the card that Client chose to play
+     * @param player the player who played the card
+     * @precondition a valid card is played in accordance to uno rules
+     * @postcondition the card is added to the playing stack and the appropriate functionality is applied
+     * @ensure color of playing stack is set to card color
      */
     public void applyChoice(Player player, Card card) {
         if (player instanceof ComputerPlayer) {
@@ -239,6 +249,7 @@ public class NetworkedGameLogic {
             case SKIP:
                 getGame().getTable().setCurrentColor(card.getColor());
                 applySkip();
+                ServerMessageManager.getInstance().cardPlayed(getCurrentPlayer(), getTopCard());
                 break;
             case REVERSE:
                 getGame().getTable().setCurrentColor(card.getColor());
@@ -259,6 +270,10 @@ public class NetworkedGameLogic {
                     ServerMessageManager.getInstance().cardPlayed(player, card);
                     Hand temp = getCurrentPlayer().getPlayerHand();
                     switchHandsSeven0(playerToSwitch, temp);
+                } else if (getGame ().getGameType () == GameType.NORMAL) {
+                    getGame().getTable().setCurrentColor(card.getColor());
+                    cyclePlayers();
+                    ServerMessageManager.getInstance().cardPlayed(player, card);
                 }
                 break;
             default:
@@ -266,7 +281,7 @@ public class NetworkedGameLogic {
                 cyclePlayers();
                 ServerMessageManager.getInstance().cardPlayed(player, card);
         }
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), PlayersList.getInstance().getList());
+        ServerMessageManager.getInstance().gameInformation();
         System.out.println("Apply Choice ^");
         System.out.println(player.getName() + " played the card: " + getGameTUI().cardRepresentation(card) + ", COLOR: " + getGame().getTable().getCurrentColor());
         computerPlayerTurnChecker();
@@ -275,6 +290,7 @@ public class NetworkedGameLogic {
     /**
      * This method is used for the Computer Player to perform the turn.
      * @param player of type <>ComputerPlayer<>,
+     * @ensures the computer player plays a valid move or picks a card
      */
     public void computerPlayerTurn(ComputerPlayer player) {
         for (Player playerInList: PlayersList.getInstance().getList()) {
@@ -306,9 +322,10 @@ public class NetworkedGameLogic {
      * person left of the dealer is skipped. When the first card is a reverse, the direction is turned counter-clockwise,
      * meaning player index 0  comes player index playerList.size-1. In this case the first turn goes to the dealer. In any
      * other scenario the person left of the dealer (player index 1) starts to play. Note: Wild four is not a valid first
-     * card and will therefore be put back into the picking stack and replaced with a new card (in setUpPlayingStack)                                          <------ADD HERE
+     * card and will therefore be put back into the picking stack and replaced with a new card (in setUpPlayingStack)
      * For more comprehensive descriptions of the specific rules in these edge cases, look at rules attached as pdf
      * @ensures All action cards appearing at the start of a game are handled according to UNO rules
+     * @precondition the method is only called on the first turn
      */
     public void firstTurn() {
         // we have the dealer as the currentPlayer (0).
@@ -323,15 +340,15 @@ public class NetworkedGameLogic {
                 setColor(wildColor);
                 computerPlayerTurnChecker();
             } else {
-                ServerMessageManager.getInstance().firstCardWildCard(getCurrentPlayer().getName());
+                ServerMessageManager.getInstance().gameInformation();
             }
-        } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
+        } else if (topCard.getValue().equals(Value.DRAW_TWO)) {
             setColor(topCard.getColor());
             applyDrawTwo();
             if (getCurrentPlayer() instanceof ComputerPlayer) {
                 computerPlayerTurnChecker();
             } else {
-                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                ServerMessageManager.getInstance().gameInformation();
                 System.out.println("First Turn");
             }
         } else if (topCard.getValue().equals(Value.SKIP)) {
@@ -340,7 +357,7 @@ public class NetworkedGameLogic {
             if (getCurrentPlayer() instanceof ComputerPlayer) {
                 computerPlayerTurnChecker();
             } else {
-                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                ServerMessageManager.getInstance().gameInformation();
                 System.out.println("First Turn");
             }
         } else if (topCard.getValue().equals(Value.REVERSE)) {
@@ -351,7 +368,7 @@ public class NetworkedGameLogic {
             if (getCurrentPlayer() instanceof ComputerPlayer) {
                 computerPlayerTurnChecker();
             } else {
-                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                ServerMessageManager.getInstance().gameInformation();
                 System.out.println("First Turn");
             }
         } else if (topCard.getValue().equals(Value.ZERO) && getGame().getGameType().equals(GameType.SEVEN_O)) {
@@ -363,7 +380,7 @@ public class NetworkedGameLogic {
             if (getCurrentPlayer() instanceof ComputerPlayer) {
                 computerPlayerTurnChecker();
             } else {
-                ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+                ServerMessageManager.getInstance().gameInformation();
                 System.out.println("First Turn");
             }
         }
@@ -374,6 +391,7 @@ public class NetworkedGameLogic {
      * hand after a draw two card has been played. Furthermore, once the next player picked up two cards, the method will
      * cycle to the next player, thereby "Skipping" the player who picked up the two cards.
      * @ensures the next player after the person who played draw two picks up two cards and does not play a turn
+     * @postcondition the picking stack is decreased by two
      */
     public void applyDrawTwo() {
         cyclePlayers();
@@ -391,7 +409,7 @@ public class NetworkedGameLogic {
      * @ensures The next player loses his turn.
      */
     public void applySkip() {
-        ServerMessageManager.getInstance().cardPlayed(getCurrentPlayer(), getTopCard());
+
         cyclePlayers(); // now gets to the player that needs to be skipped.
         ServerMessageManager.getInstance().turnSkipped(getCurrentPlayer());
         cyclePlayers(); // turn given to this player now.
@@ -434,30 +452,6 @@ public class NetworkedGameLogic {
     }
 
     /**
-     * This method will calculate the score of the player who has won the round of the game.
-     * Hence, it requires that there is already a winner.
-     * Therefore, the method accepts no parameter, and instead checks if there is indeed a winner through the
-     * invocation of the findWinnerInGame method.
-     * @requires winner != null, and that the round has ended.
-     * @ensures Winner of the round gets points accordingly, announces global winner if playerScore >= 500
-     */
-    public void applyWinnerScore() {
-        Player possibleWinner = getGame().findWinnerInGame();
-        int totalScore = 0;
-        if (possibleWinner != null) {
-            for (Player player: game.getActivePlayers()) {
-                for (Card card: player.getPlayerHand().getCards()) {
-                    totalScore += card.getFaceValue();
-                }
-            }
-            possibleWinner.updateScore(totalScore);
-            if (possibleWinner.getScore() >= 500) {
-                game.setGlobalWinner(possibleWinner);
-            }
-        }
-    }
-
-    /**
      * This method draws 4 cards from the picking stack and adds them to the current players hand.
      * @ensures 4 cards are added to currentPlayerHand
      */
@@ -478,6 +472,8 @@ public class NetworkedGameLogic {
     /**
      * This method is used to remove a card from the hand of the player.
      * @param card of type <>Card<>, representing the card.
+     * @precondition  a valid card is entered as parameter
+     * @postcondition the card entered as a parameter is removed from the players hand
      */
     public void removeCard(Card card) {
         String color = card.getColor().toString();
@@ -496,6 +492,7 @@ public class NetworkedGameLogic {
      * to the next player in the direction of play.
      * @ensures That after a 0 has been played every player has the cards of the previous player in relation to the Game direction
      * @precondition Valid 0 was played
+     * @postcondition player turn is cycled to next player
      */
     public void passOnPlayerHand0(){
         int numberOfPlayers = getGame().getActivePlayers().size();
@@ -521,7 +518,7 @@ public class NetworkedGameLogic {
         }
         ServerMessageManager.getInstance().handsPassedOn();
         cyclePlayers();
-        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
+        ServerMessageManager.getInstance().gameInformation();
     }
 
     /**
@@ -542,6 +539,7 @@ public class NetworkedGameLogic {
      * This method is used for the Seven-0 GameMode, specifically for the computer player, in case a Seven is played.
      * This method finds the player with the least cards at the table and returns his index.
      * @return Index of player with the least cards
+     * @postcondition a valid player has been chosen by the CP according to Seven-0 rules
      */
     public int chooseHandToSwitchCP(){
         int leastCards = 112;
@@ -562,6 +560,8 @@ public class NetworkedGameLogic {
     /**
      * Method will remove the card from the hand of the current player.
      * @param cardRepresentation of type String, representing the card string.
+     * @precondition a card that exists in a players hand was entered as parameter
+     * @postcondition the card entered as parameter was removed.
      */
     public void removeCardString(String cardRepresentation){
         String[] cardComponents = cardRepresentation.split(" ");
