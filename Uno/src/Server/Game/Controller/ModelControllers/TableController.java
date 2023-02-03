@@ -18,8 +18,6 @@ public class TableController {
     private GameTUI gameTUI;
     private ArrayList<String> wildPossibilities;
 
-    private final static int EXIT_NUMBER = -10;
-
     public TableController(Table table, PlayerTUI playerTUI, GameTUI gameTUI) {
         this.table = table;
         this.playerTUI = playerTUI;
@@ -48,10 +46,10 @@ public class TableController {
      * @param card The card that is being attempted to be played, by a player.
      * @return of type boolean, true if the card can be played, false if it is invalid.
      */
-    public boolean validMove(Card card) { // if player.playCard() is valid... , the controller will catch and basically repeat request if not.
+    public boolean validMove(Card card) {
         Card topCard = getTable().getDeck().getTopCardPlayingStack();
-        if ((!card.getValue().equals(Value.WILD)) && (!card.getValue().equals(Value.WILD_FOUR))) { // not special, means we go into normal colored.
-            if (card.getColor().equals(getTable().getCurrentColor())) {
+        if ((!card.getValue().equals(Value.WILD)) && (!card.getValue().equals(Value.WILD_FOUR))) {
+            if (card.getColor().equals(getTable().getCurrentColor()) || topCard.getColor() == Color.SPECIAL) {
                 return true;
             } else return card.getValue().equals(topCard.getValue());
         } else if (card.getValue().equals(Value.WILD_FOUR)) {

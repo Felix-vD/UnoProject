@@ -79,6 +79,7 @@ public class Game {
      * stacks, and give the first player the turn.
      * All of the functionality above will be called through the respective methods belonging
      * to objects of the classes.
+     * @postcondition all players have 7 cards, playing stack has 1 card, picking stack was reduced accordingly
      */
     public void setup() {
         getTable().getDeck().initialize(); // create cards
@@ -168,13 +169,5 @@ public class Game {
                 setGlobalWinner(player);
             }
         }
-    }
-
-    /**
-     * While waiting, players can check the rule-book. (Website link...)
-     * @return
-     */
-    public String getRules() {
-        return "";
     }
 }

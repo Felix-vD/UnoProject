@@ -34,7 +34,7 @@ public class Hand {
         }
 
         /**
-         * Returns the cards inside this hands.
+         * Returns the cards inside this hand.
          * @return of type ArrayList<Card>, representing the cards that the player (associated to this hand) currently possesses.
          */
         public ArrayList<Card> getCards() {

@@ -14,12 +14,4 @@ public enum NCValue {
        this.protocolValue = protocolValue;
     }
 
-    /**
-     * Returns the protocol value for a NCValue.
-     * @return of type String, representing protocol value for comparison.
-     */
-    public String getProtocolValue() {
-        return this.protocolValue;
-    }
-
 }
