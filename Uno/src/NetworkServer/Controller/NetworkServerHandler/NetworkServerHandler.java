@@ -246,6 +246,7 @@ public class NetworkServerHandler implements Runnable, PackageActions, ServerPro
 
     @Override
     public void handleRetainCard(String choice) {
+
         server.moveToNextPlayer();
     }
 
