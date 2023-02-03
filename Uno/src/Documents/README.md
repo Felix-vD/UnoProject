@@ -9,7 +9,7 @@ The local version was created first before we learned extensively about networki
 The reason for the inclusion of the Local Uno Version was so that the JUnit testing for the GameLogic classes was accessible
 easily. Over a network connection, it becomes increasingly difficult to make proper JUnit Tests as the game is dependent on Network Connections,
 Multi-Threading, Message Distribution, and the input received for the GameLogic classes happens externally from another client.
-Therefore, JUnit testing (unit testing in general), was attempted to be conducted on aspects of the game that are modular and can be tested
+Therefore, JUnit testing (unit testing in general) was attempted to be conducted on aspects of the game that are modular and can be tested
 for their functionality in an independent manner. The GameLogic for the extra feature of Seven-O Uno in the Networked Uno Version follows the same
 logical base as the rules dictate; however, due to the fact that the class(es) needed to be adapted for facilitating a network connection,
 the testing for most network features was limited. The development for the project followed the mindset of developing several intrinsically related classes
