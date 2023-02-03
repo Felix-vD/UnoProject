@@ -17,16 +17,6 @@ import Server.Game.View.PlayerTUI;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- *This class is representing the logic required to play the progressive game mode. We tried really hard to implement it
- * into the server structure and almost succeeded. On our local Game version, the game mode runs flawlessly.
- * On the server we ran into issues updating the game information in a manner that makes sense in the cases where +2 or +4
- * cards are stacked upon each other. Unfortunately we did not have enough time to fix this issue, but to a certain extent
- * and in certain cases the game mode is functional. Testing it might therefore work in some cases and lead to a crash in
- * others. We will leave it up to you, whoever the kind soul testing and grading this is, to decide what to do with this
- * game mode.
- * If only we had more time!  :(
- */
 public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
     // FIELD VARIABLES:>
     private int cardsToPickUp;
@@ -80,16 +70,13 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
 
 
     /**
-     * The logic for a player who decided to play a turn. Contains all action card methods and their respective actions
+     * The logic for a player who decided to play a turn.
      * @param currentPlayer The player playing the turn.
      * @param card The card they selected.
-     * @precondition a valid card was played
-     * @postcondition  the appropriate action is taken based on the card played
      */
     public void applyChoiceProgressive(Player currentPlayer,Card card) {
 
             removeCard(card);
-            ServerMessageManager.getInstance ().cardPlayed (currentPlayer, card);
             getGame ().getTable ().getDeck ().getPlayingStack ().add (card);
             switch (card.getValue ()) { // add special SOUTS to update players about who picked up cards, who was skipped, etc.
                 case WILD:
@@ -97,7 +84,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                     Card cardWild = new Card(Color.SPECIAL, Value.WILD);
                     removeCard(cardWild);
                     cyclePlayers();
-                    ServerMessageManager.getInstance ().gameInformation ();
                     break;
                 case WILD_FOUR:
                     Card cardWildFour = new Card(Color.SPECIAL, Value.WILD_FOUR);
@@ -108,12 +94,10 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 case SKIP:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     applySkip ();
-                    ServerMessageManager.getInstance ().gameInformation ();
                     break;
                 case REVERSE:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     applyReverse ();
-                    ServerMessageManager.getInstance ().gameInformation ();
                     break;
                 case DRAW_TWO:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
@@ -122,9 +106,8 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 default:
                     getGame ().getTable ().setCurrentColor (card.getColor ());
                     cyclePlayers ();
-                    ServerMessageManager.getInstance ().gameInformation ();
-            }
 
+        }
     }
     /**
      * This method is responsible for handling occurrences of action cards as first cards after a new game has been set up.
@@ -133,7 +116,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * person left of the dealer is skipped. When the first card is a reverse, the direction is turned counter-clockwise,
      * meaning player index 0  comes player index playerlist.size-1. In this case the first turn goes to the dealer. In any
      * other scenario the person left of the dealer (player index 1) starts to play. Note: Wild four is not a valid first
-     * card and will therefore be put back into the picking stack and replaced with a new card (in
+     * card and will therefore be put back into the picking stack and replaced with a new card (in                                          <------ADD HERE
      * For more comprehensive descriptions of the specific rules in these edge cases, look at rules attached as pdf
      * @ensures
      */
@@ -149,24 +132,23 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         } else if (topCard.getValue().equals(Value.DRAW_TWO)) { // apply methods should take current index of player who made the turn as a parameter
             setColor(topCard.getColor());
             applyDrawTwoProgressive();
-            ServerMessageManager.getInstance().gameInformation();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.SKIP)) {
             setColor(topCard.getColor()); // the player to the left of the dealer is skipped.
             applySkip();
-            ServerMessageManager.getInstance().gameInformation();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else if (topCard.getValue().equals(Value.REVERSE)) {
             // dealer's turn
             setIndex(newIndex);
             setColor(topCard.getColor());
             applyReverse();
-            ServerMessageManager.getInstance().gameInformation();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         } else {
             // left of the dealer
             setIndex(newIndex);
             setColor(topCard.getColor());
-            ServerMessageManager.getInstance().gameInformation();
+            ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
         }
-
     }
 
     /**
@@ -175,7 +157,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * for the user to decide whether they would like to play this card.
      * The card will then immediately be played: they cannot play a card different from the one they picked.
      * @param player The player who decided to pick up a card.
-     * @precondition a card was picked up
      */
     public void pickNotPlay(Player player) {
         ServerMessageManager.getInstance().printToServer(player.getName() + " had " + player.getPlayerHand().getCards().size() + " cards.");
@@ -188,7 +169,7 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
                 cyclePlayers();
 
                 ServerMessageManager.getInstance().cardDrawn(player);
-                ServerMessageManager.getInstance().gameInformation();
+                ServerMessageManager.getInstance().gameInformation(getGame().getTable().getDeck().getTopCardPlayingStack(), PlayersList.getInstance().getList());
             }
         }
         ServerMessageManager.getInstance().printToServer(player.getName() + " now has " + player.getPlayerHand().getCards().size() + " cards.");
@@ -201,14 +182,9 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * This will happen until one player does not have a draw two. this player will have to draw two cards for every draw
      * two that has been played up to this point. While a human with multiple draw two cards can choose which one he would
      * prefer to play, a computer player will always play the first occurrence of a draw two card in its hand.
-     * @precondition a Draw Two was played
-     * @postcondition if the next player has a draw two he will be able to play it or pick up the accumulated cards
      */
     public void applyDrawTwoProgressive() {
         cyclePlayers();
-        if(getCardsToPickUp () > 0){
-            ServerMessageManager.getInstance ().gameInformation ();
-        }
         int amountOfCardsToPickUp = getCardsToPickUp() + 2;
         setCardsToPickUp(amountOfCardsToPickUp);
         cardsToPickUp(2);
@@ -230,7 +206,6 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
     /**
      * This method is invoked if a player who could play a draw two on a previously played draw, instead decides to pick
      * up all the cards that accumulated up to this point.
-     * @postcondition all cards from getCardsToPickUpList are added to the players hand
      */
     public void pickUpCardsVoluntarily(){
         for (Card card2 : getCardsToPickUpList()) {
@@ -240,13 +215,12 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
         setCardsToPickUp(0);
         cyclePlayers();
-        ServerMessageManager.getInstance().gameInformation();
+        ServerMessageManager.getInstance().gameInformation(getTopCard(), getGame().getActivePlayers());
     }
     /**
      * This method is used for Progressive Uno. Once a Wild Four or a Draw Two card is played, 4 or 2 cards are drawn from
      * the picking stack and added to the field CardsToPickUpList.
      * @param amountOfCardsToPickUp the amount of cards that current player has to pick up
-     * @ensures amountOfCardsToPickUp is added to the current player
      */
     public void cardsToPickUp(int amountOfCardsToPickUp){
         ArrayList<Card> cardsToPickUp = getGame().getTable().getDeck().draw(amountOfCardsToPickUp);
@@ -264,14 +238,9 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
      * play it or not. If he chooses not to play it, the same thing happens as if he does not have a wild four. If he
      * chooses to play a wild four, the method cycles to the next player and starts execution again, with the only difference
      * that now there will be 8 Cards in the CardsToPickUpList. A computer player will always play a wild four if he has one.
-     * @precondition a wild four was played
-     * @postcondition if the next player has a wild four he can play it or choose to pick up the cards that have accumulated up to this point
      */
     public void applyWildFourProgressive() {
         cyclePlayers();
-        if(getCardsToPickUp () > 0){
-            ServerMessageManager.getInstance ().gameInformation ();
-        }
         int amountOfCards = getCardsToPickUp() + 4;
         setCardsToPickUp(amountOfCards);
         cardsToPickUp(4);
@@ -286,6 +255,34 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
             ServerMessageManager.getInstance().cardsPickedUp(getCardsToPickUp(), getCurrentPlayer().getName());
             setCardsToPickUp(0);
             cyclePlayers();
+        }
+    }
+
+    /**
+     * This method is used for the progressive game mode and plays a wild 4 card from the current players hand. It is used
+     * for the computer player, to automatically play a wild four in response to a previously played wild four, while a
+     * Human player has to make the choice to play a wild four by giving user input in the console, which will lead to
+     * the execution of this method.
+     * @ensures That the first insntance of a wild four card in any players hand is played when the method is invoked
+     */
+    public void playWildFour(){
+
+        for(int i = 0; i < getCurrentPlayer ().getPlayerHand ().getCards ().size (); i++){
+            if(getCurrentPlayer ().getPlayerHand ().getCards ().get (i).equals (Value.WILD_FOUR)){
+                applyChoiceProgressive (getCurrentPlayer (),getCurrentPlayer ().getPlayerHand ().getCards ().get (i));
+            }
+        }
+    }
+
+    /**
+     * This method is used for the progressive game mode and will automatically play the first Draw Two card in a computer
+     * players hand in response to a previously played Draw Two card
+     */
+    public void playDrawTwoCP(){
+        for(int i = 0; i < getCurrentPlayer ().getPlayerHand ().getCards ().size (); i++){
+            if(getCurrentPlayer ().getPlayerHand ().getCards ().get (i).equals (Value.DRAW_TWO)){
+                applyChoiceProgressive (getCurrentPlayer (),getCurrentPlayer ().getPlayerHand ().getCards ().get (i));
+            }
         }
     }
 
@@ -309,8 +306,35 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
         return false;
     }
 
-    // THESE METHODS WOULD HAVE BEEN USED FOR THE PROGRESSIVE COMPUTER PLAYER AND PARTLY HUMAN PLAYER IF WE HAD TIME
-    // TO SET HIM UP
+    /**
+     * This method is used in applyDrawTwoProgressive. When a Draw Two is played and the next player in rotation has one
+     * or more Draw Two cards to push on the act of drawing two cards to the next person, this method gathers the index
+     * of the Draw Two card the player wants to play, or 0 if the player chooses to pick up the cards.
+     * @return index of card the player chose or 0 if he pick up the cards
+     */
+    public int drawTwoHumanChoice() {
+        boolean validInput = false;
+        Scanner scanner = new Scanner(System.in);
+        int playerChoice = -1;
+        while (!validInput) {
+            String cardOrPickUp = scanner.nextLine();
+            try {
+                playerChoice = Integer.parseInt(cardOrPickUp);
+                if (playerChoice <= getCurrentPlayer().getPlayerHand().getCards().size() && playerChoice >= 0) {
+                    if(playerChoice == 0){
+                        validInput = true;
+                    }else if (getCurrentPlayer().getPlayerHand().getCards().get(playerChoice - 1).getValue().equals(Value.DRAW_TWO)) {
+                        validInput = true;
+                    }
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("You have to enter a valid Card number and it has to be a DrawTwo Card of any Color!");
+            }
+        }
+        return playerChoice;
+    }
+
     /**
      * This method is used in the Progressive Game Mode. When a Wild Four is played, if the next human player has a wild four
      * as well, this method asks if the player wants to play that wild four or not.
@@ -331,32 +355,5 @@ public class NetworkedProgressiveGameLogic extends NetworkedGameLogic {
             }
         }
         return playerChoice;
-    }
-    /**
-     * This method is used for the progressive game mode and plays a wild 4 card from the current players hand. It is used
-     * for the computer player, to automatically play a wild four in response to a previously played wild four, while a
-     * Human player has to make the choice to play a wild four by giving user input in the console, which will lead to
-     * the execution of this method.
-     * @ensures That the first instance of a wild four card in any players hand is played when the method is invoked
-     */
-    public void playWildFour(){
-
-        for(int i = 0; i < getCurrentPlayer ().getPlayerHand ().getCards ().size (); i++){
-            if(getCurrentPlayer ().getPlayerHand ().getCards ().get (i).equals (Value.WILD_FOUR)){
-                applyChoiceProgressive (getCurrentPlayer (),getCurrentPlayer ().getPlayerHand ().getCards ().get (i));
-            }
-        }
-    }
-
-    /**
-     * This method is used for the progressive game mode and will automatically play the first Draw Two card in a computer
-     * players hand in response to a previously played Draw Two card
-     */
-    public void playDrawTwoCP(){
-        for(int i = 0; i < getCurrentPlayer ().getPlayerHand ().getCards ().size (); i++){
-            if(getCurrentPlayer ().getPlayerHand ().getCards ().get (i).equals (Value.DRAW_TWO)){
-                applyChoiceProgressive (getCurrentPlayer (),getCurrentPlayer ().getPlayerHand ().getCards ().get (i));
-            }
-        }
     }
 }

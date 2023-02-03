@@ -18,6 +18,11 @@ public class ComputerPlayer extends Player {
         super(name);
     }
 
+
+
+    // This method will be a bit different, first the method validMove will be called by the gameLogic for a computer player.
+    // There will be no need for input detection, instead the controller will need to check instanceof for if it is a computer player.
+
     /**
      * This method will depend on the circumstance that the GameLogic class calls the method validMove for the computerPlayer.
      * The controller will therefore need to check for the fact that this player is an instanceof ComputerPlayer.

@@ -111,6 +111,20 @@ public interface StateRepresentation {
     }
 
     /**
+     * This method returns the String representation of the player and their cards.
+     * @param playersList of type ArrayList<Player>, representing the list of players.
+     * @return of type String.
+     */
+    default String playersWithCardsRepresentation(ArrayList<Player> playersList) {
+        String output = "\n";
+        int counter = 1;
+        for (Player player: playersList) {
+            output += player.getName() + " (" + player.getPlayerHand().getCards().size() + " cards)";
+        }
+        return output;
+    }
+
+    /**
      * This method creates the ScoreBoard of the list of players.
      * @param playersList of type ArrayList<>Player<>.
      * @return of type String, representing the scoreboard.

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 public abstract class Player {
 
     private Hand hand;
-
+    private int number;
 
     private int score;
 

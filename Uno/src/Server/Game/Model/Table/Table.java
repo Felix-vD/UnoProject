@@ -64,6 +64,13 @@ public class Table {
         return this.players;
     }
 
+    /**
+     * Returns the dealer in the game (of type <>Player<>).
+     * @return of type <>Player<>, representing the dealer.
+     */
+    public Player getDealer() {
+        return getPlayers().get(0);
+    }
 
     /**
      * Returns the current Color.
@@ -83,4 +90,17 @@ public class Table {
         this.currentColor = color;
     }
 
+
+    /**
+     * Sets up the initial hands for all of the players, by calling the method distribute() in the player class on each player.
+     * @requires getPlayers() is initialized, and secondly, the getDeck() does not return null.
+     * @ensure for every player in the game, player.getHand().size() == 7. The size of the deck.pickingStack() decrements accordingly.
+     */
+    public void setPlayerHands() {
+        for (Player player: getPlayers()) {
+            for (Card card: deck.distribute()) {
+                player.getPlayerHand().getCards().add(card); // have a print after this method, saying that cards distributed.
+            }
+        }
+    }
 }

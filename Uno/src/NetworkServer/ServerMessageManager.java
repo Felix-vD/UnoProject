@@ -15,13 +15,6 @@ import Server.Game.View.Contract.StateRepresentation;
 
 import java.util.ArrayList;
 
-/**
- * This class is a mediator between the state of the game and the clients. Every piece of logic in gameLogic is somehow
- * linked to this class and informs the client about everything he needs to know to play a meaningful game of uno. That
- * includes informing about player picking up cards, playing cards, playing +2/+4, the list of active players, points each
- * player has collected, current top card, whose turn it is and all the game mode specific information such as which players
- * switch hand sin Seven-0 and so on.
- */
 public class ServerMessageManager implements StateRepresentation {
     // FIELD VARIABLES:
     private NetworkServer server;
@@ -90,20 +83,12 @@ public class ServerMessageManager implements StateRepresentation {
 
     /**
      * This method will send the game information (specific to each player) corresponding to the player in question.
-     * This includes the current top card of the playing stack, their respective hand of cards and a list of players
-     * in order or play. Lastly this method is responsible for setting a players turn to true if it is his turn and to
-     * false if it's not his turn.
-     * @ensures turn is true is only sent to ONE player
+     * @param topCard of type <>Card<>, representing the top card.
+     * @param playersList of type ArrayList<Player>, representing the list of players.
      */
-    public void gameInformation() {
+    public void gameInformation(Card topCard, ArrayList<Player> playersList) {
         getServer().checkPlayers();
-        Card tc = null;
-        if(GameType.SEVEN_O == getServer ().getGameController ().getGameType () || GameType.NORMAL == getServer ().getGameController ().getGameType ()){
-            tc = getServer().getGameController().getNetworkedGameLogic().getTopCard();
-        }else{
-            tc = getServer ().getGameController ().getNetworkedProgressiveGameLogic ().getTopCard ();
-        }
-
+        Card tc = getServer().getGameController().getNetworkedGameLogic().getTopCard();
         for (NetworkServerHandler handler: getServer().getHandlers()) {
             // arg[4] in GI:   YOUR TURN STATUS
             String yourTurn = "";
@@ -229,7 +214,7 @@ public class ServerMessageManager implements StateRepresentation {
                     handView += cardRepresentation(playerHand.get(i)) + ";";
                 }
             }
-        }else if(cardValue.equals ("+4")){
+        }else{
             for(int i = 0; i < playerHand.size(); i++){
                 if (playerHand.get(i).getValue().equals(Value.WILD_FOUR) && i == (playerHand.size() - 1)) {
                     handView += cardRepresentation(playerHand.get(i));
@@ -320,21 +305,14 @@ public class ServerMessageManager implements StateRepresentation {
     }
 
     public void playerDisconnected(Card topCard) {
-        gameInformation();
+        gameInformation(topCard, PlayersList.getInstance().getList());
     }
 
-    /**
-     * This method send the scoreboard after every completed round and the leaderboard at the end of a game.
-     */
     public void sendScoreboard() {
         String message = scoreboardRepresentation(PlayersList.getInstance().getList());
         getServer().sendToHandlers(getServer().getHandlers(), ServerProtocol.ServerCommands.BIM.toString(), message);
     }
 
-    /**
-     * For Seven-0 uno this will inform the players that all player hands were passed on in direction of play once a 0 is
-     * played
-     */
     public void handsPassedOn() {
         getServer().sendToHandlers(getServer().getHandlers(), ServerProtocol.ServerCommands.BIM.toString(), "The hands of all players have been passed on in the direction of game's play. Best of luck!");
     }

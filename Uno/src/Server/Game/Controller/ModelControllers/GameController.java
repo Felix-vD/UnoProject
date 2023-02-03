@@ -150,11 +150,86 @@ public class GameController {
         this.game = new Game(PlayersList.getInstance().getList(), gameType);
     }
 
+    /**
+     * The method creates the list of players that will be used by invoking the scanner where applicable.
+     * @ensures A list of players for the game is initialized and ready for usage.
+     */
+    public void createListOfPlayers(){
+        gameTUI.messageWarning("Please enter the name of each player and press enter afterwards,\n" +
+                "once finished, press x and enter to confirm the Player List and choose a Gamemode.");
+        boolean enteringNames = true;
+        int counter = 1;
+        while(enteringNames) {
+            Scanner scanner = new Scanner(System.in);
+            String playerName = scanner.nextLine();
+            if (playerName == null || playerName.isEmpty() || playerName.equals("\n")) {
+                gameTUI.message("Enter a player name or type 'x' to stop entering players and begin!");
+            } else if (playerName.equals("x")) {
+                if (!(PlayersList.getInstance().getList().size() >= 2)) {
+                    gameTUI.message("Please make sure to have a minimum of two players.");
+                } else {
+                    enteringNames = false;
+                }
+            } else {
+                if (PlayersList.getInstance().getList().size() != 10) {
+                    Player newPlayer = new Human(playerName);
+                    System.out.println(playerName + " was added. " + counter + "/10 players in total.");
+                    PlayersList.getInstance().addPlayer(newPlayer);
+                    counter++;
+                } else {
+                    gameTUI.message("You have reached the maximum capacity of players. Type 'x' to begin.");
+                }
+            }
+        }
+    }
 
     /**
-     * The method that manages the creation of a game and the corresponding game logic. It also gives the first turn.
-     * @precondition a game has to be selected by the client
-     * @postcondition a game with the chosen game mode is instantiated
+     * This method is called after the createListOfPlayers() method, before a game is created, to add the CPU players to
+     * the game.
+     * @ensures The list of active players contains none of a certain number of CPU players.
+     */
+    public void addCPUPlayers() {
+        String output = "";
+        int availableSpaces = 10 - PlayersList.getInstance().getList().size();
+        switch(availableSpaces) {
+            case 0:
+                break;
+            case 1:
+                output += "How many Computer Players would you like to play against? Please type 1 or 0.\n> ";
+                break;
+            default:
+                output += "How many Computer Players would you like to play against? Please add a valid number between 1 and " + availableSpaces + ".\n> ";
+        }
+        Scanner scanner = new Scanner(System.in);
+        boolean validInput = false;
+        int value = -1; // to keep it initialized for the while-loop.
+        while (!validInput) {
+            gameTUI.messageScanner(output);
+            String input = scanner.nextLine();
+            try {
+                value = Integer.parseInt(input);
+                if (value == 0) {
+                    validInput = true;
+                } else if (value >= 1 && value <= availableSpaces) {
+                    validInput = true;
+                } else {
+                    gameTUI.messageWarning("Enter a valid number!");
+                }
+            } catch (NumberFormatException e) {
+                gameTUI.messageWarning("Enter a valid number!");
+            }
+        }
+        if (value != 0) {
+            for (int i = 1; i <= value; i++) {
+                PlayersList.getInstance().getList().add(new ComputerPlayer("BOT" + i));
+            }
+            gameTUI.message(value + " computer players were added.");
+        }
+    }
+
+    /**
+     * The method that manages the creation and state of play of the game. Relevant comments are left to describe
+     * the processes.
      */
     public void gameStart() {
         // Create Game:

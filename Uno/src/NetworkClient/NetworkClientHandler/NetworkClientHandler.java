@@ -117,8 +117,7 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
     // READING INPUT FROM SOCKET ----------------------------------------------------------------------------
 
     /**
-     * This method reads input from the socket connection to determine what information needs to be broadcast or provided.
-     * The method is tailored to the Server Protocol created by the mentoring group, with some minor additions.
+     * This method reads input from the socket connection to determine what information needs to be broadcasted or provided.
      */
     @Override
     public void readInputFromSocket(String input) {
@@ -178,6 +177,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
                         handleBroadcastSayUNO();
                     } else if (command.equals(ServerProtocol.ServerCommands.BIM)) {
                         handleBroadcastImportantMessage(args[1]);
+                    } else if (command.equals(ServerProtocol.ServerCommands.PH)) {
+                        handleProgressiveHand(args[1]);
                     } else {
                         handleSendErrorCode("E006");
                     }
@@ -345,6 +346,8 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         // TOP CARD:
         output += "The current top card is: " + topCard + "\nThe player order is: ";
         String[] tcParts = topCard.split(" ");
+        System.out.println (tcParts[0]);
+        System.out.println (tcParts[1]);
         NetworkCard tc = new NetworkCard(tcParts[0], tcParts[1]);
         getClient().setTopCard(tc);
         getClient().setTopColor(tc.getColor());
@@ -556,10 +559,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         getClient().getNcTUI().regularMessage(color + " is the new color!");
     }
 
-    /**
-     * This method is broadcast if a player disconnects and subsequently not enough players are connected to continue play.
-     * @param args of type String, representing multiple arguments of your choice.
-     */
     @Override
     public void handleBroadcastGameMessage(String... args) {
         if (args[0].equals(NetworkServer.TERMINATION_CODE + "")) {
@@ -573,13 +572,6 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         getClient().getNcTUI().regularMessage("Game Update: " + output);
     }
 
-    /**
-     * This method is invoked in Progressive Uno if a +2/+4 is played and the next player also has a +2/+4. It shows the
-     * player all instance of a +2/+4 in his hand and asks him to choose one of them to continue play or draw all the cards
-     * that accumulated according to Progressive Uno rules up to this point
-     * @param cardsList of type String, with the list of cards separated by ;.
-     * @param cardBuffer
-     */
     @Override
     public void handleProgressiveHand(String cardsList, String cardBuffer) {
         String[] cards = cardsList.split(";");
@@ -616,8 +608,28 @@ public class NetworkClientHandler implements ClientProtocol, PackageActions, Han
         getClient().getNcTUI().regularMessage("");
     }
 
+    /**
+     * This method is invoked in Progressive Uno if a +2/+4 is played and the next player also has a +2/+4. It shows the
+     * player all instance of a +2/+4 in his hand and asks him to choose one of them to continue play or draw all the cards
+     * that accumulated according to Progressive Uno rules up to this point
+     * @param hand representation of the playable cards
+     */
+    public void handleProgressiveHand(String hand){
+        //Unpack cards
+        String[] cards = hand.split(";");
+        int counter = 1;
+        String output = "";
+        for (int i = 0; i < cards.length; i++) {
+            String[] cardParts = cards[i].split(" ");
+            NetworkCard c = new NetworkCard(cardParts[0], cardParts[1]);
 
-//----------------------------------------------------
+            output += counter + ") " + cards[i] + "     ";
+            counter++;
+        }
+        getClient().getNcTUI().regularMessage("Please choose one of the following cards to continue play by entering their number or press P to pick up ");
+    }
+
+    // SEND METHODS -------------------------------------------------------
 
     /**
      * This method creates the appropriate tag and message corresponding to the make handshake (MH)..

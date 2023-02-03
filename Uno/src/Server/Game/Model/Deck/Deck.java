@@ -173,4 +173,32 @@ public class Deck implements StateRepresentation {
             getPlayingStack().add(card);
         }
     }
+
+    // for preliminary testing purposes.
+    public static void main(String[] args) {
+        Deck deck = new Deck();
+        deck.initialize();
+        deck.shuffle();
+        for (Card card: deck.getPickingStack()) {
+            System.out.println(card.toString());
+        }
+        System.out.println("Current Size Is: " + deck.getPickingStack().size());
+        System.out.println("======");
+        for (Card card: deck.distribute()) {
+            System.out.println(card.toString());
+        }
+        System.out.println("New Size Is: " + deck.getPickingStack().size());
+        System.out.println("==========\n=========");
+        ArrayList<Card> drawn = deck.draw(4);
+        System.out.println("New Size is: " + deck.getPickingStack().size());
+        System.out.println("Cards Drawn:");
+        for (Card card: drawn) {
+            System.out.println(card.toString());
+        }
+        System.out.println("=========================\nTop Card from Picking Stack:");
+        System.out.println(deck.getPickingStack().get(deck.getPickingStack().size() - 1));
+        System.out.println(deck.getPickingStack().size());
+
+
+    }
 }
