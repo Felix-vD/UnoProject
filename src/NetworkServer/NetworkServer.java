@@ -6,7 +6,7 @@ import NetworkServer.Game.Model.Player.Hand;
 import NetworkServer.Game.Model.Player.Human;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.Controller.NetworkServerHandler.NetworkServerHandler;
-import NetworkServer.Contract.ServerProtocol;
+import NetworkServer.Controller.NetworkServerHandler.ServerProtocol;
 import NetworkServer.Game.Controller.ModelControllers.GameController;
 import NetworkServer.Game.Model.Card.Card;
 import NetworkServer.Game.Model.Game.GameType;

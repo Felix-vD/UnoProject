@@ -9,10 +9,10 @@
 //
 //import NetworkClient.Model.NetworkCard.NetworkCard;
 //import NetworkClient.PlayerStates;
-//import NetworkClient.Contract.ClientProtocol;
+//import NetworkClient.Controller.NetworkClientHandler.ClientProtocol;
 //import NetworkComputerPlayer.NetworkComputerPlayer;
 //import NetworkServer.Contract.PackageActions;
-//import NetworkServer.Contract.ServerProtocol;
+//import NetworkServer.Controller.NetworkServerHandler.ServerProtocol;
 //
 //import java.io.*;
 //import java.net.Socket;

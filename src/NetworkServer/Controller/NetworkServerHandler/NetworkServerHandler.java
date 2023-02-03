@@ -1,10 +1,9 @@
 package NetworkServer.Controller.NetworkServerHandler;
 
-import NetworkClient.Contract.ClientProtocol;
+import NetworkClient.Controller.NetworkClientHandler.ClientProtocol;
 import NetworkServer.Contract.HandlerActions;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
-import NetworkServer.Contract.ServerProtocol;
 
 import java.io.*;
 import java.net.Socket;

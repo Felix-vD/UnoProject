@@ -2,11 +2,10 @@ package NetworkClient.Controller.NetworkClientHandler;
 import NetworkClient.Model.NetworkCard.NCValue;
 import NetworkClient.Model.NetworkCard.NetworkCard;
 import NetworkClient.NetworkClient;
-import NetworkClient.Contract.ClientProtocol;
 import NetworkServer.Contract.HandlerActions;
 import NetworkServer.Contract.PackageActions;
 import NetworkServer.NetworkServer;
-import NetworkServer.Contract.ServerProtocol;
+import NetworkServer.Controller.NetworkServerHandler.ServerProtocol;
 import NetworkClient.PlayerStates;
 import NetworkServer.Game.View.Contract.StateRepresentation;
 
